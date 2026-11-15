@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Sanctuary Palette: Minimalist Ivory & Warm Gold */
+  --color-sanctuary-ivory: #FDFBF7;
+  --color-sanctuary-cream: #F5EFEB;
+  --color-sanctuary-sand: #E6DDD4;
+  --color-sanctuary-gold: #C5A880;
+  --color-sanctuary-gold-dark: #A3865D;
+  --color-sanctuary-charcoal: #2A2826;
+
+  /* Island Palette: Tropical Nature, Jungle, Terracotta & Teal */
+  --color-island-jungle: #1D3B2E;
+  --color-island-jungle-light: #2D5A47;
+  --color-island-teal: #1F6E72;
+  --color-island-terracotta: #C86D51;
+  --color-island-sand: #F4EFE6;
+  --color-island-dark: #14221B;
+
+  /* Universal Brand Accents */
+  --color-water: #2A7B9B;
+  --color-fire: #D35400;
+  --color-air: #78909C;
+  --color-earth: #8D6E63;
+}
+
+:root {
+  --background: #FDFBF7;
+  --foreground: #2A2826;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
