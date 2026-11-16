@@ -12,9 +12,9 @@
   },
   "homepage": "https://4elementscontadora.com",
   "scripts": {
-    "dev": "next dev -p 3004",
+    "dev": "next dev -p 3010",
     "build": "next build",
-    "start": "next start -p 3004",
+    "start": "next start -p 3010",
     "lint": "next lint"
   },
   "dependencies": {
