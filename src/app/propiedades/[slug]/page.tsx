@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useLanguage } from '@/context/language-context'
 import { SCOPED_UNITS_RICH } from '@/lib/constants/island-content'
 import { Lightbox } from '@/components/lightbox'
+import { StayDatesRangeInput } from '@/components/StayDatesRangeInput'
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,7 +14,6 @@ import {
   Users,
   Maximize2,
   Check,
-  Calendar,
 } from 'lucide-react'
 
 export default function PropertyDetailPage() {
@@ -25,9 +25,12 @@ export default function PropertyDetailPage() {
     SCOPED_UNITS_RICH.find((u) => u.slug === slug) || SCOPED_UNITS_RICH[0]
 
   const [lbIndex, setLbIndex] = useState<number | null>(null)
-  const [checkIn, setCheckIn] = useState('')
-  const [checkOut, setCheckOut] = useState('')
+  const [startDate, setStartDate] = useState<Date | null>(null)
+  const [endDate, setEndDate] = useState<Date | null>(null)
   const [guests, setGuests] = useState(String(Math.min(2, unit.maxPax)))
+
+  const formatDateIso = (d: Date | null) =>
+    d ? d.toISOString().split('T')[0] : ''
 
   const handleQuoteSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,6 +38,9 @@ export default function PropertyDetailPage() {
       /[^0-9]/g,
       ''
     )
+    const checkIn = formatDateIso(startDate)
+    const checkOut = formatDateIso(endDate)
+
     let msg = ''
     if (locale === 'es') {
       msg = `Hola! Quisiera reservar/cotizar ${unit.title.es} (UID: ${unit.hostfullyUid}):\n• Llegada: ${checkIn || 'Por definir'}\n• Salida: ${checkOut || 'Por definir'}\n• Huéspedes: ${guests}`
@@ -177,28 +183,16 @@ export default function PropertyDetailPage() {
 
             <form onSubmit={handleQuoteSubmit} className="mt-6 space-y-4">
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5d6b66]">
-                  <Calendar className="h-3.5 w-3.5 text-[#c26a45]" />
-                  <span>{t.bookingBar.checkIn}</span>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5d6b66]">
+                  {t.bookingBar.checkIn} / {t.bookingBar.checkOut}
                 </label>
-                <input
-                  type="date"
-                  value={checkIn}
-                  onChange={(e) => setCheckIn(e.target.value)}
-                  className="w-full rounded-xl bg-[#f3ebdd] px-4 py-3 text-sm text-[#1d3a32] outline-none focus:ring-2 focus:ring-[#3f8f8a]"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5d6b66]">
-                  <Calendar className="h-3.5 w-3.5 text-[#c26a45]" />
-                  <span>{t.bookingBar.checkOut}</span>
-                </label>
-                <input
-                  type="date"
-                  value={checkOut}
-                  onChange={(e) => setCheckOut(e.target.value)}
-                  className="w-full rounded-xl bg-[#f3ebdd] px-4 py-3 text-sm text-[#1d3a32] outline-none focus:ring-2 focus:ring-[#3f8f8a]"
+                <StayDatesRangeInput
+                  startDate={startDate}
+                  endDate={endDate}
+                  onChange={([s, e]) => {
+                    setStartDate(s)
+                    setEndDate(e)
+                  }}
                 />
               </div>
 

@@ -18,13 +18,16 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@headlessui/react": "^2.2.10",
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.52.0",
+    "@types/react-datepicker": "^6.2.0",
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "lucide-react": "^0.454.0",
     "next": "16.0.10",
     "react": "19.1.0",
+    "react-datepicker": "^9.1.0",
     "react-dom": "19.1.0",
     "tailwind-merge": "^2.5.5"
   },
