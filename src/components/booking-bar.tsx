@@ -107,7 +107,7 @@ export function BookingBar({ selectedUid }: BookingBarProps) {
               onChange={(e) => setGuests(e.target.value)}
               className="w-full rounded-xl bg-[#f3ebdd] px-3 py-3.5 text-sm font-medium text-[#1d3a32] outline-none transition-colors focus:bg-[#efe5d3] focus:ring-2 focus:ring-[#3f8f8a]"
             >
-              {[1, 2, 3, 4, 5, 6, 8, 12, 18, 26].map((n) => (
+              {Array.from({ length: 18 }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   {n} {t.bookingBar.guests}
                 </option>

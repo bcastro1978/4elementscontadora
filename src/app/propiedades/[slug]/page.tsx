@@ -206,8 +206,10 @@ export default function PropertyDetailPage() {
                   onChange={(e) => setGuests(e.target.value)}
                   className="w-full rounded-xl bg-[#f3ebdd] px-4 py-3 text-sm text-[#1d3a32] outline-none focus:ring-2 focus:ring-[#3f8f8a]"
                 >
-                  {Array.from({ length: unit.maxPax }, (_, i) => i + 1).map(
-                    (n) => (
+                  {Array.from(
+                    { length: Math.min(unit.maxPax, 18) },
+                    (_, i) => i + 1
+                  ).map((n) => (
                       <option key={n} value={n}>
                         {n} {t.bookingBar.guests}
                       </option>
