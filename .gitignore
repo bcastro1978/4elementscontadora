@@ -40,3 +40,7 @@ test-results/
 *.tmp
 *.log
 scratch/
+
+# Obsidian local workspace state
+.obsidian/workspace*.json
+.obsidian/cache

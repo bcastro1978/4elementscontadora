@@ -1,0 +1,14 @@
+{
+  "promptDelete": false,
+  "userIgnoreFilters": [
+    "node_modules/",
+    ".next/",
+    ".git/",
+    "coverage/",
+    "playwright-report/",
+    "test-results/"
+  ],
+  "attachmentFolderPath": "docs/assets",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "docs"
+}
