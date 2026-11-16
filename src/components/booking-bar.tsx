@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { useLanguage } from '@/context/language-context'
 import { SCOPED_UNITS_RICH } from '@/lib/constants/island-content'
 import { StayDatesRangeInput } from './StayDatesRangeInput'
-import { Users, ArrowRight, ShieldCheck, Sparkles, Clock } from 'lucide-react'
+import { Users, ArrowRight } from 'lucide-react'
 
 interface BookingBarProps {
   selectedUid?: string
@@ -126,22 +126,6 @@ export function BookingBar({ selectedUid }: BookingBarProps) {
             </button>
           </div>
         </form>
-
-        {/* Trust strip */}
-        <ul className="mt-3.5 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-[#f3ebdd] pt-3 text-xs text-[#5d6b66]">
-          <li className="flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#c26a45]" />
-            <span>{t.bookingBar.trust1}</span>
-          </li>
-          <li className="flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-[#3f8f8a]" />
-            <span>{t.bookingBar.trust2}</span>
-          </li>
-          <li className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 text-[#b98f4e]" />
-            <span>{t.bookingBar.trust3}</span>
-          </li>
-        </ul>
       </div>
     </div>
   )

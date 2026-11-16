@@ -63,6 +63,7 @@ export function StayDatesRangeInput({
           monthsShown={2}
           locale={locale}
           showPopperArrow={false}
+          formatWeekDay={(nameOfDay) => nameOfDay.slice(0, 2)}
           inline
           renderCustomHeader={(p) => <DatePickerCustomHeaderTwoMonth {...p} />}
           renderDayContents={(day, date) => (
@@ -144,6 +145,7 @@ export function StayDatesRangeInput({
                   monthsShown={2}
                   locale={locale}
                   showPopperArrow={false}
+                  formatWeekDay={(nameOfDay) => nameOfDay.slice(0, 2)}
                   inline
                   renderCustomHeader={(p) => (
                     <DatePickerCustomHeaderTwoMonth {...p} />

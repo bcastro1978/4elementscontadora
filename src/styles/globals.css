@@ -197,7 +197,10 @@ h3,
   @apply font-serif text-lg font-normal text-[#1d3a32] capitalize;
 }
 .react-datepicker__day-names {
-  @apply mt-4 grid grid-cols-7 text-center text-[11px] font-bold uppercase tracking-wider text-[#5d6b66] mb-2;
+  @apply mt-4 grid grid-cols-7 gap-y-1 text-center text-[11px] font-bold uppercase tracking-wider text-[#5d6b66] mb-2;
+}
+.react-datepicker__day-name {
+  @apply flex items-center justify-center w-full;
 }
 .react-datepicker__month {
   @apply mt-2;
