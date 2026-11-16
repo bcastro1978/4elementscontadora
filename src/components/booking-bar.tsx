@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react'
 import { useLanguage } from '@/context/language-context'
 import { SCOPED_UNITS_RICH } from '@/lib/constants/island-content'
 import { StayDatesRangeInput } from './StayDatesRangeInput'
+import { QuoteModal } from './QuoteModal'
+import { PricingBreakdown } from '@/lib/hostfully/pricing-service'
 import { Users, ArrowRight } from 'lucide-react'
 
 interface BookingBarProps {
@@ -19,6 +21,10 @@ export function BookingBar({ selectedUid }: BookingBarProps) {
   const [endDate, setEndDate] = useState<Date | null>(null)
   const [guests, setGuests] = useState('2')
 
+  const [modalOpen, setModalOpen] = useState(false)
+  const [loadingQuote, setLoadingQuote] = useState(false)
+  const [pricing, setPricing] = useState<PricingBreakdown | null>(null)
+
   useEffect(() => {
     if (selectedUid) {
       setUnitUid(selectedUid)
@@ -28,32 +34,56 @@ export function BookingBar({ selectedUid }: BookingBarProps) {
   const formatDateIso = (d: Date | null) =>
     d ? d.toISOString().split('T')[0] : ''
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault()
-    const unit = SCOPED_UNITS_RICH.find((u) => u.hostfullyUid === unitUid)
-    const unitName = unit ? unit.title[locale] : '4 Elements Contadora'
-    const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50760000000').replace(
-      /[^0-9]/g,
-      ''
-    )
 
-    const checkIn = formatDateIso(startDate)
-    const checkOut = formatDateIso(endDate)
-
-    let msg = ''
-    if (locale === 'es') {
-      msg = `Hola! Quisiera cotizar disponibilidad para:\n• Alojamiento: ${unitName}\n• Llegada: ${checkIn || 'Por definir'}\n• Salida: ${checkOut || 'Por definir'}\n• Huéspedes: ${guests}`
-    } else if (locale === 'pt') {
-      msg = `Olá! Gostaria de consultar disponibilidade para:\n• Acomodação: ${unitName}\n• Check-in: ${checkIn || 'A definir'}\n• Check-out: ${checkOut || 'A definir'}\n• Hóspedes: ${guests}`
-    } else {
-      msg = `Hello! I would like to check availability for:\n• Unit: ${unitName}\n• Check-in: ${checkIn || 'Flexible'}\n• Check-out: ${checkOut || 'Flexible'}\n• Guests: ${guests}`
+    // Si aún no ha elegido fechas, abrir WhatsApp directo con la unidad elegida
+    if (!startDate || !endDate) {
+      const unit = SCOPED_UNITS_RICH.find((u) => u.hostfullyUid === unitUid)
+      const unitName = unit ? unit.title[locale] : '4 Elements Contadora'
+      const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50760000000').replace(
+        /[^0-9]/g,
+        ''
+      )
+      const msg =
+        locale === 'es'
+          ? `Hola! Quisiera consultar disponibilidad para ${unitName} (${guests} huéspedes).`
+          : locale === 'pt'
+          ? `Olá! Gostaria de consultar disponibilidade para ${unitName} (${guests} hóspedes).`
+          : `Hello! I would like to check availability for ${unitName} (${guests} guests).`
+      window.open(
+        `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
+        '_blank',
+        'noopener,noreferrer'
+      )
+      return
     }
 
-    window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
-      '_blank',
-      'noopener,noreferrer'
-    )
+    // Cotización in-site en tiempo real (Hostfully / Supabase)
+    setModalOpen(true)
+    setLoadingQuote(true)
+    setPricing(null)
+
+    try {
+      const res = await fetch('/api/hostfully/pricing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          propertyUid: unitUid,
+          checkIn: formatDateIso(startDate),
+          checkOut: formatDateIso(endDate),
+          guests: Number(guests),
+        }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setPricing(data)
+      }
+    } catch {
+      // Handled gracefully
+    } finally {
+      setLoadingQuote(false)
+    }
   }
 
   return (
@@ -87,6 +117,7 @@ export function BookingBar({ selectedUid }: BookingBarProps) {
               {t.bookingBar.checkIn} / {t.bookingBar.checkOut}
             </label>
             <StayDatesRangeInput
+              propertyUid={unitUid}
               startDate={startDate}
               endDate={endDate}
               onChange={([s, e]) => {
@@ -127,6 +158,13 @@ export function BookingBar({ selectedUid }: BookingBarProps) {
           </div>
         </form>
       </div>
+
+      <QuoteModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        pricing={pricing}
+        loading={loadingQuote}
+      />
     </div>
   )
 }

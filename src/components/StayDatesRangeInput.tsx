@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import DatePicker, { registerLocale } from 'react-datepicker'
 import { es } from 'date-fns/locale/es'
@@ -9,13 +9,17 @@ import { ptBR } from 'date-fns/locale/pt-BR'
 import { Calendar, X } from 'lucide-react'
 import { useLanguage } from '@/context/language-context'
 import { DatePickerCustomHeaderTwoMonth } from './DatePickerCustomHeaderTwoMonth'
-import { DatePickerCustomDay } from './DatePickerCustomDay'
+import {
+  DatePickerCustomDay,
+  CalendarEntryMapItem,
+} from './DatePickerCustomDay'
 
 registerLocale('es', es)
 registerLocale('en', enUS)
 registerLocale('pt', ptBR)
 
 interface StayDatesRangeInputProps {
+  propertyUid?: string
   startDate: Date | null
   endDate: Date | null
   onChange: (dates: [Date | null, Date | null]) => void
@@ -24,6 +28,7 @@ interface StayDatesRangeInputProps {
 }
 
 export function StayDatesRangeInput({
+  propertyUid,
   startDate,
   endDate,
   onChange,
@@ -31,6 +36,53 @@ export function StayDatesRangeInput({
   inlineCalendar = false,
 }: StayDatesRangeInputProps) {
   const { locale, t } = useLanguage()
+  const [calendarMap, setCalendarMap] = useState<
+    Record<string, CalendarEntryMapItem>
+  >({})
+  const [fallbackRate, setFallbackRate] = useState<number | undefined>(
+    undefined
+  )
+  const [excludeDates, setExcludeDates] = useState<Date[]>([])
+
+  useEffect(() => {
+    if (!propertyUid) return
+    let active = true
+
+    fetch(`/api/hostfully/calendar?propertyUid=${encodeURIComponent(propertyUid)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active) return
+        if (data.defaultDailyRate) {
+          setFallbackRate(data.defaultDailyRate)
+        }
+        if (Array.isArray(data.entries) && data.entries.length > 0) {
+          const map: Record<string, CalendarEntryMapItem> = {}
+          const blocked: Date[] = []
+          for (const e of data.entries) {
+            const unavail = Boolean(e.availability?.unavailable)
+            map[e.date] = {
+              price: Number(e.pricing?.value) || data.defaultDailyRate || 0,
+              unavailable: unavail,
+            }
+            if (unavail) {
+              blocked.push(new Date(`${e.date}T12:00:00`))
+            }
+          }
+          setCalendarMap(map)
+          setExcludeDates(blocked)
+        } else {
+          setCalendarMap({})
+          setExcludeDates([])
+        }
+      })
+      .catch(() => {
+        // Silent fallback
+      })
+
+    return () => {
+      active = false
+    }
+  }, [propertyUid])
 
   const localeIntl = {
     es: 'es-ES',
@@ -50,6 +102,19 @@ export function StayDatesRangeInput({
       day: '2-digit',
     })
 
+  const renderDay = (day: number, date?: Date) => {
+    const key = date ? date.toISOString().split('T')[0] : ''
+    const entry = key ? calendarMap[key] : undefined
+    return (
+      <DatePickerCustomDay
+        dayOfMonth={day}
+        date={date}
+        entry={entry}
+        fallbackRate={fallbackRate}
+      />
+    )
+  }
+
   if (inlineCalendar) {
     return (
       <div className={`w-full ${className}`}>
@@ -59,6 +124,7 @@ export function StayDatesRangeInput({
           startDate={startDate}
           endDate={endDate}
           minDate={new Date()}
+          excludeDates={excludeDates}
           selectsRange
           monthsShown={2}
           locale={locale}
@@ -66,9 +132,7 @@ export function StayDatesRangeInput({
           formatWeekDay={(nameOfDay) => nameOfDay.slice(0, 2)}
           inline
           renderCustomHeader={(p) => <DatePickerCustomHeaderTwoMonth {...p} />}
-          renderDayContents={(day, date) => (
-            <DatePickerCustomDay dayOfMonth={day} date={date} />
-          )}
+          renderDayContents={renderDay}
         />
       </div>
     )
@@ -141,6 +205,7 @@ export function StayDatesRangeInput({
                   startDate={startDate}
                   endDate={endDate}
                   minDate={new Date()}
+                  excludeDates={excludeDates}
                   selectsRange
                   monthsShown={2}
                   locale={locale}
@@ -150,9 +215,7 @@ export function StayDatesRangeInput({
                   renderCustomHeader={(p) => (
                     <DatePickerCustomHeaderTwoMonth {...p} />
                   )}
-                  renderDayContents={(day, date) => (
-                    <DatePickerCustomDay dayOfMonth={day} date={date} />
-                  )}
+                  renderDayContents={renderDay}
                 />
               </div>
             </PopoverPanel>

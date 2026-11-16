@@ -7,6 +7,8 @@ import { useLanguage } from '@/context/language-context'
 import { SCOPED_UNITS_RICH } from '@/lib/constants/island-content'
 import { Lightbox } from '@/components/lightbox'
 import { StayDatesRangeInput } from '@/components/StayDatesRangeInput'
+import { QuoteModal } from '@/components/QuoteModal'
+import { PricingBreakdown } from '@/lib/hostfully/pricing-service'
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,33 +29,63 @@ export default function PropertyDetailPage() {
   const [lbIndex, setLbIndex] = useState<number | null>(null)
   const [startDate, setStartDate] = useState<Date | null>(null)
   const [endDate, setEndDate] = useState<Date | null>(null)
-  const [guests, setGuests] = useState(String(Math.min(2, unit.maxPax)))
+  const [guests, setGuests] = useState(
+    String(Math.min(2, unit.maxPax))
+  )
+
+  const [modalOpen, setModalOpen] = useState(false)
+  const [loadingQuote, setLoadingQuote] = useState(false)
+  const [pricing, setPricing] = useState<PricingBreakdown | null>(null)
 
   const formatDateIso = (d: Date | null) =>
     d ? d.toISOString().split('T')[0] : ''
 
-  const handleQuoteSubmit = (e: React.FormEvent) => {
+  const handleQuoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50760000000').replace(
-      /[^0-9]/g,
-      ''
-    )
-    const checkIn = formatDateIso(startDate)
-    const checkOut = formatDateIso(endDate)
 
-    let msg = ''
-    if (locale === 'es') {
-      msg = `Hola! Quisiera reservar/cotizar ${unit.title.es} (UID: ${unit.hostfullyUid}):\n• Llegada: ${checkIn || 'Por definir'}\n• Salida: ${checkOut || 'Por definir'}\n• Huéspedes: ${guests}`
-    } else if (locale === 'pt') {
-      msg = `Olá! Gostaria de reservar/cotar ${unit.title.pt} (UID: ${unit.hostfullyUid}):\n• Check-in: ${checkIn || 'A definir'}\n• Check-out: ${checkOut || 'A definir'}\n• Hóspedes: ${guests}`
-    } else {
-      msg = `Hello! I would like to inquire/book ${unit.title.en} (UID: ${unit.hostfullyUid}):\n• Check-in: ${checkIn || 'Flexible'}\n• Check-out: ${checkOut || 'Flexible'}\n• Guests: ${guests}`
+    if (!startDate || !endDate) {
+      const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50760000000').replace(
+        /[^0-9]/g,
+        ''
+      )
+      const msg =
+        locale === 'es'
+          ? `Hola! Quisiera cotizar ${unit.title.es} (${guests} huéspedes).`
+          : locale === 'pt'
+          ? `Olá! Gostaria de cotar ${unit.title.pt} (${guests} hóspedes).`
+          : `Hello! I would like to inquire about ${unit.title.en} (${guests} guests).`
+      window.open(
+        `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
+        '_blank',
+        'noopener,noreferrer'
+      )
+      return
     }
-    window.open(
-      `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
-      '_blank',
-      'noopener,noreferrer'
-    )
+
+    setModalOpen(true)
+    setLoadingQuote(true)
+    setPricing(null)
+
+    try {
+      const res = await fetch('/api/hostfully/pricing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          propertyUid: unit.hostfullyUid,
+          checkIn: formatDateIso(startDate),
+          checkOut: formatDateIso(endDate),
+          guests: Number(guests),
+        }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setPricing(data)
+      }
+    } catch {
+      // Handled gracefully
+    } finally {
+      setLoadingQuote(false)
+    }
   }
 
   return (
@@ -187,6 +219,7 @@ export default function PropertyDetailPage() {
                   {t.bookingBar.checkIn} / {t.bookingBar.checkOut}
                 </label>
                 <StayDatesRangeInput
+                  propertyUid={unit.hostfullyUid}
                   startDate={startDate}
                   endDate={endDate}
                   onChange={([s, e]) => {
@@ -210,11 +243,10 @@ export default function PropertyDetailPage() {
                     { length: Math.min(unit.maxPax, 18) },
                     (_, i) => i + 1
                   ).map((n) => (
-                      <option key={n} value={n}>
-                        {n} {t.bookingBar.guests}
-                      </option>
-                    )
-                  )}
+                    <option key={n} value={n}>
+                      {n} {t.bookingBar.guests}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -235,6 +267,13 @@ export default function PropertyDetailPage() {
         currentIndex={lbIndex}
         onClose={() => setLbIndex(null)}
         onNavigate={setLbIndex}
+      />
+
+      <QuoteModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        pricing={pricing}
+        loading={loadingQuote}
       />
     </div>
   )

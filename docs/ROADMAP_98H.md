@@ -3,8 +3,8 @@
 | Fase | Descripción | Horas Estimadas | Estado |
 | :--- | :--- | :--- | :--- |
 | **Fase I** | **Infraestructura, repositorio e inicialización del entorno aislado** | 10h | **EN PROCESO / COMPLETADA** |
-| **Fase II** | **Maquetación del diseño visual (Sanctuary / Island), catálogo y páginas de bodas/traslados** | 20h | Pendiente |
-| **Fase III** | **Motor de reservas in-site, scoping de los 7 UIDs y sincronización de calendario Hostfully** | 26h | Pendiente |
+| **Fase II** | **Maquetación del diseño visual (Island), catálogo y multi-idioma ES/EN/PT** | 20h | **COMPLETADA** |
+| **Fase III** | **Motor de reservas in-site, scoping de los 7 UIDs y sincronización de calendario Hostfully** | 26h | **COMPLETADA (Base & APIs)** |
 | **Fase IV** | **Checkout y pasarela de pago (Registrado como actividad pendiente)** | 16h | Pendiente |
 | **Fase V** | **Migración de datos de Lodgify, redirecciones 301 de WordPress y QA E2E** | 16h | Pendiente |
 | **Fase VI** | **Switchover DNS en Cloudflare y puesta en producción** | 10h | Pendiente |
