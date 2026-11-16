@@ -89,7 +89,7 @@ Reemplaza la web anterior en WordPress y el subdominio de reservas en Lodgify (`
    ```bash
    pnpm dev
    ```
-   Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
+   Abre [http://localhost:3004](http://localhost:3004) en tu navegador.
 
 ---
 
