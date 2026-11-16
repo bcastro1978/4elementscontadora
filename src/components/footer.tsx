@@ -1,70 +1,74 @@
+'use client'
+
+import React from 'react'
 import Link from 'next/link'
-import { MapPin, Mail, Phone, Instagram } from 'lucide-react'
+import { useLanguage } from '@/context/language-context'
+import { ISLAND_MEDIA } from '@/lib/constants/island-content'
 
 export function Footer() {
+  const { t } = useLanguage()
+
   return (
-    <footer className="border-t border-[#E6DDD4] bg-[#2A2826] text-[#FDFBF7]">
-      <div className="mx-auto max-w-7xl px-6 py-16">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-4">
-          {/* Brand Column */}
-          <div className="space-y-4 md:col-span-1">
-            <span className="font-serif text-2xl font-light tracking-[0.25em] text-[#C5A880] uppercase">
-              4 Elements
-            </span>
-            <p className="text-sm leading-relaxed text-[#E6DDD4]/80">
-              Santuario boutique exclusivo en Isla Contadora, Archipiélago de Las Perlas, Panamá.
-              Agua, Fuego, Aire y Tierra en perfecta armonía frente al mar.
-            </p>
+    <footer className="rounded-t-[48px] bg-[#1d3a32] pt-20 pb-10 text-[#f3ebdd]/75">
+      <div className="mx-auto max-w-[1260px] px-5">
+        <div className="flex flex-col justify-between gap-12 md:flex-row md:items-start">
+          {/* Logo & tagline */}
+          <div className="max-w-sm space-y-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ISLAND_MEDIA.logoWhite}
+              alt="4 Elements Contadora"
+              className="h-16 w-auto"
+            />
+            <p className="text-sm leading-relaxed text-[#f3ebdd]/70">{t.footer.tagline}</p>
           </div>
 
-          {/* Quick Links */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-[#C5A880]">
-              Alojamientos
-            </h4>
-            <ul className="space-y-2 text-sm text-[#E6DDD4]/70">
-              <li>4 Elements (Complejo Entero)</li>
-              <li>WATER - Villa</li>
-              <li>FIRE - Villa</li>
-              <li>AIR - Upper & Lower Flats</li>
-              <li>EARTH - Upper & Lower Flats</li>
-            </ul>
-          </div>
-
-          {/* Experiences & Services */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-[#C5A880]">
-              Experiencias
-            </h4>
-            <ul className="space-y-2 text-sm text-[#E6DDD4]/70">
-              <li>Bodas y Celebraciones Exclusivas</li>
-              <li>Retiros de Bienestar</li>
-              <li>Traslados en Ferry & Vuelos Privados</li>
-              <li>Alquiler de Carritos de Golf</li>
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-[#C5A880]">
-              Ubicación & Contacto
-            </h4>
-            <div className="space-y-2 text-sm text-[#E6DDD4]/70">
-              <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C5A880]" />
-                <span>Isla Contadora, Archipiélago de Las Perlas, Panamá</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Mail className="h-4 w-4 shrink-0 text-[#C5A880]" />
-                <span>reservas@4elementscontadora.com</span>
-              </p>
-            </div>
-          </div>
+          {/* Navigation grid */}
+          <nav className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm">
+            <Link href="/#destination" className="transition-colors hover:text-[#b98f4e]">
+              {t.nav.destination}
+            </Link>
+            <Link href="/#resort" className="transition-colors hover:text-[#b98f4e]">
+              {t.nav.resort}
+            </Link>
+            <Link href="/#villas" className="transition-colors hover:text-[#b98f4e]">
+              {t.nav.villas}
+            </Link>
+            <Link href="/#events" className="transition-colors hover:text-[#b98f4e]">
+              {t.nav.events}
+            </Link>
+            <Link href="/#gallery" className="transition-colors hover:text-[#b98f4e]">
+              {t.nav.gallery}
+            </Link>
+            <Link href="/#contact" className="transition-colors hover:text-[#b98f4e]">
+              {t.nav.contact}
+            </Link>
+          </nav>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between border-t border-[#E6DDD4]/10 pt-8 text-xs text-[#E6DDD4]/50 md:flex-row">
-          <p>© {new Date().getFullYear()} 4 Elements Contadora. Todos los derechos reservados.</p>
-          <p className="mt-4 md:mt-0">Desarrollado con Next.js & Hostfully PMS</p>
+        {/* Bottom line */}
+        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-[#f3ebdd]/12 pt-7 text-xs text-[#f3ebdd]/55 sm:flex-row">
+          <span>
+            © {new Date().getFullYear()} Four Elements Contadora. {t.footer.copyright}
+          </span>
+          <div className="flex items-center gap-6">
+            <a
+              href={ISLAND_MEDIA.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[#b98f4e]"
+            >
+              Instagram (@contadora4elements)
+            </a>
+            <a
+              href={ISLAND_MEDIA.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[#b98f4e]"
+            >
+              Google Maps
+            </a>
+          </div>
         </div>
       </div>
     </footer>

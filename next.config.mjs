@@ -4,10 +4,15 @@ const nextConfig = {
   output: 'standalone',
 
   images: {
-    minimumCacheTTL: 2678400 * 6, // 6 months cache
+    minimumCacheTTL: 2678400 * 6,
     formats: ['image/webp', 'image/avif'],
     dangerouslyAllowSVG: true,
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '4elementscontadora.com',
+        pathname: '/**',
+      },
       {
         protocol: 'https',
         hostname: 'orbirental-images.s3.amazonaws.com',

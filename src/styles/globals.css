@@ -1,38 +1,179 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Sanctuary Palette: Minimalist Ivory & Warm Gold */
-  --color-sanctuary-ivory: #FDFBF7;
-  --color-sanctuary-cream: #F5EFEB;
-  --color-sanctuary-sand: #E6DDD4;
-  --color-sanctuary-gold: #C5A880;
-  --color-sanctuary-gold-dark: #A3865D;
-  --color-sanctuary-charcoal: #2A2826;
+  /* Island Cinematic Palette */
+  --color-jungle: #1d3a32;
+  --color-jungle-deep: #142a24;
+  --color-jungle-light: #264a40;
+  --color-sand: #f3ebdd;
+  --color-sand-deep: #e8dcc7;
+  --color-cream: #fbf7f0;
+  --color-terra: #c26a45;
+  --color-terra-dark: #a85432;
+  --color-teal: #3f8f8a;
+  --color-ink: #1a2421;
+  --color-muted: #5d6b66;
+  --color-gold: #b98f4e;
+  --color-gold-light: #e0b56a;
 
-  /* Island Palette: Tropical Nature, Jungle, Terracotta & Teal */
-  --color-island-jungle: #1D3B2E;
-  --color-island-jungle-light: #2D5A47;
-  --color-island-teal: #1F6E72;
-  --color-island-terracotta: #C86D51;
-  --color-island-sand: #F4EFE6;
-  --color-island-dark: #14221B;
-
-  /* Universal Brand Accents */
-  --color-water: #2A7B9B;
-  --color-fire: #D35400;
-  --color-air: #78909C;
-  --color-earth: #8D6E63;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
 }
 
 :root {
-  --background: #FDFBF7;
-  --foreground: #2A2826;
+  --jungle: #1d3a32;
+  --jungle2: #264a40;
+  --sand: #f3ebdd;
+  --sand2: #e8dcc7;
+  --cream: #fbf7f0;
+  --terra: #c26a45;
+  --teal: #3f8f8a;
+  --ink: #1a2421;
+  --mu: #5d6b66;
+  --gold: #b98f4e;
+  --ease-cinematic: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--sand);
+  color: var(--ink);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  line-height: 1.7;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-variation-settings: 'opsz' 144;
+}
+
+/* Kicker three-dot signature */
+.island-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--terra);
+}
+
+.island-kicker::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 14px 0 0 -1px var(--teal), 28px 0 0 -2px var(--gold);
+  margin-right: 30px;
+}
+
+.island-kicker.light {
+  color: var(--gold);
+}
+
+/* Cinematic Keyframes */
+@keyframes archReveal {
+  from {
+    clip-path: inset(100% 0 0 0 round 999px 999px 24px 24px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px 999px 24px 24px);
+  }
+}
+
+@keyframes slowSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gentleBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes textRise {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-arch {
+  animation: archReveal 1.5s var(--ease-cinematic) forwards;
+}
+
+.animate-spin-slow {
+  animation: slowSpin 20s linear infinite;
+}
+
+.animate-bob {
+  animation: gentleBob 5s ease-in-out infinite;
+}
+
+.animate-rise {
+  animation: textRise 1.2s var(--ease-cinematic) both;
+}
+
+.animate-fade-up {
+  animation: fadeIn 1s var(--ease-cinematic) both;
+}
+
+.animate-ken-burns {
+  animation: kenBurns 8s linear forwards;
+}
+
+/* Scrollbar subtle styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--sand);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sand2);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--terra);
 }

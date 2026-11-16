@@ -1,26 +1,46 @@
 import type { Metadata } from 'next'
+import { Fraunces, DM_Sans } from 'next/font/google'
 import '@/styles/globals.css'
+import { LanguageProvider } from '@/context/language-context'
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { WhatsAppButton } from '@/components/whatsapp-button'
 
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['300', '400', '500'],
+  style: ['normal', 'italic'],
+  variable: '--font-fraunces',
+  display: 'swap',
+})
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-dm-sans',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
-  title: '4 Elements Contadora | Exclusive Boutique Resort - Contadora Island, Panama',
+  title: '4 Elements Contadora – Luxury Balinese Eco-Luxe Resort in Panama',
   description:
-    'Santuario boutique de lujo en Isla Contadora, Panamá. Alquiler de complejo completo (26 personas), 2 villas privadas y 4 suites ecológicas frente al mar.',
+    'A Balinese-inspired Eco-Luxe island resort perched on a 6m clifftop above a private reef-protected beach in Contadora Island, Pearl Islands, Panama.',
   keywords: [
     '4 Elements Contadora',
     'Contadora Island',
     'Isla Contadora',
-    'Panama luxury rentals',
+    'Panama luxury resort',
     'Pearl Islands Panama',
-    'Archipiélago de Las Perlas',
-    'Bodas en Isla Contadora',
+    'Balinese resort Panama',
+    'Contadora weddings',
   ],
+  icons: {
+    icon: 'https://4elementscontadora.com/wp-content/uploads/2020/05/cropped-FOUR_logo-favicon-2-270x270.png',
+  },
   openGraph: {
-    title: '4 Elements Contadora | Santuario de Lujo en Isla Contadora',
+    title: '4 Elements Contadora | Luxury Balinese Resort Compound in Panama',
     description:
-      'Reserva tu estancia o el complejo exclusivo en Isla Contadora con 4 Elements. Naturaleza, serenidad y exclusividad.',
+      'Reset, Reconnect & Reinvigorate at our Balinese-inspired Eco-Luxe compound on Contadora Island, Panama.',
     url: 'https://4elementscontadora.com',
     siteName: '4 Elements Contadora',
     locale: 'es_PA',
@@ -34,12 +54,17 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="es" className="scroll-smooth">
-      <body className="flex min-h-screen flex-col bg-[#FDFBF7] text-[#2A2826] antialiased">
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsAppButton />
+    <html
+      lang="es"
+      className={`${fraunces.variable} ${dmSans.variable} scroll-smooth`}
+    >
+      <body className="flex min-h-screen flex-col bg-[#f3ebdd] text-[#1a2421] antialiased">
+        <LanguageProvider>
+          <Header />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <WhatsAppButton />
+        </LanguageProvider>
       </body>
     </html>
   )
