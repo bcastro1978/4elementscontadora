@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useLanguage } from '@/context/language-context'
 import { ISLAND_MEDIA } from '@/lib/constants/island-content'
 import { BookingBar } from '@/components/booking-bar'
@@ -22,15 +22,17 @@ import {
   Instagram,
   MapPin,
   Plus,
+  Pause,
+  Play,
 } from 'lucide-react'
 
 export default function HomePage() {
   const { t } = useLanguage()
 
-  // Hero slideshow state
+  // Hero slideshow state (with WCAG 2.2.2 pause mechanism)
   const [heroIdx, setHeroIdx] = useState(0)
-  // Scroll progress (0 to 1)
-  const [scrollProgress, setScrollProgress] = useState(0)
+  const [isSlideshowPaused, setIsSlideshowPaused] = useState(false)
+  const progressRef = useRef<HTMLDivElement>(null)
   // Lightbox state
   const [lbImages, setLbImages] = useState<string[]>([])
   const [lbIndex, setLbIndex] = useState<number | null>(null)
@@ -47,21 +49,35 @@ export default function HomePage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
-  // Hero automatic crossfade slideshow
+  // Hero automatic crossfade slideshow (respects pause & reduced motion)
   useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (isSlideshowPaused || prefersReduced) return
+
     const timer = setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % ISLAND_MEDIA.heroSlides.length)
     }, 5500)
     return () => clearInterval(timer)
-  }, [])
+  }, [isSlideshowPaused])
 
-  // Top scroll progress bar
+  // Fallback for scroll-progress-indicator ONLY when native CSS scroll() is unsupported
   useEffect(() => {
+    if (
+      typeof CSS !== 'undefined' &&
+      CSS.supports('animation-timeline', 'scroll()')
+    ) {
+      return
+    }
     const onScroll = () => {
+      const el = progressRef.current
+      if (!el) return
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight
       if (docHeight > 0) {
-        setScrollProgress(Math.min(Math.max(window.scrollY / docHeight, 0), 1))
+        const pct = Math.min(Math.max(window.scrollY / docHeight, 0), 1)
+        el.style.transform = `scaleX(${pct})`
       }
     }
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -110,10 +126,11 @@ export default function HomePage() {
 
   return (
     <div className="relative overflow-x-hidden">
-      {/* Top Cinematic Scroll Progress Bar */}
+      {/* Top Cinematic Scroll Progress Bar (CSS Scroll-Driven Compositor) */}
       <div
-        className="fixed top-0 left-0 z-[60] h-[3px] w-full origin-left bg-gradient-to-r from-[#3f8f8a] via-[#b98f4e] to-[#c26a45] transition-transform duration-75"
-        style={{ transform: `scaleX(${scrollProgress})` }}
+        ref={progressRef}
+        aria-hidden="true"
+        className="scroll-progress-bar fixed top-0 left-0 z-[60] h-[3px] w-full origin-left bg-gradient-to-r from-[#3f8f8a] via-[#b98f4e] to-[#c26a45]"
       />
 
       {/* ====================================================================
@@ -202,6 +219,9 @@ export default function HomePage() {
                     key={src}
                     src={src}
                     alt={`4 Elements Contadora - ${idx + 1}`}
+                    fetchPriority={idx === 0 ? 'high' : 'low'}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding={idx === 0 ? 'sync' : 'async'}
                     className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
                       idx === heroIdx
                         ? 'opacity-100 animate-ken-burns'
@@ -210,6 +230,20 @@ export default function HomePage() {
                   />
                 ))}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1d3a32]/30 via-transparent to-transparent" />
+
+                {/* Accessible Pause/Play Control for Auto-Advancing Slideshow (WCAG 2.2.2) */}
+                <button
+                  type="button"
+                  onClick={() => setIsSlideshowPaused((prev) => !prev)}
+                  aria-label={isSlideshowPaused ? 'Play slideshow' : 'Pause slideshow'}
+                  className="absolute right-4 bottom-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#1d3a32]/80 text-[#f3ebdd] backdrop-blur-md transition-colors hover:bg-[#c26a45] cursor-pointer"
+                >
+                  {isSlideshowPaused ? (
+                    <Play className="h-4 w-4" />
+                  ) : (
+                    <Pause className="h-4 w-4" />
+                  )}
+                </button>
               </div>
 
               {/* Rotating Circular Seal Badge */}
@@ -351,7 +385,7 @@ export default function HomePage() {
       {/* ====================================================================
           3. THE RESORT & BALINESE DESIGN
       ==================================================================== */}
-      <section id="resort" className="py-24 md:py-32">
+      <section id="resort" className="reveal-on-scroll py-24 md:py-32">
         <div className="mx-auto max-w-[1260px] px-5">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Top Left Copy */}
@@ -375,6 +409,8 @@ export default function HomePage() {
               <img
                 src={ISLAND_MEDIA.resort}
                 alt="4 Elements Resort View"
+                loading="lazy"
+                decoding="async"
                 className="aspect-[5/4] w-full object-cover transition-transform duration-1000 group-hover:scale-105"
               />
             </div>
@@ -385,6 +421,8 @@ export default function HomePage() {
               <img
                 src={ISLAND_MEDIA.design}
                 alt="Balinese Craftsmanship"
+                loading="lazy"
+                decoding="async"
                 className="aspect-[3/4] w-full object-cover transition-transform duration-1000 group-hover:scale-105"
               />
             </div>
@@ -428,11 +466,13 @@ export default function HomePage() {
       {/* ====================================================================
           5. FULL-BLEED PRIVATE BEACH SECTION
       ==================================================================== */}
-      <section className="relative flex min-h-[82vh] items-end overflow-hidden py-24 text-white">
+      <section className="cv-section relative flex min-h-[82vh] items-end overflow-hidden py-24 text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={ISLAND_MEDIA.beach}
           alt="Private Reef-Protected Beach"
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0f1e1a]/90 via-[#0f1e1a]/30 to-transparent" />
@@ -468,7 +508,7 @@ export default function HomePage() {
       {/* ====================================================================
           6. THE DESTINATION: CONTADORA ISLAND & HOW TO GET THERE
       ==================================================================== */}
-      <section id="destination" className="py-24 md:py-32">
+      <section id="destination" className="cv-section reveal-on-scroll py-24 md:py-32">
         <div className="mx-auto max-w-[1260px] px-5">
           <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
             {/* Timeline */}
@@ -509,6 +549,8 @@ export default function HomePage() {
                 <img
                   src={ISLAND_MEDIA.destinationA}
                   alt="Contadora Tides"
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[3/4] w-full object-cover"
                 />
               </div>
@@ -517,6 +559,8 @@ export default function HomePage() {
                 <img
                   src={ISLAND_MEDIA.destinationB}
                   alt="Pearl Islands"
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[3/4] w-full object-cover"
                 />
               </div>
@@ -557,6 +601,8 @@ export default function HomePage() {
             <img
               src={ISLAND_MEDIA.map}
               alt="Contadora Island Map"
+              loading="lazy"
+              decoding="async"
               className="max-h-[400px] w-full object-cover"
             />
             <a
@@ -581,7 +627,7 @@ export default function HomePage() {
       {/* ====================================================================
           7. WEDDINGS & PRIVATE EVENTS
       ==================================================================== */}
-      <div className="mx-auto max-w-[1260px] px-4">
+      <div className="cv-section reveal-on-scroll mx-auto max-w-[1260px] px-4">
         <section
           id="events"
           className="rounded-[48px] bg-[#1d3a32] px-6 py-20 text-[#f3ebdd] md:px-14 md:py-28"
@@ -613,6 +659,8 @@ export default function HomePage() {
                 <img
                   src={img}
                   alt={card.title}
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0f1e1a]/95 via-[#0f1e1a]/30 to-transparent" />
@@ -645,7 +693,7 @@ export default function HomePage() {
       {/* ====================================================================
           8. MASONRY GALLERY (POSTCARDS FROM CONTADORA)
       ==================================================================== */}
-      <section id="gallery" className="py-24 md:py-32">
+      <section id="gallery" className="cv-section py-24 md:py-32">
         <div className="mx-auto max-w-[1260px] px-5">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -693,13 +741,15 @@ export default function HomePage() {
       {/* ====================================================================
           9. SOCIAL AWARENESS: THE ORPHAN STARFISH FOUNDATION
       ==================================================================== */}
-      <section className="pb-24">
+      <section className="cv-section reveal-on-scroll pb-24">
         <div className="mx-auto max-w-[1260px] px-5">
           <div className="grid grid-cols-1 overflow-hidden rounded-[40px] bg-[#c26a45] text-white shadow-xl lg:grid-cols-[1fr_1.4fr]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={ISLAND_MEDIA.social}
               alt="The Orphan Starfish Foundation"
+              loading="lazy"
+              decoding="async"
               className="h-full min-h-[340px] w-full object-cover"
             />
             <div className="flex flex-col justify-center space-y-5 p-8 sm:p-12 md:p-16">

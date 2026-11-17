@@ -41,3 +41,15 @@ Volver al [[00 - Project Dashboard|Dashboard Principal]].
   - APIs REST: `/api/hostfully/calendar`, `/api/hostfully/pricing`, `/api/hostfully/sync` y `/api/bookings/quote`.
   - Modal de cotización in-site `QuoteModal.tsx` con desglose de noches, limpieza e impuesto turístico del 10%, registro en Supabase (`pasarela_pendiente`) y envío por WhatsApp.
 - **Validación en Vivo:** Credenciales Hostfully y PriceLabs replicadas desde AcoModo; sincronización exitosa de **91 días por unidad** (637 registros totales) en `public.property_calendar`.
+
+## 📅 2026-11-16 — Auditoría y Rediseño con Modern Web Guidance (CWV, Native `<dialog>`, Scroll-Driven CSS)
+- **CSS Scroll-Driven Compositor (`src/styles/globals.css`, `src/app/page.tsx`):**
+  - Barra de progreso superior migrada a `animation-timeline: scroll()` con `@supports` y fallback DOM sin re-renders de React.
+  - Revelado de secciones por scroll (`animation-timeline: view()`, `animation-range: entry`).
+  - Animaciones de movimiento encapsuladas en `@media (prefers-reduced-motion: no-preference)`.
+- **LCP & Rendimiento (`src/app/page.tsx`):**
+  - `fetchPriority="high"` + `loading="eager"` en la primera imagen del Hero (LCP); `fetchPriority="low"` + `loading="lazy"` en diapositivas ocultas.
+  - `loading="lazy"` + `decoding="async"` y `content-visibility: auto` (`.cv-section`) en secciones fuera del viewport inicial.
+- **Accesibilidad (WCAG 2.2.2) & Modales Nativos (`src/components/lightbox.tsx`):**
+  - Botón accesible de **Pausa/Reproducir** en el slideshow del Hero.
+  - Lightbox migrado a `<dialog>` nativo con `showModal()`, `closedby="any"` (+ fallback pointer), y contención de scroll (`overscroll-behavior: contain` en `dialog:modal` y `dialog::backdrop`) eliminando `document.body.style.overflow = 'hidden'`.
