@@ -385,7 +385,7 @@ export default function HomePage() {
       {/* ====================================================================
           3. THE RESORT & BALINESE DESIGN
       ==================================================================== */}
-      <section id="resort" className="reveal-on-scroll py-24 md:py-32">
+      <section id="resort" className="py-24 md:py-32">
         <div className="mx-auto max-w-[1260px] px-5">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             {/* Top Left Copy */}
@@ -508,7 +508,7 @@ export default function HomePage() {
       {/* ====================================================================
           6. THE DESTINATION: CONTADORA ISLAND & HOW TO GET THERE
       ==================================================================== */}
-      <section id="destination" className="cv-section reveal-on-scroll py-24 md:py-32">
+      <section id="destination" className="cv-section py-24 md:py-32">
         <div className="mx-auto max-w-[1260px] px-5">
           <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
             {/* Timeline */}
@@ -627,7 +627,7 @@ export default function HomePage() {
       {/* ====================================================================
           7. WEDDINGS & PRIVATE EVENTS
       ==================================================================== */}
-      <div className="cv-section reveal-on-scroll mx-auto max-w-[1260px] px-4">
+      <div className="cv-section mx-auto max-w-[1260px] px-4">
         <section
           id="events"
           className="rounded-[48px] bg-[#1d3a32] px-6 py-20 text-[#f3ebdd] md:px-14 md:py-28"
@@ -741,7 +741,7 @@ export default function HomePage() {
       {/* ====================================================================
           9. SOCIAL AWARENESS: THE ORPHAN STARFISH FOUNDATION
       ==================================================================== */}
-      <section className="cv-section reveal-on-scroll pb-24">
+      <section className="cv-section pb-24">
         <div className="mx-auto max-w-[1260px] px-5">
           <div className="grid grid-cols-1 overflow-hidden rounded-[40px] bg-[#c26a45] text-white shadow-xl lg:grid-cols-[1fr_1.4fr]">
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -198,7 +198,7 @@ h3,
     .reveal-on-scroll {
       animation: section-reveal auto linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 32%;
+      animation-range: entry 0px entry 140px;
     }
   }
 }
