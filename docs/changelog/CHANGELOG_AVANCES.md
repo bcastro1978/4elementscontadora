@@ -53,3 +53,4 @@ Volver al [[00 - Project Dashboard|Dashboard Principal]].
 - **Accesibilidad (WCAG 2.2.2) & Modales Nativos (`src/components/lightbox.tsx`):**
   - Botón accesible de **Pausa/Reproducir** en el slideshow del Hero.
   - Lightbox migrado a `<dialog>` nativo con `showModal()`, `closedby="any"` (+ fallback pointer), y contención de scroll (`overscroll-behavior: contain` en `dialog:modal` y `dialog::backdrop`) eliminando `document.body.style.overflow = 'hidden'`.
+- **Opción A — Editorial Lookbook Gallery (`src/components/EditorialLookbookGallery.tsx`):** Reemplazado el masonry tradicional por un lookbook de revista segmentado por los 4 elementos (**Water · Fire · Air · Earth**) en ES/EN/PT, con marco protagonista en arco balinés, 3 tomas satélite editoriales y acceso directo al Lightbox nativo de las 20 postales.

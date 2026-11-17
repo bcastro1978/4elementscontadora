@@ -5,6 +5,7 @@ import { useLanguage } from '@/context/language-context'
 import { ISLAND_MEDIA } from '@/lib/constants/island-content'
 import { BookingBar } from '@/components/booking-bar'
 import { VillasShowcase } from '@/components/villas-showcase'
+import { EditorialLookbookGallery } from '@/components/EditorialLookbookGallery'
 import { Lightbox } from '@/components/lightbox'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -691,52 +692,9 @@ export default function HomePage() {
       </div>
 
       {/* ====================================================================
-          8. MASONRY GALLERY (POSTCARDS FROM CONTADORA)
+          8. THE 4 ELEMENTS EDITORIAL LOOKBOOK GALLERY
       ==================================================================== */}
-      <section id="gallery" className="cv-section py-24 md:py-32">
-        <div className="mx-auto max-w-[1260px] px-5">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <span className="island-kicker">{t.gallery.kicker}</span>
-              <h2 className="mt-4 font-serif text-4xl font-light text-[#1a2421] sm:text-5xl">
-                {t.gallery.titlePre}{' '}
-                <em className="italic text-[#c26a45]">{t.gallery.titleEm}</em>
-              </h2>
-            </div>
-
-            <a
-              href={ISLAND_MEDIA.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-[#1d3a32] px-6 py-2.5 text-sm font-medium text-[#1d3a32] transition-colors hover:bg-[#1d3a32] hover:text-[#f3ebdd]"
-            >
-              <Instagram className="h-4 w-4" />
-              <span>@contadora4elements</span>
-            </a>
-          </div>
-
-          <div className="mt-12 columns-1 gap-3.5 sm:columns-2 md:columns-3 lg:columns-4">
-            {ISLAND_MEDIA.gallery.map((src, idx) => (
-              <figure
-                key={idx}
-                onClick={() => openLightbox(ISLAND_MEDIA.gallery, idx)}
-                className="group relative mb-3.5 break-inside-avoid overflow-hidden rounded-2xl cursor-zoom-in shadow-sm"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={src}
-                  alt={`4 Elements Contadora - ${idx + 1}`}
-                  loading="lazy"
-                  className="w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <span className="absolute right-3 top-3 flex h-9 w-9 scale-0 items-center justify-center rounded-full bg-[#f3ebdd] text-[#1d3a32] shadow-md transition-transform duration-300 group-hover:scale-100">
-                  <Plus className="h-4 w-4" />
-                </span>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
+      <EditorialLookbookGallery onOpenLightbox={openLightbox} />
 
       {/* ====================================================================
           9. SOCIAL AWARENESS: THE ORPHAN STARFISH FOUNDATION
