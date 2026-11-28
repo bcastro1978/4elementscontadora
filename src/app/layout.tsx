@@ -55,7 +55,7 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="es"
+      lang="en"
       className={`${fraunces.variable} ${dmSans.variable} scroll-smooth`}
     >
       <body className="flex min-h-screen flex-col bg-[#f3ebdd] text-[#1a2421] antialiased">

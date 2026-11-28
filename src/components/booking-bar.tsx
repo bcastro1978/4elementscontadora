@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { useLanguage } from '@/context/language-context'
 import { QuoteModal } from './QuoteModal'
 import { PricingBreakdown } from '@/lib/hostfully/pricing-service'
 
@@ -15,9 +14,6 @@ const BK_VILLAS = [
 ]
 
 export function BookingBar() {
-  const { locale } = useLanguage()
-
-  // Default dates: +14 days to +19 days (5 nights)
   const iso = (d: Date) => d.toISOString().slice(0, 10)
   const addDays = (d: Date, n: number) => {
     const x = new Date(d)
@@ -31,6 +27,7 @@ export function BookingBar() {
     return iso(t)
   })
 
+  // Pre-selected +14 days to +19 days (5 nights)
   const [checkIn, setCheckIn] = useState(() => {
     const t = new Date()
     t.setHours(12, 0, 0, 0)
@@ -65,7 +62,6 @@ export function BookingBar() {
     }
   }, [checkIn, checkOut])
 
-  // Adjust checkOut min date if checkIn changes
   const handleCheckInChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
     setCheckIn(val)
@@ -84,7 +80,7 @@ export function BookingBar() {
     e.preventDefault()
 
     if (!checkIn || !checkOut || nights <= 0) {
-      alert(locale === 'es' ? 'Por favor selecciona tus fechas de estadía.' : 'Please select your stay dates.')
+      alert('Please select your stay dates.')
       return
     }
 
@@ -126,10 +122,7 @@ export function BookingBar() {
           </svg>
           <div>
             <label className="bk-lb" htmlFor="bk-in">
-              {locale === 'es' ? 'FECHAS · CONTADORA' : 'STAY DATES · CONTADORA'} ·{' '}
-              <b id="bk-n">
-                {nights > 0 ? `${nights} ${locale === 'es' ? (nights === 1 ? 'NOCHE' : 'NOCHES') : (nights === 1 ? 'NIGHT' : 'NIGHTS')}` : ''}
-              </b>
+              STAY DATES · CONTADORA · <b id="bk-n">{nights > 0 ? `${nights} NIGHTS` : ''}</b>
             </label>
             <div className="bk-row">
               <input
@@ -161,7 +154,7 @@ export function BookingBar() {
           </svg>
           <div>
             <label className="bk-lb" htmlFor="bk-villa">
-              {locale === 'es' ? 'VILLA Y HUÉSPEDES' : 'VILLA & GUESTS'}
+              VILLA &amp; GUESTS
             </label>
             <div className="bk-row">
               <select
@@ -185,7 +178,7 @@ export function BookingBar() {
               >
                 {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
-                    {n} {n === 1 ? (locale === 'es' ? 'huésped' : 'guest') : (locale === 'es' ? 'huéspedes' : 'guests')}
+                    {n} {n === 1 ? 'guest' : 'guests'}
                   </option>
                 ))}
               </select>
@@ -201,11 +194,11 @@ export function BookingBar() {
           </svg>
           <div>
             <label className="bk-lb" htmlFor="bk-code">
-              {locale === 'es' ? 'CÓDIGO PROMO' : 'PROMO CODE'}
+              PROMO CODE
             </label>
             <input
               id="bk-code"
-              placeholder={locale === 'es' ? 'OPCIONAL' : 'OPTIONAL'}
+              placeholder="OPTIONAL"
               autoComplete="off"
               spellCheck="false"
               value={promoCode}
@@ -218,10 +211,10 @@ export function BookingBar() {
         {/* Action Button */}
         <button className="bk-btn" type="submit" disabled={loadingQuote}>
           {loadingQuote ? (
-            locale === 'es' ? 'CONSULTANDO...' : 'CHECKING...'
+            'CHECKING...'
           ) : (
             <>
-              {locale === 'es' ? 'CONSULTAR DISPONIBILIDAD' : 'CHECK AVAILABILITY'} <span className="ar">→</span>
+              CHECK AVAILABILITY <span className="ar">→</span>
             </>
           )}
         </button>
@@ -233,23 +226,19 @@ export function BookingBar() {
               <circle cx="12" cy="12" r="9" />
               <path d="M8 12.5l2.6 2.5L16 9.5" />
             </svg>
-            {locale === 'es' ? 'RESERVA DIRECTA OFICIAL' : 'OFFICIAL DIRECT BOOKING'}
+            OFFICIAL DIRECT BOOKING
           </li>
           <li>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 17c2 1.6 4 1.6 6 0 2 1.6 4 1.6 6 0 2 1.6 4 1.6 6 0M5 14l1.5-5h11L19 14M12 9V4l4 3" />
             </svg>
-            {locale === 'es'
-              ? 'FERRY, VUELO Y HELICÓPTERO GESTIONADOS POR NUESTRO CONSERJE'
-              : 'FERRY, FLIGHT & HELICOPTER ARRANGED BY OUR CONCIERGE'}
+            FERRY, FLIGHT &amp; HELICOPTER ARRANGED BY OUR CONCIERGE
           </li>
           <li>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4M3 20h18" />
             </svg>
-            {locale === 'es'
-              ? 'ASISTENCIA DE MAYORDOMO 24 HORAS EN CADA VILLA'
-              : '24-HOUR BUTLER ASSISTANCE IN EVERY VILLA'}
+            24-HOUR BUTLER ASSISTANCE IN EVERY VILLA
           </li>
         </ul>
       </form>

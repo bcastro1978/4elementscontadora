@@ -12,7 +12,8 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('es')
+  // Default to 'en' matching the official island-cinematic specification
+  const [locale, setLocaleState] = useState<Locale>('en')
 
   useEffect(() => {
     const saved = window.localStorage.getItem('4elements_locale') as Locale | null
