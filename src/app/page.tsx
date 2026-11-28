@@ -4,905 +4,1242 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useLanguage } from '@/context/language-context'
 import { ISLAND_MEDIA } from '@/lib/constants/island-content'
 import { BookingBar } from '@/components/booking-bar'
-import { VillasShowcase } from '@/components/villas-showcase'
-import { EditorialLookbookGallery } from '@/components/EditorialLookbookGallery'
 import { Lightbox } from '@/components/lightbox'
 import { createClient } from '@/lib/supabase/client'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Plane,
-  Compass,
-  Ship,
-  Anchor,
-  Droplets,
-  Flame,
-  Wind,
-  Trees,
-  Calendar,
-  Instagram,
-  MapPin,
-  Plus,
-  Pause,
-  Play,
-} from 'lucide-react'
+
+const U = 'https://4elementscontadora.com/wp-content/uploads/'
+
+const HERO_IMAGES = [
+  U + '2020/05/DJI_0041.jpg',
+  U + '2020/04/3C0A0390_ret.jpg',
+  U + '2020/05/beach1.jpeg',
+  U + '2020/04/resort3.jpg',
+  U + '2020/05/DJI_0030.jpg',
+]
+
+const FULL_FEATURES = [
+  'Two oversized bedrooms with king sized adjustable base beds',
+  'Large en-suite bathrooms with double vanity and walk-in showers',
+  'Loft with single daybed (sleeps 1 additional guest)',
+  'Spacious indoor & outdoor living areas with panoramic ocean views',
+  'Private terrace with custom outdoor furniture and sunset vistas',
+  'Fully equipped kitchen with premium appliances and espresso bar',
+  'Individually controlled air conditioning in each room',
+  'High-speed fiber-optic Wi-Fi and Bluetooth sound system',
+]
+
+const FULL_CAP = [
+  'Max occupancy: 7 guests (ideal for families or two couples)',
+  'Total villa area: 1,300 sq ft / 121 m²',
+]
+
+const WATER_GAL = [
+  U + '2020/06/water-7-1024x656.jpg',
+  U + 'slider3/water4.jpeg',
+  U + 'slider3/water3.jpeg',
+  U + 'slider3/water2.jpeg',
+  U + 'slider3/water10.jpeg',
+  U + 'slider3/water9.jpeg',
+]
+
+const FLAT_GAL = [
+  U + 'slider6/earth1.jpeg',
+  U + 'slider5/air21.jpeg',
+  U + 'slider5/air22.jpeg',
+  U + 'slider5/air23.jpeg',
+  U + 'slider6/earth2.jpeg',
+  U + 'slider6/earth3.jpeg',
+]
+
+const VILLAS = [
+  {
+    key: 'water',
+    name: 'Water',
+    size: '1,300 sq ft',
+    guests: 7,
+    beds: '2 bedrooms + loft',
+    cover: U + '2020/06/water-7-1024x656.jpg',
+    gallery: WATER_GAL,
+    desc: 'This two-bedroom villa (Plus Loft) features two separate bedrooms with King sized beds and their own oversized en-suite bathrooms. An expansive living and dining area, along with a full kitchen, are framed by a large terrace with stunning ocean views.',
+    features: FULL_FEATURES,
+    capacity: FULL_CAP,
+  },
+  {
+    key: 'fire',
+    name: 'Fire',
+    size: '1,300 sq ft',
+    guests: 7,
+    beds: '2 bedrooms + loft',
+    cover: U + '2020/06/villa3-1024x656.jpg',
+    gallery: [U + '2020/06/villa3-1024x656.jpg', ...WATER_GAL.slice(1)],
+    desc: 'This two-bedroom villa (Plus Loft) features two separate bedrooms with King sized beds and their own oversized en-suite bathrooms. An expansive living and dining area, along with a full kitchen, are framed by a large terrace with stunning ocean views.',
+    features: FULL_FEATURES,
+    capacity: [
+      'Max occupancy: 7 guests',
+      'Total villa area: 1,300 sq ft / 121 m²',
+    ],
+  },
+  {
+    key: 'air',
+    name: 'Air',
+    size: '1,000 sq ft',
+    guests: 5,
+    beds: '2 private flats',
+    cover: U + '2020/05/DJI_0030.jpg',
+    gallery: [
+      U + 'slider5/air21.jpeg',
+      U + 'slider5/air22.jpeg',
+      U + 'slider5/air23.jpeg',
+      U + 'slider6/earth1.jpeg',
+      U + 'slider6/earth2.jpeg',
+    ],
+    desc: 'Comprising two independent suites (Air Upper & Air Lower) nestled into the clifftop gardens with cooling breezes, private entrances, and open-air lounge areas.',
+    features: [
+      'Two independent bedroom suites with private entrances',
+      'King beds with premium organic linen',
+      'Private outdoor shower and stone soaking tub',
+      'Covered wooden deck with Pacific ocean views',
+      'Kitchenette with refrigerator, coffee bar and dining nook',
+    ],
+    capacity: [
+      'Max occupancy: 5 guests',
+      'Total area: 1,000 sq ft / 93 m²',
+    ],
+  },
+  {
+    key: 'earth',
+    name: 'Earth',
+    size: '1,000 sq ft',
+    guests: 5,
+    beds: '2 private flats',
+    cover: U + 'slider6/earth1.jpeg',
+    gallery: FLAT_GAL,
+    desc: 'Ground-level sanctuaries immersed in tropical frangipani and volcanic stone walls, offering direct access to the garden paths and tranquility.',
+    features: [
+      'Two garden-level suites with natural stone finishes',
+      'King beds with handcrafted Balinese headboards',
+      'Veranda overlooking the lush botanical garden',
+      'Direct pathway leading to the private beach staircase',
+      'Kitchenette and private relaxation lounge',
+    ],
+    capacity: [
+      'Max occupancy: 5 guests',
+      'Total area: 1,000 sq ft / 93 m²',
+    ],
+  },
+]
+
+const GALLERY_POSTCARDS = [
+  U + '2020/05/DJI_0001a-new2-1280x487.jpg',
+  U + '2020/04/3C0A0390_ret-1024x683.jpg',
+  U + '2020/05/beach1.jpeg',
+  U + '2020/04/resort3-1280x853.jpg',
+  U + '2020/05/resort3.jpg',
+  U + '2020/04/3C0A0213-1280x853.jpg',
+  U + '2020/05/3C0A0571-1280x853.jpg',
+  U + '2020/04/3C0A0409-1280x853.jpg',
+  U + '2020/04/3C0A0546-1280x867.jpg',
+  U + '2020/05/resort1-1280x849.jpg',
+  U + '2020/04/3C0A0584-1280x853.jpg',
+  U + '2020/04/3C0A0607-1280x792.jpg',
+  U + '2020/04/DJI_0029-1280x719.jpg',
+  U + '2020/04/DJI_0030-1280x719.jpg',
+  U + '2020/04/3C0A9977-1280x852.jpg',
+  U + '2020/04/3C0A0521-1280x853.jpg',
+  U + '2020/04/DJI_0036-1280x719.jpg',
+  U + '2020/04/3C0A0524-1280x853.jpg',
+  U + '2020/04/resort4-1280x853.jpg',
+  U + '2020/04/3C0A0677-1280x735.jpg',
+  U + '2020/05/sarani_wedding4-1280x854.jpg',
+  U + '2020/05/sarani_wedding3-1280x854.jpg',
+  U + '2020/05/sarani_wedding1-1280x853.jpg',
+]
 
 export default function HomePage() {
   const { t } = useLanguage()
 
-  // Hero slideshow state (with WCAG 2.2.2 pause mechanism)
+  // Hero background slideshow
   const [heroIdx, setHeroIdx] = useState(0)
-  const [isSlideshowPaused, setIsSlideshowPaused] = useState(false)
-  const progressRef = useRef<HTMLDivElement>(null)
-  // Lightbox state
-  const [lbImages, setLbImages] = useState<string[]>([])
-  const [lbIndex, setLbIndex] = useState<number | null>(null)
-  // Selected unit UID for booking bar
-  const [bookingUnitUid, setBookingUnitUid] = useState<string | undefined>(undefined)
-
-  // Contact form state (connected to Supabase inquiries table)
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
-  const [email, setEmail] = useState('')
-  const [phone, setPhone] = useState('')
-  const [bookingType, setBookingType] = useState<'personal' | 'agent'>('personal')
-  const [message, setMessage] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-
-  // Hero automatic crossfade slideshow (respects pause & reduced motion)
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (isSlideshowPaused || prefersReduced) return
-
     const timer = setInterval(() => {
-      setHeroIdx((prev) => (prev + 1) % ISLAND_MEDIA.heroSlides.length)
-    }, 5500)
+      setHeroIdx((prev) => (prev + 1) % HERO_IMAGES.length)
+    }, 8000)
     return () => clearInterval(timer)
-  }, [isSlideshowPaused])
-
-  // Fallback for scroll-progress-indicator ONLY when native CSS scroll() is unsupported
-  useEffect(() => {
-    if (
-      typeof CSS !== 'undefined' &&
-      CSS.supports('animation-timeline', 'scroll()')
-    ) {
-      return
-    }
-    const onScroll = () => {
-      const el = progressRef.current
-      if (!el) return
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight
-      if (docHeight > 0) {
-        const pct = Math.min(Math.max(window.scrollY / docHeight, 0), 1)
-        el.style.transform = `scaleX(${pct})`
-      }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const openLightbox = (images: string[], startIndex: number) => {
-    setLbImages(images)
-    setLbIndex(startIndex)
-  }
+  // Top progress bar
+  const [progress, setProgress] = useState(0)
 
-  const handleSelectUnitForBooking = (uid: string) => {
-    setBookingUnitUid(uid)
-    const el = document.getElementById('booking-bar')
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  // Beach parallax & Timeline scroll
+  const beachImgRef = useRef<HTMLImageElement>(null)
+  const timelineRef = useRef<HTMLDivElement>(null)
+  const [timelineHeight, setTimelineHeight] = useState(0)
+
+  // Intro scrub words
+  const scrubWords = (
+    t.intro.description ||
+    'All of our resorts are a place for introspection, personal growth and most importantly the experience. Each and every 4 Elements resort property in its own unique way is designed to be a sanctuary for the senses and limitless discovery. Discovery from within by our guests and of each property and its unique location and its surroundings.'
+  ).split(/\s+/)
+  const [activeScrubIdx, setActiveScrubIdx] = useState(0)
+  const scrubRef = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      if (docHeight > 0) {
+        setProgress(window.scrollY / docHeight)
+      }
+
+      // Beach parallax
+      if (beachImgRef.current && beachImgRef.current.parentElement) {
+        const br = beachImgRef.current.parentElement.getBoundingClientRect()
+        if (br.bottom > 0 && br.top < window.innerHeight) {
+          beachImgRef.current.style.transform = `translateY(${br.top * -0.15}px)`
+        }
+      }
+
+      // Timeline fill line
+      if (timelineRef.current) {
+        const tr = timelineRef.current.getBoundingClientRect()
+        const q = Math.min(
+          Math.max((window.innerHeight * 0.7 - tr.top) / tr.height, 0),
+          1
+        )
+        setTimelineHeight(q * (tr.height - 12))
+      }
+
+      // Intro scrub word lighting
+      if (scrubRef.current) {
+        const r = scrubRef.current.getBoundingClientRect()
+        const k = Math.floor(
+          Math.min(
+            Math.max(
+              (window.innerHeight * 0.9 - r.top) /
+                (window.innerHeight * 0.45 + r.height * 0.3),
+              0
+            ),
+            1
+          ) * scrubWords.length
+        )
+        setActiveScrubIdx(k)
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [scrubWords.length])
+
+  // Scroll reveal IntersectionObserver
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in')
+          }
+        })
+      },
+      { threshold: 0.15 }
+    )
+
+    document.querySelectorAll('.up, .zoom').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  // Counters IntersectionObserver
+  useEffect(() => {
+    const cio = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return
+          cio.unobserve(e.target)
+          const el = e.target as HTMLElement
+          const end = +(el.dataset.n || 0)
+          const pre = el.dataset.pre || ''
+          const suf = el.dataset.suf || ''
+          const t0 = performance.now()
+          function f(t: number) {
+            const p = Math.min((t - t0) / 1400, 1)
+            el.textContent = pre + Math.round(end * (1 - Math.pow(1 - p, 3))) + suf
+            if (p < 1) requestAnimationFrame(f)
+          }
+          requestAnimationFrame(f)
+        })
+      },
+      { threshold: 0.6 }
+    )
+
+    document.querySelectorAll('.tcard b[data-n]').forEach((b) => cio.observe(b))
+    return () => cio.disconnect()
+  }, [])
+
+  // Journey horizontal slider
+  const [journeyIdx, setJourneyIdx] = useState(0)
+  const journeyTrackRef = useRef<HTMLDivElement>(null)
+  const journeySlides = [
+    {
+      img: U + '2020/05/DJI_0030.jpg',
+      kicker: 'The 4 Elements · 01',
+      title: 'Air',
+      desc: 'Cool ocean breezes on every covered terrace.',
+    },
+    {
+      img: U + '2020/04/resort3.jpg',
+      kicker: 'The 4 Elements · 02',
+      title: 'Earth',
+      desc: 'Volcanic stone, Balinese hardwoods and meditation gardens.',
+    },
+    {
+      img: U + '2020/04/3C0A0213-1280x853.jpg',
+      kicker: 'The 4 Elements · 03',
+      title: 'Water',
+      desc: 'Pool, oversized Jacuzzi and a reef-protected private beach.',
+    },
+    {
+      img: U + '2020/05/beach1.jpeg',
+      kicker: 'The 4 Elements · 04',
+      title: 'Fire',
+      desc: 'Beach Club Gazebo and fire pit beneath the stars.',
+    },
+  ]
+
+  const goJourney = (i: number) => {
+    const nextIdx = Math.max(0, Math.min(journeySlides.length - 1, i))
+    setJourneyIdx(nextIdx)
+    if (journeyTrackRef.current) {
+      journeyTrackRef.current.scrollTo({
+        left: nextIdx * journeyTrackRef.current.clientWidth,
+        behavior: 'smooth',
+      })
     }
   }
 
-  const handleContactSubmit = async (e: React.FormEvent) => {
+  // Villas tab switcher
+  const [curVilla, setCurVilla] = useState(0)
+  const [villaImg, setVillaImg] = useState(VILLAS[0].cover)
+  const [imgFade, setImgFade] = useState(false)
+  const [activeThumb, setActiveThumb] = useState(0)
+  const [showFullFeatures, setShowFullFeatures] = useState(false)
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number }>({
+    left: 0,
+    width: 0,
+  })
+
+  const updatePill = (idx: number) => {
+    if (!tabsRef.current) return
+    const buttons = tabsRef.current.querySelectorAll('button')
+    if (buttons[idx]) {
+      const b = buttons[idx]
+      setPillStyle({ left: b.offsetLeft, width: b.offsetWidth })
+    }
+  }
+
+  const handleSelectVilla = (i: number) => {
+    setCurVilla(i)
+    setActiveThumb(0)
+    setImgFade(true)
+    setTimeout(() => {
+      setVillaImg(VILLAS[i].cover)
+      setImgFade(false)
+    }, 350)
+    updatePill(i)
+  }
+
+  const handleSelectThumb = (thumbIdx: number, src: string) => {
+    setActiveThumb(thumbIdx)
+    setImgFade(true)
+    setTimeout(() => {
+      setVillaImg(src)
+      setImgFade(false)
+    }, 350)
+  }
+
+  useEffect(() => {
+    updatePill(curVilla)
+    const onResize = () => updatePill(curVilla)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [curVilla])
+
+  // Gallery carousel & lightbox
+  const galleryTrackRef = useRef<HTMLDivElement>(null)
+  const [gFill, setGFill] = useState({ left: 0, width: 20 })
+  const [gCount, setGCount] = useState(1)
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [lightboxList, setLightboxList] = useState<string[]>(GALLERY_POSTCARDS)
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
+
+  const openLightbox = (list: string[], idx: number) => {
+    setLightboxList(list)
+    setLightboxIdx(idx)
+    setLightboxOpen(true)
+  }
+
+  const handleGalleryScroll = () => {
+    const gt = galleryTrackRef.current
+    if (!gt) return
+    const m = Math.max(gt.scrollWidth - gt.clientWidth, 1)
+    const q = Math.min(Math.max(gt.scrollLeft / m, 0), 1)
+    const w = Math.min(gt.clientWidth / gt.scrollWidth, 1) * 100
+    setGFill({ width: w, left: q * (100 - w) })
+    setGCount(Math.round(q * (GALLERY_POSTCARDS.length - 1)) + 1)
+  }
+
+  // Contact form submission
+  const [formDone, setFormDone] = useState(false)
+  const [formSending, setFormSending] = useState(false)
+  const [isAgent, setIsAgent] = useState(false)
+
+  const handleSubmitContact = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setSubmitting(true)
+    setFormSending(true)
+    const form = e.currentTarget
+    const formData = new FormData(form)
+
+    const payload = {
+      first_name: formData.get('firstName') as string,
+      last_name: formData.get('lastName') as string,
+      email: formData.get('email') as string,
+      phone: formData.get('phone') as string,
+      is_travel_agent: isAgent,
+      message: formData.get('message') as string,
+      created_at: new Date().toISOString(),
+    }
+
     try {
       const supabase = createClient()
-      await supabase.from('inquiries').insert({
-        type: bookingType === 'agent' ? 'travel_agent' : 'general',
-        name: `${firstName} ${lastName}`.trim(),
-        email,
-        phone: phone || null,
-        message,
-        status: 'nuevo',
-      })
-      setSubmitted(true)
-      setFirstName('')
-      setLastName('')
-      setEmail('')
-      setPhone('')
-      setMessage('')
+      await supabase.from('inquiries').insert([payload])
     } catch {
-      // Fallback visual confirmation even if offline
-      setSubmitted(true)
-    } finally {
-      setSubmitting(false)
+      // Fallback: proceed gracefully
     }
+
+    setFormSending(false)
+    setFormDone(true)
+    form.reset()
   }
 
   return (
-    <div className="relative overflow-x-hidden">
-      {/* Top Cinematic Scroll Progress Bar (CSS Scroll-Driven Compositor) */}
+    <>
+      {/* Scroll progress bar */}
       <div
-        ref={progressRef}
-        aria-hidden="true"
-        className="scroll-progress-bar fixed top-0 left-0 z-[60] h-[3px] w-full origin-left bg-gradient-to-r from-[#3f8f8a] via-[#b98f4e] to-[#c26a45]"
+        className="prog"
+        id="prog"
+        style={{ transform: `scaleX(${progress})` }}
       />
 
-      {/* ====================================================================
-          1. CINEMATIC HERO SECTION
-      ==================================================================== */}
-      <section className="relative pt-28 pb-16 md:pt-32 md:pb-20">
-        {/* Decorative subtle organic leaf shape */}
-        <svg
-          className="pointer-events-none absolute -right-28 top-10 -z-10 w-[480px] opacity-[0.07]"
-          viewBox="0 0 200 200"
-        >
-          <path
-            fill="#1d3a32"
-            d="M100 10c40 30 70 80 40 140-20 40-60 40-80 0C30 90 60 40 100 10z"
-          />
-        </svg>
+      {/* Hero Section */}
+      <section className="hero" id="top">
+        <div className="hbg" id="hbg">
+          {HERO_IMAGES.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={src}
+              src={src}
+              alt=""
+              className={i === heroIdx ? 'on' : ''}
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+            />
+          ))}
+        </div>
 
-        <div className="mx-auto max-w-[1260px] px-5">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.08fr_1fr]">
-            {/* Left Copy */}
-            <div className="space-y-6">
-              <span className="island-kicker">{t.hero.kicker}</span>
-
-              <h1 className="font-serif text-5xl font-light leading-[1.02] tracking-tight text-[#1a2421] sm:text-6xl xl:text-[5rem]">
-                <span className="block overflow-hidden">
-                  <span className="block animate-rise">{t.hero.title1}</span>
+        <div className="wrap">
+          <div className="htxt">
+            <span className="kick">{t.hero.kicker}</span>
+            <h1>
+              <span className="l">
+                <span>{t.hero.title1}</span>
+              </span>
+              <span className="l">
+                <span>
+                  <em>{t.hero.title2}</em>
                 </span>
-                <span className="block overflow-hidden">
-                  <span
-                    className="block animate-rise"
-                    style={{ animationDelay: '120ms' }}
-                  >
-                    {t.hero.title2}
-                  </span>
-                </span>
-                <span className="block overflow-hidden">
-                  <span
-                    className="block animate-rise italic text-[#c26a45]"
-                    style={{ animationDelay: '240ms' }}
-                  >
-                    {t.hero.title3}
-                  </span>
-                </span>
-              </h1>
-
-              <p
-                className="max-w-[46ch] text-base leading-relaxed text-[#5d6b66] md:text-lg animate-fade-up"
-                style={{ animationDelay: '350ms' }}
-              >
-                {t.hero.lead}
-              </p>
-
-              <div
-                className="flex flex-wrap items-center gap-4 pt-2 animate-fade-up"
-                style={{ animationDelay: '480ms' }}
-              >
-                <a
-                  href="#villas"
-                  className="group inline-flex items-center gap-3 rounded-full bg-[#1d3a32] py-3 pl-7 pr-3 text-sm font-medium text-[#f3ebdd] transition-all hover:bg-[#142a24] shadow-lg"
-                >
-                  <span>{t.hero.ctaExplore}</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c26a45] text-white transition-transform duration-300 group-hover:-rotate-45">
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
-                </a>
-
-                <a
-                  href="#events"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#1d3a32]/40 px-7 py-3.5 text-sm font-medium text-[#1d3a32] transition-all hover:bg-[#1d3a32] hover:text-[#f3ebdd]"
-                >
-                  {t.hero.ctaWeddings}
-                </a>
-              </div>
-            </div>
-
-            {/* Right Arch Slideshow */}
-            <div className="relative mx-auto w-full max-w-[480px] lg:ml-auto">
-              {/* Outer thin gold arch outline */}
-              <div className="pointer-events-none absolute -inset-4 rounded-t-full rounded-b-[34px] border-[1.5px] border-[#b98f4e]/60" />
-
-              {/* Main clipped arch container */}
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-full rounded-b-[24px] bg-[#e8dcc7] shadow-2xl animate-arch">
-                {ISLAND_MEDIA.heroSlides.map((src, idx) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={src}
-                    src={src}
-                    alt={`4 Elements Contadora - ${idx + 1}`}
-                    fetchPriority={idx === 0 ? 'high' : 'low'}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    decoding={idx === 0 ? 'sync' : 'async'}
-                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-                      idx === heroIdx
-                        ? 'opacity-100 animate-ken-burns'
-                        : 'opacity-0'
-                    }`}
-                  />
-                ))}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1d3a32]/30 via-transparent to-transparent" />
-
-                {/* Accessible Pause/Play Control for Auto-Advancing Slideshow (WCAG 2.2.2) */}
-                <button
-                  type="button"
-                  onClick={() => setIsSlideshowPaused((prev) => !prev)}
-                  aria-label={isSlideshowPaused ? 'Play slideshow' : 'Pause slideshow'}
-                  className="absolute right-4 bottom-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#1d3a32]/80 text-[#f3ebdd] backdrop-blur-md transition-colors hover:bg-[#c26a45] cursor-pointer"
-                >
-                  {isSlideshowPaused ? (
-                    <Play className="h-4 w-4" />
-                  ) : (
-                    <Pause className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-
-              {/* Rotating Circular Seal Badge */}
-              <div className="absolute -left-6 bottom-10 z-10 flex h-32 w-32 items-center justify-center rounded-full bg-[#c26a45] text-[#f3ebdd] shadow-[0_20px_40px_-15px_rgba(194,106,69,0.65)] sm:-left-12 sm:h-36 sm:w-36">
-                <svg
-                  viewBox="0 0 150 150"
-                  className="absolute inset-0 h-full w-full animate-spin-slow"
-                >
-                  <defs>
-                    <path
-                      id="circleSeal"
-                      d="M75,75 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0"
-                    />
-                  </defs>
-                  <text className="fill-[#f3ebdd] font-sans text-[10.5px] font-bold tracking-[3px] uppercase">
-                    <textPath href="#circleSeal">{t.hero.badgeText}</textPath>
-                  </text>
-                </svg>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={ISLAND_MEDIA.favicon}
-                  alt="4 Elements emblem"
-                  className="h-12 w-12 brightness-0 invert"
-                />
-              </div>
-
-              {/* Floating Clifftop Chip */}
-              <div className="animate-bob absolute -right-3 top-[14%] z-10 flex items-center gap-3 rounded-2xl bg-[#fbf7f0]/95 px-4 py-3 shadow-xl backdrop-blur-md border border-[#e8dcc7] sm:-right-6">
-                <b className="font-serif text-3xl font-normal text-[#3f8f8a] leading-none">
-                  {t.hero.chipValue}
-                </b>
-                <span className="text-xs leading-tight text-[#5d6b66]">
-                  {t.hero.chipLabel1}
-                  <br />
-                  {t.hero.chipLabel2}
-                </span>
-              </div>
-            </div>
+              </span>
+            </h1>
+            <p className="lead">{t.hero.lead}</p>
           </div>
 
-          {/* Overlapping Quick Booking Bar */}
-          <div className="mt-12 md:mt-14">
-            <BookingBar selectedUid={bookingUnitUid} />
+          <div className="bkwrap" id="book">
+            <BookingBar />
           </div>
         </div>
       </section>
 
-      {/* ====================================================================
-          2. ORGANIC WAVE INTO DEEP JUNGLE INTRO & 4 PILLARS
-      ==================================================================== */}
-      <svg
-        className="-mb-px block h-16 w-full"
-        viewBox="0 0 1440 80"
-        preserveAspectRatio="none"
-      >
-        <path
-          fill="#1d3a32"
-          d="M0,40 C240,70 480,10 720,40 C960,70 1200,10 1440,40 L1440,80 L0,80 Z"
-        />
-      </svg>
-
-      <section className="bg-[#1d3a32] py-20 text-[#f3ebdd] md:py-28">
-        <div className="mx-auto max-w-[1260px] px-5">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_1.25fr]">
-            <div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={ISLAND_MEDIA.namaste}
-                alt="Namaste"
-                className="mb-6 w-28 brightness-0 invert opacity-75"
-              />
-              <h2 className="font-serif text-4xl font-light leading-[1.08] text-[#f3ebdd] sm:text-5xl">
-                {t.intro.titlePre}{' '}
-                <em className="italic text-[#b98f4e]">{t.intro.titleEm}</em>
-              </h2>
-            </div>
-
-            <p className="text-base leading-relaxed text-[#f3ebdd]/80 md:text-lg">
-              {t.intro.description}
-            </p>
-          </div>
-
-          {/* 4 Element Pillars */}
-          <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-3xl border border-[#f3ebdd]/15 bg-[#1d3a32] p-7 transition-all duration-500 hover:-translate-y-1.5 hover:bg-[#264a40]">
-              <Droplets className="mb-4 h-8 w-8 stroke-[1.4] text-[#b98f4e]" />
-              <h3 className="font-serif text-2xl font-light text-[#f3ebdd]">
-                {t.intro.pillars.water.title}
-              </h3>
-              <p className="mt-2 text-sm text-[#f3ebdd]/70">
-                {t.intro.pillars.water.desc}
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-[#f3ebdd]/15 bg-[#1d3a32] p-7 transition-all duration-500 hover:-translate-y-1.5 hover:bg-[#264a40]">
-              <Flame className="mb-4 h-8 w-8 stroke-[1.4] text-[#b98f4e]" />
-              <h3 className="font-serif text-2xl font-light text-[#f3ebdd]">
-                {t.intro.pillars.fire.title}
-              </h3>
-              <p className="mt-2 text-sm text-[#f3ebdd]/70">
-                {t.intro.pillars.fire.desc}
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-[#f3ebdd]/15 bg-[#1d3a32] p-7 transition-all duration-500 hover:-translate-y-1.5 hover:bg-[#264a40]">
-              <Wind className="mb-4 h-8 w-8 stroke-[1.4] text-[#b98f4e]" />
-              <h3 className="font-serif text-2xl font-light text-[#f3ebdd]">
-                {t.intro.pillars.air.title}
-              </h3>
-              <p className="mt-2 text-sm text-[#f3ebdd]/70">
-                {t.intro.pillars.air.desc}
-              </p>
-            </div>
-
-            <div className="rounded-3xl border border-[#f3ebdd]/15 bg-[#1d3a32] p-7 transition-all duration-500 hover:-translate-y-1.5 hover:bg-[#264a40]">
-              <Trees className="mb-4 h-8 w-8 stroke-[1.4] text-[#b98f4e]" />
-              <h3 className="font-serif text-2xl font-light text-[#f3ebdd]">
-                {t.intro.pillars.earth.title}
-              </h3>
-              <p className="mt-2 text-sm text-[#f3ebdd]/70">
-                {t.intro.pillars.earth.desc}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <svg
-        className="-mt-px block h-16 w-full rotate-180"
-        viewBox="0 0 1440 80"
-        preserveAspectRatio="none"
-      >
-        <path
-          fill="#1d3a32"
-          d="M0,40 C240,70 480,10 720,40 C960,70 1200,10 1440,40 L1440,80 L0,80 Z"
-        />
-      </svg>
-
-      {/* ====================================================================
-          3. THE RESORT & BALINESE DESIGN
-      ==================================================================== */}
-      <section id="resort" className="py-24 md:py-32">
-        <div className="mx-auto max-w-[1260px] px-5">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-            {/* Top Left Copy */}
-            <div className="space-y-5 lg:col-span-5">
-              <span className="island-kicker">{t.resort.kicker1}</span>
-              <h2 className="font-serif text-4xl font-light leading-[1.06] text-[#1a2421] sm:text-5xl">
-                {t.resort.title1Pre}{' '}
-                <em className="italic text-[#c26a45]">{t.resort.title1Em}</em>
-              </h2>
-              <p className="text-sm leading-relaxed text-[#5d6b66] md:text-base">
-                {t.resort.p1}
-              </p>
-              <p className="text-sm leading-relaxed text-[#5d6b66] md:text-base">
-                {t.resort.p2}
-              </p>
-            </div>
-
-            {/* Top Right Image */}
-            <div className="group overflow-hidden rounded-[28px] shadow-xl lg:col-span-7">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={ISLAND_MEDIA.resort}
-                alt="4 Elements Resort View"
-                loading="lazy"
-                decoding="async"
-                className="aspect-[5/4] w-full object-cover transition-transform duration-1000 group-hover:scale-105"
-              />
-            </div>
-
-            {/* Bottom Left Arch Image */}
-            <div className="group overflow-hidden rounded-t-full rounded-b-[24px] shadow-xl lg:col-span-4 lg:mt-10">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={ISLAND_MEDIA.design}
-                alt="Balinese Craftsmanship"
-                loading="lazy"
-                decoding="async"
-                className="aspect-[3/4] w-full object-cover transition-transform duration-1000 group-hover:scale-105"
-              />
-            </div>
-
-            {/* Bottom Right Design Copy & Materials */}
-            <div className="space-y-5 lg:col-span-7 lg:col-start-6 lg:mt-10">
-              <span className="island-kicker">{t.resort.kicker2}</span>
-              <h2 className="font-serif text-4xl font-light leading-[1.06] text-[#1a2421] sm:text-5xl">
-                {t.resort.title2Pre}{' '}
-                <em className="italic text-[#c26a45]">{t.resort.title2Em}</em>
-              </h2>
-              <p className="text-sm leading-relaxed text-[#5d6b66] md:text-base">
-                {t.resort.p3}
-              </p>
-              <p className="text-sm leading-relaxed text-[#5d6b66] md:text-base">
-                {t.resort.p4}
-              </p>
-              <div className="flex flex-wrap gap-2 pt-3">
-                {t.resort.materials.map((mat, idx) => (
-                  <span
-                    key={idx}
-                    className="rounded-full bg-[#fbf7f0] px-4 py-2 text-xs font-medium text-[#1d3a32] shadow-sm border border-[#e8dcc7]"
-                  >
-                    {mat}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-          4. INTERACTIVE 7-UNIT ELEMENT SHOWCASE
-      ==================================================================== */}
-      <VillasShowcase
-        onOpenLightbox={openLightbox}
-        onSelectUnitForBooking={handleSelectUnitForBooking}
-      />
-
-      {/* ====================================================================
-          5. FULL-BLEED PRIVATE BEACH SECTION
-      ==================================================================== */}
-      <section className="cv-section relative flex min-h-[82vh] items-end overflow-hidden py-24 text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={ISLAND_MEDIA.beach}
-          alt="Private Reef-Protected Beach"
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0f1e1a]/90 via-[#0f1e1a]/30 to-transparent" />
-
-        <div className="relative z-10 mx-auto grid w-full max-w-[1260px] grid-cols-1 items-end gap-12 px-5 lg:grid-cols-[1.2fr_1fr]">
-          <div className="space-y-5">
-            <span className="island-kicker light">{t.beach.kicker}</span>
-            <h2 className="font-serif text-4xl font-light leading-[1.06] text-white sm:text-5xl md:text-6xl">
-              {t.beach.titlePre}{' '}
-              <em className="italic text-[#b98f4e]">{t.beach.titleEm}</em>
-            </h2>
-            <p className="max-w-xl text-base leading-relaxed text-white/85">
-              {t.beach.description}
-            </p>
-          </div>
-
-          <div className="rounded-3xl border border-white/20 bg-white/10 p-7 backdrop-blur-xl shadow-2xl">
-            {t.beach.rows.map((row, idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between border-b border-white/15 py-3.5 text-sm last:border-0"
-              >
-                <span className="text-white/85">{row.label}</span>
-                <b className="font-serif text-lg font-normal text-[#e0b56a]">
-                  {row.value}
-                </b>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-          6. THE DESTINATION: CONTADORA ISLAND & HOW TO GET THERE
-      ==================================================================== */}
-      <section id="destination" className="cv-section py-24 md:py-32">
-        <div className="mx-auto max-w-[1260px] px-5">
-          <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
-            {/* Timeline */}
-            <div>
-              <span className="island-kicker">{t.destination.kicker}</span>
-              <h2 className="mt-4 font-serif text-4xl font-light leading-[1.06] text-[#1a2421] sm:text-5xl">
-                {t.destination.titlePre}{' '}
-                <em className="italic text-[#c26a45]">
-                  {t.destination.titleEm}
-                </em>
-              </h2>
-              <p className="mt-5 text-sm leading-relaxed text-[#5d6b66] md:text-base">
-                {t.destination.description}
-              </p>
-
-              <div className="relative mt-10 space-y-8 border-l-2 border-[#e8dcc7] pl-8">
-                {t.destination.timeline.map((item, idx) => (
-                  <div key={idx} className="relative">
-                    <span className="absolute -left-[41px] top-1.5 h-4 w-4 rounded-full border-2 border-[#c26a45] bg-[#f3ebdd]" />
-                    <small className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c26a45]">
-                      {item.era}
-                    </small>
-                    <h3 className="mt-1 font-serif text-2xl font-light text-[#1a2421]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#5d6b66]">
-                      {item.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Dual Overlapping Images */}
-            <div className="relative min-h-[480px] sm:min-h-[600px]">
-              <div className="absolute right-0 top-0 w-[72%] overflow-hidden rounded-t-full rounded-b-[24px] shadow-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={ISLAND_MEDIA.destinationA}
-                  alt="Contadora Tides"
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[3/4] w-full object-cover"
-                />
-              </div>
-              <div className="absolute bottom-0 left-0 w-[54%] overflow-hidden rounded-[24px] border-8 border-[#f3ebdd] shadow-2xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={ISLAND_MEDIA.destinationB}
-                  alt="Pearl Islands"
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[3/4] w-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 4 Travel Cards */}
-          <div className="mt-20 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: Plane, card: t.destination.travelCards[0] },
-              { icon: Compass, card: t.destination.travelCards[1] },
-              { icon: Ship, card: t.destination.travelCards[2] },
-              { icon: Anchor, card: t.destination.travelCards[3] },
-            ].map(({ icon: Icon, card }, idx) => (
-              <div
-                key={idx}
-                className="rounded-3xl bg-[#fbf7f0] p-7 shadow-sm border border-[#e8dcc7] transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
-              >
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1d3a32] text-[#b98f4e]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <b className="block font-serif text-4xl font-normal text-[#c26a45] leading-none">
-                  {card.time}
-                </b>
-                <h3 className="mt-3 font-serif text-xl font-normal text-[#1a2421]">
-                  {card.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#5d6b66]">
-                  {card.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Map Wide Banner */}
-          <div className="relative mt-6 overflow-hidden rounded-3xl bg-white shadow-md border border-[#e8dcc7]">
+      {/* Intro Section */}
+      <section className="intro">
+        <div className="wrap">
+          <div className="up">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={ISLAND_MEDIA.map}
-              alt="Contadora Island Map"
-              loading="lazy"
-              decoding="async"
-              className="max-h-[400px] w-full object-cover"
+              src={ISLAND_MEDIA.namaste}
+              alt="Namaste"
+              className="namaste"
+            />
+            <h2>
+              {t.intro.titlePre} <em>{t.intro.titleEm}</em>
+            </h2>
+          </div>
+          <p className="up d1 scrub" ref={scrubRef}>
+            {scrubWords.map((word, i) => (
+              <span
+                key={i}
+                className={i < activeScrubIdx ? 'on' : ''}
+              >
+                {word}{' '}
+              </span>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      {/* The 4 Elements Journey */}
+      <section aria-label="The four elements" className="journey" id="journey">
+        <div className="jtrack" id="jtrack" ref={journeyTrackRef} tabIndex={0}>
+          {journeySlides.map((slide, i) => (
+            <article
+              key={slide.title}
+              className={`slide ${i === journeyIdx ? 'on' : ''}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={slide.img}
+                alt=""
+                className="fr"
+                draggable={false}
+                decoding="async"
+                loading={i > 0 ? 'lazy' : undefined}
+              />
+              <div className="cap">
+                <span className="kick">{slide.kicker}</span>
+                <h2>{slide.title}</h2>
+                <p>{slide.desc}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Floating motes / embers */}
+        <div className="motes" id="motes">
+          {Array.from({ length: 18 }).map((_, i) => (
+            <span
+              key={i}
+              className="mote"
+              style={{
+                left: `${(i * 5.7) % 100}%`,
+                width: `${4 + (i % 8)}px`,
+                height: `${4 + (i % 8)}px`,
+                animationDuration: `${9 + (i % 10)}s`,
+                animationDelay: `-${(i * 1.3) % 14}s`,
+              }}
+            />
+          ))}
+        </div>
+
+        <button
+          aria-label="Previous"
+          className="jarr p"
+          id="jprev"
+          disabled={journeyIdx === 0}
+          onClick={() => goJourney(journeyIdx - 1)}
+        >
+          ←
+        </button>
+        <button
+          aria-label="Next"
+          className="jarr n"
+          id="jnext"
+          disabled={journeyIdx === journeySlides.length - 1}
+          onClick={() => goJourney(journeyIdx + 1)}
+        >
+          →
+        </button>
+
+        <div className="jdots" id="jdots">
+          {journeySlides.map((_, i) => (
+            <button
+              key={i}
+              className={`jd ${i === journeyIdx ? 'on' : ''}`}
+              onClick={() => goJourney(i)}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Organic Wave Divider */}
+      <svg
+        className="wave"
+        preserveAspectRatio="none"
+        style={{ transform: 'scaleY(-1)', marginTop: '-1px' }}
+        viewBox="0 0 1440 80"
+      >
+        <path
+          d="M0,40 C240,70 480,10 720,40 C960,70 1200,10 1440,40 L1440,80 L0,80 Z"
+          fill="#1d3a32"
+        />
+      </svg>
+
+      {/* The Resort */}
+      <section className="resort" id="resort">
+        <div className="wrap rgrid">
+          <div className="t">
+            <span className="kick up">{t.resort.kicker1}</span>
+            <h2 className="up d1">
+              {t.resort.title1Pre} <em>{t.resort.title1Em}</em>
+            </h2>
+            <p className="up d2">{t.resort.p1}</p>
+            <p className="up d2">{t.resort.p2}</p>
+          </div>
+
+          <div className="m1 zoom">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={U + '2020/07/resort3-1280x863.jpg'}
+              alt="Resort"
+            />
+          </div>
+
+          <div className="m2 zoom">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={U + '2020/07/3C0A9977_ret-1088x1278.jpg'}
+              alt="Design"
+            />
+          </div>
+
+          <div className="t2">
+            <span className="kick up">{t.resort.kicker2}</span>
+            <h2 className="up d1">
+              {t.resort.title2Pre} <em>{t.resort.title2Em}</em>
+            </h2>
+            <p className="up d2">{t.resort.p3}</p>
+            <p className="up d2">{t.resort.p4}</p>
+
+            <div className="mats up d3">
+              {t.resort.materials.map((m) => (
+                <span key={m}>{m}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* The Villas */}
+      <section className="villas" id="villas">
+        <div className="wrap">
+          <div className="vtop">
+            <div>
+              <span className="kick up">{t.villas.kicker}</span>
+              <h2 className="up d1" style={{ marginTop: '16px' }}>
+                {t.villas.titlePre} <em>{t.villas.titleEm}</em>
+              </h2>
+            </div>
+
+            <div className="vtabs up d2" id="vtabs" ref={tabsRef}>
+              <span
+                className="pillbg"
+                style={{
+                  left: `${pillStyle.left}px`,
+                  width: `${pillStyle.width}px`,
+                }}
+              />
+              {VILLAS.map((v, i) => (
+                <button
+                  key={v.key}
+                  className={i === curVilla ? 'on' : ''}
+                  onClick={() => handleSelectVilla(i)}
+                >
+                  {v.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="vstage">
+            <div className="vimg zoom" id="vimg">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={villaImg}
+                alt={VILLAS[curVilla].name}
+                id="vmain"
+                className={imgFade ? 'out' : ''}
+              />
+              <span className="el" id="vel">
+                {VILLAS[curVilla].name}
+              </span>
+              <div className="thumbs" id="vth">
+                {VILLAS[curVilla].gallery.slice(0, 5).map((g, k) => (
+                  <button
+                    key={g}
+                    className={k === activeThumb ? 'on' : ''}
+                    onClick={() => handleSelectThumb(k, g)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={g} alt="" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="vinfo" id="vinfo">
+              <div className="anim">
+                <span className="kick">Villa 0{curVilla + 1}</span>
+                <h3 style={{ marginTop: '12px' }}>
+                  {VILLAS[curVilla].name} Villa
+                </h3>
+
+                <div className="vfacts">
+                  <div>
+                    <b>{VILLAS[curVilla].size.replace(' sq ft', '')}</b>
+                    <span>square feet</span>
+                  </div>
+                  <div>
+                    <b>{VILLAS[curVilla].guests}</b>
+                    <span>guests max</span>
+                  </div>
+                  <div>
+                    <b>
+                      {VILLAS[curVilla].key === 'water' ||
+                      VILLAS[curVilla].key === 'fire'
+                        ? '2+1'
+                        : '2'}
+                    </b>
+                    <span>{VILLAS[curVilla].beds}</span>
+                  </div>
+                </div>
+
+                <p>{VILLAS[curVilla].desc}</p>
+
+                <div className="feat">
+                  {[
+                    'Ocean view',
+                    '24h butler',
+                    'Harmon Kardon',
+                    'Lavazza & tea bar',
+                    'Turndown service',
+                    'Wi-Fi',
+                  ].map((f) => (
+                    <span key={f}>{f}</span>
+                  ))}
+                </div>
+
+                <button
+                  className="more"
+                  id="more"
+                  onClick={() => setShowFullFeatures(!showFullFeatures)}
+                >
+                  {showFullFeatures
+                    ? 'Hide details'
+                    : 'See all features & capacity'}
+                </button>
+
+                <div
+                  className={`full ${showFullFeatures ? 'on' : ''}`}
+                  id="full"
+                >
+                  <ul>
+                    {VILLAS[curVilla].features
+                      .concat(VILLAS[curVilla].capacity)
+                      .map((f, idx) => (
+                        <li key={idx}>{f}</li>
+                      ))}
+                  </ul>
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                    marginTop: 'auto',
+                  }}
+                >
+                  <a className="btn" href="#book">
+                    Check Availability <span className="ic">→</span>
+                  </a>
+                  <button
+                    className="btn ghost"
+                    id="vgal"
+                    style={{
+                      cursor: 'pointer',
+                      font: 'inherit',
+                      background: 'none',
+                    }}
+                    onClick={() =>
+                      openLightbox(VILLAS[curVilla].gallery, activeThumb)
+                    }
+                  >
+                    View photos
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* The Beach */}
+      <section className="beach">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={U + '2020/05/beach1.jpeg'}
+          alt="Private beach"
+          id="bimg"
+          ref={beachImgRef}
+        />
+        <div className="wrap">
+          <div>
+            <span className="kick up" style={{ color: 'var(--gold)' }}>
+              {t.beach.kicker}
+            </span>
+            <h2 className="up d1" style={{ margin: '16px 0 20px' }}>
+              {t.beach.titlePre} <em>{t.beach.titleEm}</em>
+            </h2>
+            <p className="up d2">{t.beach.description}</p>
+          </div>
+
+          <div className="tide up d2">
+            {t.beach.rows.map((row) => (
+              <div className="row" key={row.label}>
+                <span>{row.label}</span>
+                <b>{row.value}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* The Destination */}
+      <section className="dest" id="destination">
+        <div className="wrap dgrid">
+          <div>
+            <span className="kick up">{t.destination.kicker}</span>
+            <h2 className="up d1" style={{ margin: '16px 0 20px' }}>
+              {t.destination.titlePre} <em>{t.destination.titleEm}</em>
+            </h2>
+            <p className="up d2">{t.destination.description}</p>
+
+            <div className="timeline" id="tl" ref={timelineRef}>
+              <span
+                className="fillline"
+                id="tlf"
+                style={{ height: `${timelineHeight}px` }}
+              />
+              {t.destination.timeline.map((item, idx) => (
+                <div className="tl up" key={idx}>
+                  <small>{item.era}</small>
+                  <h3>{item.title}</h3>
+                  <p>{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="dimgs">
+            <div className="a zoom">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={U + '2020/07/outgoingtide-564x768.jpg'}
+                alt="Contadora tide"
+              />
+            </div>
+            <div className="b zoom d2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={
+                  U +
+                  '2020/07/peter-fogden-toB7tKXne7U-unsplash-512x768.jpg'
+                }
+                alt="Pearl Islands"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="wrap">
+          <div className="travel">
+            <div className="tcard up">
+              <div className="ic">
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 16l20-6-3-3-7 3-5-4-2 1 3 5-4 1-1 2z" />
+                </svg>
+              </div>
+              <b data-n="15" data-suf="′">
+                15′
+              </b>
+              <h3>{t.destination.travelCards[0]?.title || 'By plane'}</h3>
+              <p>{t.destination.travelCards[0]?.desc}</p>
+            </div>
+
+            <div className="tcard up d1">
+              <div className="ic">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 8h18M12 8v12M7 20h10M5 4h14" />
+                </svg>
+              </div>
+              <b data-n="35" data-suf="′">
+                35′
+              </b>
+              <h3>{t.destination.travelCards[1]?.title || 'By helicopter'}</h3>
+              <p>{t.destination.travelCards[1]?.desc}</p>
+            </div>
+
+            <div className="tcard up d2">
+              <div className="ic">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 17l2 3h14l2-3zM6 17V9h12v8M12 9V4" />
+                </svg>
+              </div>
+              <b data-n="80" data-suf="′">
+                80′
+              </b>
+              <h3>{t.destination.travelCards[2]?.title || 'By ferry'}</h3>
+              <p>{t.destination.travelCards[2]?.desc}</p>
+            </div>
+
+            <div className="tcard up d3">
+              <div className="ic">
+                <svg viewBox="0 0 24 24">
+                  <path d="M2 18c3 2 5 2 7 0 2 2 4 2 6 0 2 2 4 2 7 0M5 15l2-7h10l2 7" />
+                </svg>
+              </div>
+              <b data-n="60" data-pre="<" data-suf="′">
+                &lt;60′
+              </b>
+              <h3>{t.destination.travelCards[3]?.title || 'Private boat'}</h3>
+              <p>{t.destination.travelCards[3]?.desc}</p>
+            </div>
+          </div>
+
+          <div className="mapwide zoom">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={U + '2020/07/Google-Map@2x-1024x499.png'}
+              alt="Map"
             />
             <a
+              className="btn"
               href={ISLAND_MEDIA.mapsUrl}
-              target="_blank"
               rel="noopener noreferrer"
-              className="group absolute bottom-5 right-5 inline-flex items-center gap-2.5 rounded-full bg-[#1d3a32] py-2.5 pl-6 pr-3 text-xs font-medium text-[#f3ebdd] shadow-xl transition-all hover:bg-[#142a24]"
+              target="_blank"
             >
-              <span>{t.destination.mapsBtn}</span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#c26a45] text-white transition-transform duration-300 group-hover:rotate-45">
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </span>
+              {t.destination.mapsBtn}
+              <span className="ic">↗</span>
             </a>
           </div>
 
-          <p className="mt-5 text-center text-sm text-[#5d6b66]">
+          <p className="up" style={{ marginTop: '20px', textAlign: 'center' }}>
             {t.destination.arrivalNote}
           </p>
         </div>
       </section>
 
-      {/* ====================================================================
-          7. WEDDINGS & PRIVATE EVENTS
-      ==================================================================== */}
-      <div className="cv-section mx-auto max-w-[1260px] px-4">
+      {/* Weddings & Events */}
+      <div className="wrap">
         <section
+          className="events"
           id="events"
-          className="rounded-[48px] bg-[#1d3a32] px-6 py-20 text-[#f3ebdd] md:px-14 md:py-28"
+          style={{ paddingInline: 'clamp(24px, 4vw, 60px)' }}
         >
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: '30px',
+              flexWrap: 'wrap',
+            }}
+          >
             <div>
-              <span className="island-kicker light">{t.events.kicker}</span>
-              <h2 className="mt-4 font-serif text-4xl font-light text-[#f3ebdd] sm:text-5xl md:text-6xl">
-                {t.events.titlePre}{' '}
-                <em className="italic text-[#b98f4e]">{t.events.titleEm}</em>
+              <span className="kick up" style={{ color: 'var(--gold)' }}>
+                {t.events.kicker}
+              </span>
+              <h2 className="up d1" style={{ marginTop: '16px' }}>
+                {t.events.titlePre} <em>{t.events.titleEm}</em>
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-[#f3ebdd]/75 md:text-base">
+            <p className="up d2" style={{ maxWidth: '42ch' }}>
               {t.events.subtitle}
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {[
-              { img: ISLAND_MEDIA.wedding1, card: t.events.cards[0] },
-              { img: ISLAND_MEDIA.wedding2, card: t.events.cards[1] },
-              { img: ISLAND_MEDIA.wedding3, card: t.events.cards[2] },
-            ].map(({ img, card }, idx) => (
-              <div
-                key={idx}
-                className="group relative flex min-h-[440px] items-end overflow-hidden rounded-[28px]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img}
-                  alt={card.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0f1e1a]/95 via-[#0f1e1a]/30 to-transparent" />
-                <div className="relative z-10 p-7">
-                  <h3 className="font-serif text-3xl font-light text-white">
-                    {card.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/80">
-                    {card.desc}
-                  </p>
-                </div>
+          <div className="evgrid">
+            <div className="ev zoom">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={U + '2020/05/sarani_wedding4-1280x853.jpg'}
+                alt="Weddings"
+              />
+              <div className="c">
+                <h3>{t.events.cards[0]?.title || 'Weddings'}</h3>
+                <p>{t.events.cards[0]?.desc}</p>
               </div>
-            ))}
-          </div>
+            </div>
 
-          <div className="mt-12 text-center">
-            <a
-              href="#contact"
-              className="group inline-flex items-center gap-3 rounded-full bg-[#f3ebdd] py-3 pl-7 pr-3 text-sm font-medium text-[#1d3a32] transition-all hover:bg-white shadow-lg"
-            >
-              <span>{t.events.cta}</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c26a45] text-white transition-transform duration-300 group-hover:-rotate-45">
-                <ArrowRight className="h-4 w-4" />
-              </span>
-            </a>
+            <div className="ev zoom d1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={U + '2020/05/sarani_wedding2_vertical-512x768.jpg'}
+                alt="Business meetings"
+              />
+              <div className="c">
+                <h3>{t.events.cards[1]?.title || 'Business Meetings'}</h3>
+                <p>{t.events.cards[1]?.desc}</p>
+              </div>
+            </div>
+
+            <div className="ev zoom d2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={U + '2020/05/sarani_wedding1-1280x853.jpg'}
+                alt="Family retreats"
+              />
+              <div className="c">
+                <h3>{t.events.cards[2]?.title || 'Family Retreats'}</h3>
+                <p>{t.events.cards[2]?.desc}</p>
+              </div>
+            </div>
           </div>
         </section>
       </div>
 
-      {/* ====================================================================
-          8. THE 4 ELEMENTS EDITORIAL LOOKBOOK GALLERY
-      ==================================================================== */}
-      <EditorialLookbookGallery onOpenLightbox={openLightbox} />
+      {/* Image Gallery */}
+      <section className="gallery" id="gallery">
+        <div className="wrap">
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-end',
+              gap: '20px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div>
+              <span className="kick up">{t.gallery.kicker}</span>
+              <h2 className="up d1" style={{ marginTop: '16px' }}>
+                {t.gallery.titlePre} <em>{t.gallery.titleEm}</em>
+              </h2>
+            </div>
+            <a
+              className="btn ghost"
+              href={ISLAND_MEDIA.instagramUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              @contadora4elements
+            </a>
+          </div>
 
-      {/* ====================================================================
-          9. SOCIAL AWARENESS: THE ORPHAN STARFISH FOUNDATION
-      ==================================================================== */}
-      <section className="cv-section pb-24">
-        <div className="mx-auto max-w-[1260px] px-5">
-          <div className="grid grid-cols-1 overflow-hidden rounded-[40px] bg-[#c26a45] text-white shadow-xl lg:grid-cols-[1fr_1.4fr]">
+          <div className="gtools">
+            <span className="gcount" id="gcount">
+              <b>{String(gCount).padStart(2, '0')}</b> /{' '}
+              {String(GALLERY_POSTCARDS.length).padStart(2, '0')}
+            </span>
+            <button
+              aria-label="Previous"
+              className="gbtn"
+              id="gprev"
+              onClick={() => {
+                if (galleryTrackRef.current) {
+                  galleryTrackRef.current.scrollBy({
+                    left: -galleryTrackRef.current.clientWidth * 0.7,
+                    behavior: 'smooth',
+                  })
+                }
+              }}
+            >
+              ←
+            </button>
+            <button
+              aria-label="Next"
+              className="gbtn"
+              id="gnext"
+              onClick={() => {
+                if (galleryTrackRef.current) {
+                  galleryTrackRef.current.scrollBy({
+                    left: galleryTrackRef.current.clientWidth * 0.7,
+                    behavior: 'smooth',
+                  })
+                }
+              }}
+            >
+              →
+            </button>
+          </div>
+        </div>
+
+        <div
+          className="gtrack"
+          id="gtrack"
+          ref={galleryTrackRef}
+          onScroll={handleGalleryScroll}
+        >
+          {GALLERY_POSTCARDS.map((imgSrc, i) => (
+            <figure
+              key={imgSrc + i}
+              className="gc"
+              data-i={i}
+              onClick={() => openLightbox(GALLERY_POSTCARDS, i)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imgSrc}
+                alt="Four Elements Contadora"
+                loading="lazy"
+                draggable={false}
+              />
+              <span>{String(i + 1).padStart(2, '0')}</span>
+            </figure>
+          ))}
+        </div>
+
+        <div className="gbar">
+          <i
+            id="gfill"
+            style={{
+              width: `${gFill.width}%`,
+              left: `${gFill.left}%`,
+            }}
+          />
+        </div>
+      </section>
+
+      {/* Social Awareness / Giving Back */}
+      <section className="give">
+        <div className="wrap">
+          <div className="box up">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={ISLAND_MEDIA.social}
-              alt="The Orphan Starfish Foundation"
-              loading="lazy"
-              decoding="async"
-              className="h-full min-h-[340px] w-full object-cover"
+              src={
+                U +
+                '2020/07/ben-white-PAiVzSmYy-c-unsplash-576x768.jpg'
+              }
+              alt="Orphan Starfish Foundation"
             />
-            <div className="flex flex-col justify-center space-y-5 p-8 sm:p-12 md:p-16">
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/90">
-                {t.givingBack.kicker}
-              </span>
-              <h2 className="font-serif text-3xl font-light text-white sm:text-5xl">
+            <div className="c">
+              <span className="kick">{t.givingBack.kicker}</span>
+              <h2 style={{ margin: '16px 0 20px' }}>
                 {t.givingBack.titlePre}{' '}
-                <em className="italic underline decoration-white/40 underline-offset-8">
-                  {t.givingBack.titleEm}
-                </em>
+                <em style={{ color: '#fff' }}>{t.givingBack.titleEm}</em>
               </h2>
-              <p className="text-sm leading-relaxed text-white/90 md:text-base">
-                {t.givingBack.p1}
-              </p>
-              <p className="text-sm leading-relaxed text-white/90 md:text-base">
-                {t.givingBack.p2}
-              </p>
+              <p>{t.givingBack.p1}</p>
+              <p style={{ marginTop: '14px' }}>{t.givingBack.p2}</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ====================================================================
-          10. CONTACT & SUPABASE INQUIRY FORM
-      ==================================================================== */}
-      <section id="contact" className="pb-28">
-        <div className="mx-auto max-w-[1260px] px-5">
-          <div className="grid grid-cols-1 gap-12 rounded-[40px] bg-[#fbf7f0] p-8 shadow-sm border border-[#e8dcc7] sm:p-12 md:p-16 lg:grid-cols-[1fr_1.3fr]">
-            <div className="space-y-6">
-              <span className="island-kicker">{t.contact.kicker}</span>
-              <h2 className="font-serif text-4xl font-light text-[#1a2421] sm:text-5xl">
-                {t.contact.titlePre}{' '}
-                <em className="italic text-[#c26a45]">{t.contact.titleEm}</em>
+      {/* Contact Section */}
+      <section className="contact" id="contact">
+        <div className="wrap">
+          <div className="cbox up">
+            <div>
+              <span className="kick">{t.contact.kicker}</span>
+              <h2 style={{ margin: '16px 0 20px' }}>
+                {t.contact.titlePre} <em>{t.contact.titleEm}</em>
               </h2>
-              <p className="text-sm leading-relaxed text-[#5d6b66] md:text-base">
-                {t.contact.subtitle}
-              </p>
+              <p>{t.contact.subtitle}</p>
 
-              <div className="divide-y divide-[#e8dcc7] pt-4">
-                <a
-                  href="#booking-bar"
-                  className="flex items-center gap-4 py-4 font-medium text-[#1d3a32] transition-all hover:pl-2 hover:text-[#c26a45]"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3ebdd]">
-                    <Calendar className="h-4 w-4 text-[#c26a45]" />
-                  </span>
-                  <span>{t.contact.linkCheckAvail}</span>
+              <div className="cl" style={{ marginTop: '30px' }}>
+                <a href="#book">
+                  <i>📅</i> {t.contact.linkCheckAvail}
                 </a>
                 <a
                   href={ISLAND_MEDIA.instagramUrl}
-                  target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-4 py-4 font-medium text-[#1d3a32] transition-all hover:pl-2 hover:text-[#c26a45]"
+                  target="_blank"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3ebdd]">
-                    <Instagram className="h-4 w-4 text-[#c26a45]" />
-                  </span>
-                  <span>@contadora4elements</span>
+                  <i>📷</i> @contadora4elements
                 </a>
                 <a
                   href={ISLAND_MEDIA.mapsUrl}
-                  target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-4 py-4 font-medium text-[#1d3a32] transition-all hover:pl-2 hover:text-[#c26a45]"
+                  target="_blank"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3ebdd]">
-                    <MapPin className="h-4 w-4 text-[#c26a45]" />
-                  </span>
-                  <span>{t.contact.linkLocation}</span>
+                  <i>📍</i> {t.contact.linkLocation}
                 </a>
               </div>
             </div>
 
-            <form
-              onSubmit={handleContactSubmit}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
-            >
+            <form id="form" onSubmit={handleSubmitContact}>
+              <div className="ff">
+                <label>{t.contact.firstName} *</label>
+                <input name="firstName" required />
+              </div>
+
+              <div className="ff">
+                <label>{t.contact.lastName} *</label>
+                <input name="lastName" required />
+              </div>
+
+              <div className="ff">
+                <label>{t.contact.email} *</label>
+                <input name="email" type="email" required />
+              </div>
+
+              <div className="ff">
+                <label>{t.contact.phone}</label>
+                <input name="phone" type="tel" />
+              </div>
+
+              <div className="toggle">
+                <label>
+                  <input
+                    type="radio"
+                    name="bookingType"
+                    checked={!isAgent}
+                    onChange={() => setIsAgent(false)}
+                  />
+                  <span>{t.contact.personalBooking}</span>
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="bookingType"
+                    checked={isAgent}
+                    onChange={() => setIsAgent(true)}
+                  />
+                  <span>{t.contact.travelAgent}</span>
+                </label>
+              </div>
+
+              <div className="ff w">
+                <label>{t.contact.message} *</label>
+                <textarea name="message" required rows={4} />
+              </div>
+
               <div>
-                <label className="mb-1.5 block text-xs font-bold tracking-wider text-[#1d3a32] uppercase">
-                  {t.contact.firstName}
-                </label>
-                <input
-                  required
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full rounded-2xl border-2 border-transparent bg-[#f3ebdd] px-4 py-3.5 text-sm text-[#1a2421] outline-none transition-colors focus:border-[#3f8f8a] focus:bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-bold tracking-wider text-[#1d3a32] uppercase">
-                  {t.contact.lastName}
-                </label>
-                <input
-                  required
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="w-full rounded-2xl border-2 border-transparent bg-[#f3ebdd] px-4 py-3.5 text-sm text-[#1a2421] outline-none transition-colors focus:border-[#3f8f8a] focus:bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-bold tracking-wider text-[#1d3a32] uppercase">
-                  {t.contact.email}
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-2xl border-2 border-transparent bg-[#f3ebdd] px-4 py-3.5 text-sm text-[#1a2421] outline-none transition-colors focus:border-[#3f8f8a] focus:bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-bold tracking-wider text-[#1d3a32] uppercase">
-                  {t.contact.phone}
-                </label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-2xl border-2 border-transparent bg-[#f3ebdd] px-4 py-3.5 text-sm text-[#1a2421] outline-none transition-colors focus:border-[#3f8f8a] focus:bg-white"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:col-span-2">
-                <button
-                  type="button"
-                  onClick={() => setBookingType('personal')}
-                  className={`rounded-2xl border-2 py-3 text-xs font-semibold tracking-wider uppercase transition-all cursor-pointer ${
-                    bookingType === 'personal'
-                      ? 'border-[#1d3a32] bg-[#1d3a32] text-[#f3ebdd]'
-                      : 'border-[#e8dcc7] bg-white text-[#1d3a32]'
-                  }`}
-                >
-                  {t.contact.personalBooking}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setBookingType('agent')}
-                  className={`rounded-2xl border-2 py-3 text-xs font-semibold tracking-wider uppercase transition-all cursor-pointer ${
-                    bookingType === 'agent'
-                      ? 'border-[#1d3a32] bg-[#1d3a32] text-[#f3ebdd]'
-                      : 'border-[#e8dcc7] bg-white text-[#1d3a32]'
-                  }`}
-                >
-                  {t.contact.travelAgent}
-                </button>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-xs font-bold tracking-wider text-[#1d3a32] uppercase">
-                  {t.contact.message}
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  className="w-full resize-y rounded-2xl border-2 border-transparent bg-[#f3ebdd] px-4 py-3.5 text-sm text-[#1a2421] outline-none transition-colors focus:border-[#3f8f8a] focus:bg-white"
-                />
-              </div>
-
-              <div className="sm:col-span-2 flex flex-col gap-3">
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="group inline-flex w-fit items-center gap-3 rounded-full bg-[#1d3a32] py-3 pl-7 pr-3 text-sm font-medium text-[#f3ebdd] transition-all hover:bg-[#142a24] disabled:opacity-60 cursor-pointer"
+                  disabled={formSending}
+                  className="btn"
+                  style={{ border: 0, cursor: 'pointer', font: 'inherit' }}
                 >
-                  <span>{submitting ? t.contact.sending : t.contact.submit}</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c26a45] text-white transition-transform duration-300 group-hover:translate-x-1">
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
+                  {formSending ? t.contact.sending : t.contact.submit}
+                  <span className="ic">→</span>
                 </button>
-
-                {submitted && (
-                  <p className="text-sm font-medium text-[#3f8f8a]">
-                    {t.contact.successMsg}
-                  </p>
-                )}
               </div>
+
+              {formDone && (
+                <p className="okm" style={{ display: 'block' }}>
+                  {t.contact.successMsg}
+                </p>
+              )}
             </form>
           </div>
         </div>
       </section>
 
-      {/* Lightbox Modal */}
-      <Lightbox
-        images={lbImages}
-        currentIndex={lbIndex}
-        onClose={() => setLbIndex(null)}
-        onNavigate={setLbIndex}
-      />
-    </div>
+      {/* Cinematic Lightbox Modal */}
+      {lightboxOpen && lightboxIdx !== null && (
+        <Lightbox
+          images={lightboxList}
+          currentIndex={lightboxIdx}
+          onClose={() => setLightboxOpen(false)}
+          onNavigate={(newIdx) => setLightboxIdx(newIdx)}
+        />
+      )}
+    </>
   )
 }
