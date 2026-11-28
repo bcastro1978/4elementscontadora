@@ -1,14 +1,13 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import DatePicker, { registerLocale } from 'react-datepicker'
 import { enUS } from 'date-fns/locale/en-US'
 import { es } from 'date-fns/locale/es'
 import { ptBR } from 'date-fns/locale/pt-BR'
 import { useLanguage } from '@/context/language-context'
-import { QuoteModal } from './QuoteModal'
-import { PricingBreakdown } from '@/lib/hostfully/pricing-service'
 import { DatePickerCustomHeaderTwoMonth } from './DatePickerCustomHeaderTwoMonth'
 import {
   DatePickerCustomDay,
@@ -215,12 +214,9 @@ export function BookingBar() {
     )
   }
 
-  // Quote modal state
-  const [modalOpen, setModalOpen] = useState(false)
-  const [loadingQuote, setLoadingQuote] = useState(false)
-  const [pricing, setPricing] = useState<PricingBreakdown | null>(null)
+  const router = useRouter()
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!startDate || !endDate || nights <= 0) {
@@ -228,32 +224,10 @@ export function BookingBar() {
       return
     }
 
-    setModalOpen(true)
-    setLoadingQuote(true)
-    setPricing(null)
-
     const isoDate = (d: Date) => d.toISOString().split('T')[0]
-
-    try {
-      const res = await fetch('/api/hostfully/pricing', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          propertyUid: activeVillaObj.uid,
-          checkIn: isoDate(startDate),
-          checkOut: isoDate(endDate),
-          guests: Number(guests),
-        }),
-      })
-      const data = await res.json()
-      if (res.ok) {
-        setPricing(data)
-      }
-    } catch {
-      // Handled in QuoteModal
-    } finally {
-      setLoadingQuote(false)
-    }
+    router.push(
+      `/checkout?villa=${encodeURIComponent(selectedVilla)}&checkIn=${encodeURIComponent(isoDate(startDate))}&checkOut=${encodeURIComponent(isoDate(endDate))}&guests=${encodeURIComponent(guests)}`
+    )
   }
 
   const currentLang = (locale === 'es' || locale === 'pt' ? locale : 'en') as 'es' | 'en' | 'pt'
@@ -508,14 +482,8 @@ export function BookingBar() {
         </Popover>
 
         {/* Field 4: Action Button */}
-        <button className="bk-btn" type="submit" disabled={loadingQuote}>
-          {loadingQuote ? (
-            '...'
-          ) : (
-            <>
-              {t.bookingBar.ctaCheck} <span className="ar">→</span>
-            </>
-          )}
+        <button className="bk-btn cursor-pointer" type="submit">
+          {t.bookingBar.ctaCheck} <span className="ar">→</span>
         </button>
 
         {/* Trust Badges */}
@@ -541,13 +509,6 @@ export function BookingBar() {
           </li>
         </ul>
       </form>
-
-      <QuoteModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        pricing={pricing}
-        loading={loadingQuote}
-      />
     </>
   )
 }
