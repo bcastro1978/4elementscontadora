@@ -231,7 +231,7 @@ export function BookingBar() {
 
                 <PopoverPanel
                   transition
-                  className="absolute top-full left-0 z-50 mt-3 w-[calc(100vw-2rem)] max-w-[340px] transition duration-200 data-closed:translate-y-2 data-closed:opacity-0 md:max-w-[700px]"
+                  className="absolute top-full left-0 z-[100] mt-3 w-[calc(100vw-2rem)] max-w-[340px] transition duration-200 data-closed:translate-y-2 data-closed:opacity-0 md:max-w-[700px]"
                 >
                   <div className="overflow-hidden rounded-3xl border border-[#e8dcc7] bg-white p-5 shadow-[0_30px_70px_-20px_rgba(29,58,50,0.45)] md:p-8">
                     <div className="mb-3 flex items-center justify-between border-b border-[#e8dcc7]/60 pb-3">

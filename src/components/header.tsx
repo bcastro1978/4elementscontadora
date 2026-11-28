@@ -87,9 +87,9 @@ export function Header() {
           </ul>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            {/* Language Switcher Pill */}
+            {/* Language Switcher Pill (Ampliado) */}
             <div
-              className="flex items-center rounded-full bg-[#e8dcc7]/70 p-0.5 border border-[#b98f4e]/20"
+              className="flex items-center gap-1.5 rounded-full bg-[#f3ebdd] p-1.5 border border-[#d6c7af] shadow-xs"
               role="group"
               aria-label="Language selector"
             >
@@ -98,20 +98,16 @@ export function Header() {
                   key={l.code}
                   type="button"
                   onClick={() => setLocale(l.code)}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wider transition-all duration-300 cursor-pointer ${
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold tracking-widest transition-all duration-300 cursor-pointer ${
                     locale === l.code
                       ? 'bg-[#1d3a32] text-[#f3ebdd] shadow-sm'
-                      : 'text-[#5d6b66] hover:text-[#1d3a32]'
+                      : 'text-[#5d6b66] hover:text-[#1d3a32] hover:bg-[#e8dcc7]/60'
                   }`}
                 >
                   {l.label}
                 </button>
               ))}
             </div>
-
-            <a className="btn light" href="#book">
-              {t.nav.bookNow} <span className="ic">→</span>
-            </a>
 
             <button
               aria-label="Menu"

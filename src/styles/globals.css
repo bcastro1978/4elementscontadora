@@ -369,8 +369,8 @@ body.menu .drawer a{transform:none;opacity:1}
 body.menu .drawer a:nth-child(2){transition-delay:.05s}body.menu .drawer a:nth-child(3){transition-delay:.1s}body.menu .drawer a:nth-child(4){transition-delay:.15s}body.menu .drawer a:nth-child(5){transition-delay:.2s}body.menu .drawer a:nth-child(6){transition-delay:.25s}
 
 /* hero */
-.hero{position:relative;min-height:100vh;min-height:100svh;padding:124px 0 36px;display:flex;align-items:flex-end;color:#fff;overflow:hidden;isolation:isolate}
-.hbg{position:absolute;inset:0;z-index:-2;background:#0f1e1a}
+.hero{position:relative;z-index:20;min-height:100vh;min-height:100svh;padding:124px 0 36px;display:flex;align-items:flex-end;color:#fff;overflow:visible}
+.hbg{position:absolute;inset:0;z-index:-2;background:#0f1e1a;overflow:hidden}
 .hbg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.02);transition:opacity 1.8s ease,transform 12s linear}
 .hbg img.on{opacity:1;transform:scale(1.14)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,30,26,.5) 0%,rgba(15,30,26,.08) 36%,rgba(15,30,26,.62) 74%,#1d3a32 100%)}
@@ -387,7 +387,7 @@ body.menu .drawer a:nth-child(2){transition-delay:.05s}body.menu .drawer a:nth-c
 @keyframes fade{to{opacity:1}}
 
 /* booking */
-.bkwrap{position:relative;z-index:6;grid-column:1/-1;margin-top:-10px}
+.bkwrap{position:relative;z-index:30;grid-column:1/-1;margin-top:-10px}
 .bkwrap{--bk-bg:#fff;--bk-field:var(--sand);--bk-field-f:#efe5d3;--bk-tx:var(--jungle);--bk-tx2:var(--jungle);--bk-mu:var(--mu);--bk-acc:var(--terra);
   --bk-btn:#0f3a35;--bk-btn-tx:#fff;--bk-btn-ar:#e0b56a;--bk-r:22px;--bk-fr:12px;--bk-br:12px;--bk-font:var(--sans);--bk-sh:0 40px 70px -35px rgba(29,58,50,.45)}
 .bkwrap .bk-trust li:nth-child(2) svg{stroke:var(--teal)}
@@ -398,7 +398,7 @@ body.menu .drawer a:nth-child(2){transition-delay:.05s}body.menu .drawer a:nth-c
 @keyframes wv{to{d:path("M0,40 C240,10 480,70 720,40 C960,10 1200,70 1440,40 L1440,80 L0,80 Z")}}
 
 /* intro */
-.intro{background:var(--jungle);color:var(--sand);padding:110px 0 120px;position:relative}
+.intro{background:var(--jungle);color:var(--sand);padding:110px 0 120px;position:relative;z-index:1}
 .intro .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:60px;align-items:center}
 .intro h2{color:var(--sand)}
 .intro h2 em{color:var(--gold)}
