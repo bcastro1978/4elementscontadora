@@ -308,6 +308,16 @@ dialog::backdrop {
 .react-datepicker__day--selected {
   @apply rounded-full bg-[#1d3a32] text-[#f3ebdd] font-semibold;
 }
+.react-datepicker__day--range-start .react-datepicker__day_span,
+.react-datepicker__day--range-end .react-datepicker__day_span,
+.react-datepicker__day--selected .react-datepicker__day_span {
+  color: #f3ebdd !important;
+}
+.react-datepicker__day--range-start .react-datepicker__day_span span:last-child,
+.react-datepicker__day--range-end .react-datepicker__day_span span:last-child,
+.react-datepicker__day--selected .react-datepicker__day_span span:last-child {
+  color: #e0b56a !important;
+}
 .react-datepicker__day:not(.react-datepicker__day--disabled):not(.react-datepicker__day--selected):not(.react-datepicker__day--range-start):not(.react-datepicker__day--range-end):hover {
   @apply rounded-full bg-[#e8dcc7] text-[#1d3a32];
 }
@@ -643,7 +653,7 @@ footer .bot{margin-top:60px;padding-top:24px;border-top:1px solid rgba(243,235,2
 
 /* Island Cinematic Official Booking Bar & Results CSS */
 
-.bk{position:relative;z-index:6;display:grid;grid-template-columns:1.5fr 1.35fr auto;gap:12px;align-items:stretch;
+.bk{position:relative;z-index:6;display:grid;grid-template-columns:1.35fr 1.25fr 0.95fr auto;gap:12px;align-items:stretch;
   background:var(--bk-bg);color:var(--bk-tx);border:var(--bk-border,0);border-radius:var(--bk-r,10px);padding:22px;box-shadow:var(--bk-sh,none);
   backdrop-filter:var(--bk-blur,none);-webkit-backdrop-filter:var(--bk-blur,none);color-scheme:var(--bk-cs,light);
   font-family:var(--bk-font,inherit);animation:bkIn 1.1s cubic-bezier(.16,1,.3,1) .5s both}
@@ -680,7 +690,7 @@ footer .bot{margin-top:60px;padding-top:24px;border-top:1px solid rgba(243,235,2
 .bk-trust svg{width:17px;height:17px}
 .bk-msg{grid-column:1/-1;margin:0;font-size:.82rem;color:var(--bk-acc);min-height:0}
 .bk-msg:empty{display:none}
-@media (max-width:1080px){.bk{grid-template-columns:1fr 1fr}.bk-dates{grid-column:1/-1}.bk-btn{grid-column:auto}}
+@media (max-width:1080px){.bk{grid-template-columns:1fr 1fr}.bk-dates{grid-column:1/-1}.bk-btn{grid-column:1/-1}}
 @media (max-width:620px){.bk{grid-template-columns:1fr;padding:16px;gap:10px}.bk-f{padding:12px 14px;gap:12px}.bk-trust{flex-direction:column;gap:8px}.bk-lb{white-space:normal}.bk-dates .bk-row{gap:6px}.bk input[type=date]{font-size:.92rem}.bk input[type=date]::-webkit-calendar-picker-indicator{display:none}}
 @media (prefers-reduced-motion:reduce){.bk{animation:none}.bk-btn,.bk-btn::before,.bk-btn .ar{transition:none}}
 

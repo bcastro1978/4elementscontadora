@@ -33,6 +33,16 @@ export interface Translations {
     trust1: string
     trust2: string
     trust3: string
+    stayDatesTitle: string
+    nightsLabel: string
+    selectDatesLabel: string
+    villaLabel: string
+    maxGuestsLabel: string
+    guestSingular: string
+    guestPlural: string
+    calTitle: string
+    calSubtitle: string
+    clearBtn: string
   }
   intro: {
     titlePre: string
@@ -153,8 +163,8 @@ export const translations: Record<Locale, Translations> = {
     },
     hero: {
       kicker: 'Isla Contadora · Panamá',
-      title1: 'Reset, Reconnect &',
-      title2: 'Reinvigorate',
+      title1: 'Reconecta, Descansa &',
+      title2: 'Revitalízate',
       title3: '',
       lead: 'Tu santuario balinés Eco-Luxe sobre un acantilado de 6 metros frente a una playa privada de aguas turquesa en el Pacífico panameño.',
       ctaExplore: 'Explorar las 7 Unidades',
@@ -165,15 +175,25 @@ export const translations: Record<Locale, Translations> = {
       chipLabel2: 'sobre el Pacífico',
     },
     bookingBar: {
-      unitLabel: 'Alojamiento',
-      allUnits: 'Complejo Entero (12 Hab / 26 Pax)',
+      unitLabel: 'Villa',
+      allUnits: 'Complejo Entero (4 Elements)',
       checkIn: 'Llegada',
       checkOut: 'Salida',
       guests: 'Huéspedes',
-      ctaCheck: 'Cotizar Estancia',
-      trust1: 'Sincronización Hostfully en tiempo real',
-      trust2: 'Tarifa directa sin comisiones OTA',
-      trust3: 'Asistencia de mayordomo 24 horas',
+      ctaCheck: 'Consultar Disponibilidad',
+      trust1: 'OFICIAL DIRECT BOOKING',
+      trust2: 'FERRY, VUELO Y HELICÓPTERO GESTIONADOS POR CONSERJE',
+      trust3: 'MAYORDOMO 24 HORAS EN CADA VILLA',
+      stayDatesTitle: 'FECHAS DE ESTADÍA',
+      nightsLabel: 'NOCHES',
+      selectDatesLabel: 'SELECCIONAR FECHAS',
+      villaLabel: 'VILLA',
+      maxGuestsLabel: 'MÁX 8',
+      guestSingular: 'huésped',
+      guestPlural: 'huéspedes',
+      calTitle: 'Calendario de Disponibilidad',
+      calSubtitle: 'Tarifas oficiales y fechas en tiempo real',
+      clearBtn: 'Limpiar',
     },
     intro: {
       titlePre: 'Sumérgete en la belleza que',
@@ -393,15 +413,25 @@ export const translations: Record<Locale, Translations> = {
       chipLabel2: 'over the Pacific',
     },
     bookingBar: {
-      unitLabel: 'Accommodation',
-      allUnits: 'Full Complex (12 Beds / 26 Guests)',
+      unitLabel: 'Villa',
+      allUnits: 'Full Compound (4 Elements)',
       checkIn: 'Check-in',
       checkOut: 'Check-out',
       guests: 'Guests',
       ctaCheck: 'Check Availability',
-      trust1: 'Real-time Hostfully synchronization',
-      trust2: 'Direct rate with zero OTA fees',
-      trust3: '24-hour dedicated butler service',
+      trust1: 'OFFICIAL DIRECT BOOKING',
+      trust2: 'FERRY, FLIGHT & HELICOPTER ARRANGED BY OUR CONCIERGE',
+      trust3: '24-HOUR BUTLER ASSISTANCE IN EVERY VILLA',
+      stayDatesTitle: 'STAY DATES',
+      nightsLabel: 'NIGHTS',
+      selectDatesLabel: 'SELECT DATES',
+      villaLabel: 'VILLA',
+      maxGuestsLabel: 'MAX 8',
+      guestSingular: 'guest',
+      guestPlural: 'guests',
+      calTitle: 'Availability Calendar',
+      calSubtitle: 'Official rates & real-time dates',
+      clearBtn: 'Clear',
     },
     intro: {
       titlePre: 'Immerse yourself in the beauty that',
@@ -621,15 +651,25 @@ export const translations: Record<Locale, Translations> = {
       chipLabel2: 'sobre o Pacífico',
     },
     bookingBar: {
-      unitLabel: 'Acomodação',
-      allUnits: 'Complexo Completo (12 Quartos / 26 Hóspedes)',
+      unitLabel: 'Villa',
+      allUnits: 'Complexo Completo (4 Elements)',
       checkIn: 'Check-in',
       checkOut: 'Check-out',
       guests: 'Hóspedes',
       ctaCheck: 'Verificar Disponibilidade',
-      trust1: 'Sincronização Hostfully em tempo real',
-      trust2: 'Tarifa direta sem taxas de intermediários',
-      trust3: 'Serviço de mordomo 24 horas',
+      trust1: 'RESERVA DIRETA OFICIAL',
+      trust2: 'FERRY, VOO E HELICÓPTERO ORGANIZADOS PELO CONCIERGE',
+      trust3: 'ASSISTÊNCIA DE MORDOMO 24 HORAS EM CADA VILLA',
+      stayDatesTitle: 'DATAS DA ESTADIA',
+      nightsLabel: 'NOITES',
+      selectDatesLabel: 'SELECIONAR DATAS',
+      villaLabel: 'VILLA',
+      maxGuestsLabel: 'MÁX 8',
+      guestSingular: 'hóspede',
+      guestPlural: 'hóspedes',
+      calTitle: 'Calendário de Disponibilidade',
+      calSubtitle: 'Tarifas oficiais e datas em tempo real',
+      clearBtn: 'Limpar',
     },
     intro: {
       titlePre: 'Mergulhe na beleza que',
