@@ -43,6 +43,139 @@ export interface Translations {
     calTitle: string
     calSubtitle: string
     clearBtn: string
+    anyVilla: string
+    anyVillaSubtitle: string
+    promoLabel: string
+    promoOptional: string
+    promoPlaceholder: string
+    errSelectDates: string
+    errAvailability: string
+    prevMonthAria: string
+    nextMonthAria: string
+  }
+  bookingFlow: {
+    step1Eyebrow: string
+    step1Title: string
+    step1Subnote: string
+    searchingAvailability: string
+    noVillasAvailable: string
+    noVillasAvailableHint: string
+    badgeAvailable: string
+    badgeUnavailable: string
+    badgeMinStay: string
+    badgeOverCapacity: string
+    badgeCap: string
+    flatUpper: string
+    flatLower: string
+    perNight: string
+    totalEst: string
+    selectVillaBtn: string
+    unavailableBtn: string
+    bedroomsLabel: string
+    suitesLabel: string
+    nightSingular: string
+    nightPlural: string
+    step2Eyebrow: string
+    backToVillas: string
+    changeSearch: string
+    closePanelAria: string
+    checkInLabel: string
+    from3pm: string
+    checkOutLabel: string
+    stayLabel: string
+    guestsLabel: string
+    accommodationLabel: string
+    extraGuestsLabel: string
+    discountLabel: string
+    shortStayFeeLabel: string
+    cleaningFeeLabel: string
+    lodgingTaxLabel: string
+    totalLabel: string
+    conciergeNote: string
+    firstNameLabel: string
+    firstNamePlaceholder: string
+    lastNameLabel: string
+    lastNamePlaceholder: string
+    emailLabel: string
+    emailPlaceholder: string
+    phoneLabel: string
+    phonePlaceholder: string
+    arrivingByLabel: string
+    arrivingOptions: {
+      not_sure: string
+      ferry_express: string
+      charter_flight: string
+      helicopter: string
+      private_yacht: string
+    }
+    specialRequestsLabel: string
+    specialRequestsPlaceholder: string
+    requestReservationBtn: string
+    submittingBtn: string
+    pendingPaymentNotice: string
+    errRequiredNames: string
+    errInvalidEmail: string
+    errSubmitFailed: string
+    errUnavailableDates: string
+    doneEyebrow: string
+    doneTitle: string
+    doneCodeLabel: string
+    donePaymentBadge: string
+    doneBody: string
+    doneNewSearch: string
+    doneVillaLabel: string
+    doneStatusLabel: string
+    villaNames: {
+      compound: string
+      water: string
+      fire: string
+      air: string
+      earth: string
+    }
+    villaDescs: {
+      compound: string
+      water: string
+      fire: string
+      air: string
+      earth: string
+    }
+    unitTitles: {
+      airUpper: string
+      airLower: string
+      earthUpper: string
+      earthLower: string
+    }
+  }
+  checkout: {
+    backToResort: string
+    secureBadge: string
+    backToProperty: string
+    title: string
+    detailsHeading: string
+    paymentPendingTitle: string
+    paymentPendingDesc: string
+    minStayTitle: string
+    loadingRates: string
+    ratesUnavailable: string
+    totalStay: string
+    hideDetails: string
+    viewDetails: string
+    reserveBtn: string
+    whatsappButler: string
+    backHome: string
+    trustDirect: string
+    trustButler: string
+    promoLabel: string
+    promoApply: string
+    promoCleared: string
+    promoInfo: string
+    noDatesFallback: string
+    perNight: string
+    checkInOutLabel: string
+    guestsInputLabel: string
+    confirmSuccessEyebrow: string
+    confirmSuccessTitle: string
+    locationSubtitle: string
   }
   intro: {
     titlePre: string
@@ -84,6 +217,15 @@ export interface Translations {
     masterTag: string
     unitTag: string
     highlights: string[]
+    items: Record<
+      'water' | 'fire' | 'air' | 'earth',
+      {
+        bedsLabel: string
+        desc: string
+        features: string[]
+        capacity: string[]
+      }
+    >
   }
   beach: {
     kicker: string
@@ -121,6 +263,17 @@ export interface Translations {
     titleEm: string
     p1: string
     p2: string
+  }
+  faq: {
+    kicker: string
+    titlePre: string
+    titleEm: string
+    subtitle: string
+    items: Array<{
+      category: string
+      question: string
+      answer: string
+    }>
   }
   contact: {
     kicker: string
@@ -180,20 +333,153 @@ export const translations: Record<Locale, Translations> = {
       checkIn: 'Llegada',
       checkOut: 'Salida',
       guests: 'Huéspedes',
-      ctaCheck: 'Reservar',
-      trust1: 'OFICIAL DIRECT BOOKING',
+      ctaCheck: 'Consultar Disponibilidad',
+      trust1: 'RESERVA DIRECTA OFICIAL',
       trust2: 'FERRY, VUELO Y HELICÓPTERO GESTIONADOS POR CONSERJE',
       trust3: 'MAYORDOMO 24 HORAS EN CADA VILLA',
       stayDatesTitle: 'FECHAS DE ESTADÍA',
       nightsLabel: 'NOCHES',
       selectDatesLabel: 'SELECCIONAR FECHAS',
       villaLabel: 'VILLA',
-      maxGuestsLabel: 'MÁX 8',
+      maxGuestsLabel: 'MÁX 26',
       guestSingular: 'huésped',
       guestPlural: 'huéspedes',
       calTitle: 'Calendario de Disponibilidad',
       calSubtitle: 'Tarifas oficiales y fechas en tiempo real',
       clearBtn: 'Limpiar',
+      anyVilla: 'Cualquier villa',
+      anyVillaSubtitle: 'Comparar las 5 opciones · 1–26 huéspedes',
+      promoLabel: 'CÓDIGO PROMO',
+      promoOptional: 'OPCIONAL',
+      promoPlaceholder: 'OPCIONAL',
+      errSelectDates: 'Por favor selecciona las fechas de entrada y salida.',
+      errAvailability: 'No pudimos consultar la disponibilidad ahora. Intenta de nuevo.',
+      prevMonthAria: 'Mes anterior',
+      nextMonthAria: 'Mes siguiente',
+    },
+    bookingFlow: {
+      step1Eyebrow: 'PASO 1 DE 2 · ELIGE TU VILLA',
+      step1Title: 'Disponibilidad para {nights} {nightLabel} · {guests} {guestLabel}',
+      step1Subnote: 'Tarifas dinámicas en vivo · Impuesto de hospedaje (10%) detallado en el resumen.',
+      searchingAvailability: 'Buscando disponibilidad...',
+      noVillasAvailable: 'No hay propiedades disponibles para las fechas y huéspedes seleccionados.',
+      noVillasAvailableHint: 'Prueba ajustando las fechas de estadía, la villa o el número de huéspedes.',
+      badgeAvailable: 'Disponible',
+      badgeUnavailable: 'No disponible',
+      badgeMinStay: 'Mín. {n} noches',
+      badgeOverCapacity: 'Máx. {n} huéspedes',
+      badgeCap: 'Hasta {n} huéspedes',
+      flatUpper: 'Flat Superior (máx. 3)',
+      flatLower: 'Flat Inferior (máx. 2)',
+      perNight: '/ noche',
+      totalEst: 'Total estadía',
+      selectVillaBtn: 'Seleccionar Villa',
+      unavailableBtn: 'No Disponible',
+      bedroomsLabel: 'habitaciones',
+      suitesLabel: 'suites privadas',
+      nightSingular: 'noche',
+      nightPlural: 'noches',
+      step2Eyebrow: 'PASO 2 DE 2 · TUS DATOS',
+      backToVillas: '← VOLVER A VILLAS',
+      changeSearch: 'CAMBIAR BÚSQUEDA',
+      closePanelAria: 'Cerrar panel de reserva',
+      checkInLabel: 'Llegada',
+      from3pm: 'desde las 3 pm',
+      checkOutLabel: 'Salida',
+      stayLabel: 'Estadía',
+      guestsLabel: 'Huéspedes',
+      accommodationLabel: 'Alojamiento',
+      extraGuestsLabel: 'Huéspedes adicionales',
+      discountLabel: 'Descuento',
+      shortStayFeeLabel: 'Cargo por estadía corta',
+      cleaningFeeLabel: 'Tarifa de limpieza',
+      lodgingTaxLabel: 'Impuesto de hospedaje (10%)',
+      totalLabel: 'Total',
+      conciergeNote: 'Incluye bebida de bienvenida, asistencia de mayordomo 24 horas y traslado desde el aeropuerto o muelle de la isla.',
+      firstNameLabel: 'NOMBRE *',
+      firstNamePlaceholder: 'Tu nombre',
+      lastNameLabel: 'APELLIDO *',
+      lastNamePlaceholder: 'Tu apellido',
+      emailLabel: 'CORREO ELECTRÓNICO *',
+      emailPlaceholder: 'nombre@correo.com',
+      phoneLabel: 'TELÉFONO / WHATSAPP',
+      phonePlaceholder: '+507 6000 0000',
+      arrivingByLabel: 'LLEGADA EN',
+      arrivingOptions: {
+        not_sure: 'No estoy seguro aún',
+        ferry_express: 'Ferry Express (Amador)',
+        charter_flight: 'Vuelo Charter (Albrook)',
+        helicopter: 'Helicóptero Privado',
+        private_yacht: 'Yate / Bote Privado',
+      },
+      specialRequestsLabel: 'SOLICITUDES ESPECIALES',
+      specialRequestsPlaceholder: 'Celebraciones, necesidades dietéticas, hora de llegada...',
+      requestReservationBtn: 'SOLICITAR RESERVA',
+      submittingBtn: 'ENVIANDO SOLICITUD...',
+      pendingPaymentNotice: 'Sin cobro en línea hoy. La pasarela de pago está pendiente — nuestro conserje confirmará tu reserva y coordinará el pago directamente contigo.',
+      errRequiredNames: 'Completa tu nombre y apellido obligatorios.',
+      errInvalidEmail: 'Ingresa un correo electrónico válido.',
+      errSubmitFailed: 'No se pudo enviar la solicitud de reserva. Intenta de nuevo.',
+      errUnavailableDates: 'Las fechas o capacidad solicitadas no están disponibles.',
+      doneEyebrow: 'SOLICITUD DE RESERVA RECIBIDA',
+      doneTitle: 'Hemos recibido tu solicitud',
+      doneCodeLabel: 'Código de Reserva',
+      donePaymentBadge: 'Pago Pendiente · Seguimiento de Conserje',
+      doneBody: 'Gracias, {name}. Enviamos el resumen a {email} para {villa}. Nuestro equipo de mayordomo 24 horas y conserje te contactará pronto para coordinar el pago y los traslados en la isla.',
+      doneNewSearch: 'Nueva Búsqueda',
+      doneVillaLabel: 'Villa',
+      doneStatusLabel: 'Estado de pago',
+      villaNames: {
+        compound: 'Complejo Entero (4 Elements)',
+        water: 'Water Villa',
+        fire: 'Fire Villa',
+        air: 'Air Suites / Flats',
+        earth: 'Earth Suites / Flats',
+      },
+      villaDescs: {
+        compound: 'Alquiler exclusivo de las 2 Villas privadas y 4 Flats independientes frente al Pacífico.',
+        water: 'Villa privada de dos niveles más loft frente al océano con piscina y jacuzzi.',
+        fire: 'Villa de arquitectura balinesa con dos terrazas privadas y vista frontal a los atardeceres.',
+        air: 'Suites elevadas e íntimas rodeadas de brisa marina y jardines de meditación.',
+        earth: 'Santuarios en tonos orgánicos y piedra volcánica con acceso directo al entorno botánico.',
+      },
+      unitTitles: {
+        airUpper: 'Air — Flat Superior',
+        airLower: 'Air — Flat Inferior',
+        earthUpper: 'Earth — Flat Superior',
+        earthLower: 'Earth — Flat Inferior',
+      },
+    },
+    checkout: {
+      backToResort: 'Volver al Resort',
+      secureBadge: 'Reserva Directa Oficial',
+      backToProperty: 'Regresar a la propiedad',
+      title: 'Solicitar reserva',
+      detailsHeading: 'Tus datos de reserva',
+      paymentPendingTitle: 'Pago coordinado por Conserje',
+      paymentPendingDesc: 'La conexión a la pasarela de pago se encuentra pendiente. No realizaremos ningún cargo en línea hoy; nuestro equipo confirmará la reserva y coordinará el pago directamente contigo.',
+      minStayTitle: 'Aviso de estancia mínima o disponibilidad',
+      loadingRates: 'Consultando tarifas oficiales...',
+      ratesUnavailable: 'No pudimos obtener tarifas disponibles para estas fechas. Prueba otras fechas o contáctanos.',
+      totalStay: 'Total de la estadía',
+      hideDetails: 'Ocultar detalles',
+      viewDetails: 'Ver detalles',
+      reserveBtn: 'Solicitar Reserva',
+      whatsappButler: 'Coordinar con Mayordomo por WhatsApp',
+      backHome: 'Volver al Inicio',
+      trustDirect: 'Reserva Directa Oficial Garantizada',
+      trustButler: 'Atención y Mayordomo 24 Horas en la Isla',
+      promoLabel: 'Código promocional (opcional)',
+      promoApply: 'Aplicar',
+      promoCleared: 'Código aplicado a tu solicitud. Los descuentos automáticos vigentes se reflejan arriba.',
+      promoInfo: 'Si tienes un código de cortesía o grupo, inclúyelo para que nuestro conserje lo valide.',
+      noDatesFallback: 'Fechas predeterminadas sugeridas',
+      perNight: '/ por noche',
+      checkInOutLabel: 'Llegada - Salida',
+      guestsInputLabel: 'Huéspedes',
+      confirmSuccessEyebrow: 'Solicitud de Reserva Directa',
+      confirmSuccessTitle: '¡Tu solicitud ha sido registrada!',
+      locationSubtitle: 'Isla Contadora · Archipiélago de Las Perlas, Panamá',
     },
     intro: {
       titlePre: 'Sumérgete en la belleza que',
@@ -262,6 +548,74 @@ export const translations: Record<Locale, Translations> = {
         'Servicio de cortesía',
         'Wi-Fi Alta Velocidad',
       ],
+      items: {
+        water: {
+          bedsLabel: '2 habitaciones + loft',
+          desc: 'Esta villa de dos habitaciones (más loft) ofrece dos dormitorios independientes con camas King y amplios baños en suite. Su espaciosa sala y comedor, junto con una cocina equipada completa, se abren hacia una gran terraza privada con vista al océano.',
+          features: [
+            'Dos dormitorios amplios con camas King de base ajustable',
+            'Grandes baños en suite con doble lavabo y duchas walk-in',
+            'Loft con sofá cama individual (para 1 huésped adicional)',
+            'Amplias áreas de estar interior y exterior con vista panorámica al mar',
+            'Terraza privada con mobiliario exterior artesanal y vistas al atardecer',
+            'Cocina totalmente equipada con electrodomésticos premium y estación de espresso',
+            'Aire acondicionado con control individual en cada ambiente',
+            'Wi-Fi de fibra óptica de alta velocidad y sistema de sonido Bluetooth',
+          ],
+          capacity: [
+            'Capacidad máxima: 7 huéspedes (ideal para familias o dos parejas)',
+            'Superficie total de la villa: 1,300 pies² / 121 m²',
+          ],
+        },
+        fire: {
+          bedsLabel: '2 habitaciones + loft',
+          desc: 'Esta villa de dos habitaciones (más loft) ofrece dos dormitorios independientes con camas King y amplios baños en suite. Su espaciosa sala y comedor, junto con una cocina equipada completa, se abren hacia una gran terraza privada con vista al océano.',
+          features: [
+            'Dos dormitorios amplios con camas King de base ajustable',
+            'Grandes baños en suite con doble lavabo y duchas walk-in',
+            'Loft con sofá cama individual (para 1 huésped adicional)',
+            'Amplias áreas de estar interior y exterior con vista panorámica al mar',
+            'Terraza privada con mobiliario exterior artesanal y vistas al atardecer',
+            'Cocina totalmente equipada con electrodomésticos premium y estación de espresso',
+            'Aire acondicionado con control individual en cada ambiente',
+            'Wi-Fi de fibra óptica de alta velocidad y sistema de sonido Bluetooth',
+          ],
+          capacity: [
+            'Capacidad máxima: 7 huéspedes',
+            'Superficie total de la villa: 1,300 pies² / 121 m²',
+          ],
+        },
+        air: {
+          bedsLabel: '2 flats privados',
+          desc: 'Compuesta por dos suites independientes (Air Superior y Air Inferior) enclavadas sobre jardines en el acantilado, con brisas refrescantes, entradas privadas y terrazas abiertas al Pacífico.',
+          features: [
+            'Dos suites de dormitorio independientes con accesos privados',
+            'Camas King con lencería orgánica de lujo',
+            'Ducha exterior privada y bañera profunda en piedra',
+            'Deck de madera cubierto con vistas al Océano Pacífico',
+            'Kitchenette con refrigerador, estación de café y comedor íntimo',
+          ],
+          capacity: [
+            'Capacidad máxima: 3 huéspedes (Superior) / 2 huéspedes (Inferior)',
+            'Superficie por flat: 500 pies² / 46 m² (1,000 pies² combinados)',
+          ],
+        },
+        earth: {
+          bedsLabel: '2 flats privados',
+          desc: 'Santuarios a nivel de jardín rodeados de frangipani tropical y muros de piedra volcánica, con acceso directo a los senderos botánicos y total serenidad.',
+          features: [
+            'Dos suites a nivel de jardín con acabados en piedra natural',
+            'Camas King con cabeceros tallados a mano en Bali',
+            'Terraza abierta hacia el exuberante jardín botánico',
+            'Sendero directo hacia la escalinata privada de la playa',
+            'Kitchenette y sala privada de relajación',
+          ],
+          capacity: [
+            'Capacidad máxima: 3 huéspedes (Superior) / 2 huéspedes (Inferior)',
+            'Superficie por flat: 500 pies² / 46 m² (1,000 pies² combinados)',
+          ],
+        },
+      },
     },
     beach: {
       kicker: 'La Playa',
@@ -359,6 +713,63 @@ export const translations: Record<Locale, Translations> = {
       p1: '4 Elements colabora con The Orphan Starfish Foundation, transformando la vida de niños vulnerables brindándoles herramientas tecnológicas, educación y esperanza.',
       p2: 'Invitamos a cada huésped a realizar una donación voluntaria al finalizar su estancia, apoyando cuatro hogares patrocinados en Panamá.',
     },
+    faq: {
+      kicker: 'Información & Preguntas Frecuentes',
+      titlePre: 'Todo lo que necesitas',
+      titleEm: 'saber',
+      subtitle:
+        'Respuestas claras sobre cómo llegar a Isla Contadora, nuestras 7 unidades, la playa privada y el proceso de reserva.',
+      items: [
+        {
+          category: 'Traslados',
+          question: '¿Cómo se llega a Isla Contadora desde Ciudad de Panamá?',
+          answer:
+            'Puedes llegar por aire o mar desde Panamá (a 45 millas de la ciudad): en avión en 15 minutos desde el Aeropuerto de Albrook (Air Panamá) o chárter privado; en helicóptero privado en ~35 minutos; en ferry con Ferry Las Perlas (~80 min desde el muelle del JW Marriott en Punta Pacífica) o Sea Las Perlas (80–90 min desde la Calzada de Amador); o en yate privado en menos de 60 minutos.',
+        },
+        {
+          category: 'Traslados',
+          question: '¿Cómo es la recepción al llegar a la isla?',
+          answer:
+            'Al aterrizar o desembarcar, nuestro equipo te recibe con toallas y bebidas de bienvenida para trasladarte en carrito de golf en un recorrido de 5 minutos hasta el resort.',
+        },
+        {
+          category: 'Alojamientos',
+          question: '¿Qué unidades ofrece 4 Elements y cuál es su capacidad?',
+          answer:
+            'Contamos con 7 opciones configurables: el Complejo Completo (2 Villas + 4 Flats, 12 habitaciones, 24 huéspedes base y hasta 26 máximo); las Villas privadas Water y Fire (2 plantas + loft, 1,300 pies², hasta 7 huéspedes cada una y cocina completa); y los Flats independientes Air y Earth (500 pies², hasta 3 huéspedes en los superiores y 2 en los inferiores, con kitchenette).',
+        },
+        {
+          category: 'Alojamientos',
+          question: '¿Qué amenidades incluyen las villas y suites?',
+          answer:
+            'Todas las unidades cuentan con mayordomo 24 horas, Wi-Fi de alta velocidad, sistema de audio Harman Kardon, Smart TV UHD, máquina de café Lavazza y té, mini-bar, caja fuerte y servicio nocturno de cortesía.',
+        },
+        {
+          category: 'Playa & Resort',
+          question: '¿La playa es privada y cuándo se puede nadar?',
+          answer:
+            'Sí. La playa de arena blanca está protegida por arrecife y es inaccesible al público por tierra y mar; solo se accede por la escalinata privada de 6 metros del resort hacia el Beach Club Gazebo (con electricidad, agua corriente y fogata). Hay de 6 a 8 horas diarias ideales para nadar, bucear y hacer snorkel, y en marea muy baja puedes ir en 5 minutos en carrito de golf a otras playas de la isla.',
+        },
+        {
+          category: 'Playa & Resort',
+          question: '¿Con qué áreas comunes cuenta el resort?',
+          answer:
+            'El resort dispone de piscina al aire libre revestida en piedra verde Sukabumi, jacuzzi panorámico, jardines de meditación y terrazas sobre el acantilado desde donde suelen avistarse delfines y ballenas.',
+        },
+        {
+          category: 'Reservas',
+          question: '¿Cuál es el horario de check-in y cómo funcionan las tarifas y pagos?',
+          answer:
+            'El check-in está disponible desde las 3:00 PM. Las tarifas se consultan en vivo e incluyen los descuentos vigentes configurados en nuestro sistema (estadía prolongada, reserva anticipada o última hora), limpieza e impuesto turístico del 10%. Actualmente las reservas se registran como solicitud directa sin cargo automático en línea y nuestro concierge coordina la confirmación y el pago contigo.',
+        },
+        {
+          category: 'Eventos & Impacto',
+          question: '¿Se pueden organizar bodas, retiros o reuniones familiares?',
+          answer:
+            'Sí. Al reservar el Complejo Completo, nuestro equipo de planificadores en Ciudad de Panamá y en Isla Contadora coordina bodas íntimas frente al Pacífico, retiros corporativos y reuniones familiares. Además, colaboramos con The Orphan Starfish Foundation invitando a cada huésped a realizar una donación voluntaria al finalizar su estancia para cuatro hogares patrocinados en Panamá.',
+        },
+      ],
+    },
     contact: {
       kicker: 'Contacto & Concierge',
       titlePre: 'Planea tu',
@@ -384,7 +795,7 @@ export const translations: Record<Locale, Translations> = {
       copyright: 'Todos los derechos reservados.',
     },
     whatsapp: {
-      buttonText: 'WhatsApp Conserje',
+      buttonText: 'Contáctanos',
       defaultMessage: 'Hola! Deseo información y disponibilidad en 4 Elements Contadora Island.',
     },
   },
@@ -418,7 +829,7 @@ export const translations: Record<Locale, Translations> = {
       checkIn: 'Check-in',
       checkOut: 'Check-out',
       guests: 'Guests',
-      ctaCheck: 'Book Now',
+      ctaCheck: 'Check Availability',
       trust1: 'OFFICIAL DIRECT BOOKING',
       trust2: 'FERRY, FLIGHT & HELICOPTER ARRANGED BY OUR CONCIERGE',
       trust3: '24-HOUR BUTLER ASSISTANCE IN EVERY VILLA',
@@ -426,12 +837,145 @@ export const translations: Record<Locale, Translations> = {
       nightsLabel: 'NIGHTS',
       selectDatesLabel: 'SELECT DATES',
       villaLabel: 'VILLA',
-      maxGuestsLabel: 'MAX 8',
+      maxGuestsLabel: 'MAX 26',
       guestSingular: 'guest',
       guestPlural: 'guests',
       calTitle: 'Availability Calendar',
       calSubtitle: 'Official rates & real-time dates',
       clearBtn: 'Clear',
+      anyVilla: 'Any villa',
+      anyVillaSubtitle: 'Compare all 5 options · 1–26 guests',
+      promoLabel: 'PROMO CODE',
+      promoOptional: 'OPTIONAL',
+      promoPlaceholder: 'OPTIONAL',
+      errSelectDates: 'Please select both check-in and check-out dates.',
+      errAvailability: 'Could not check availability right now. Please try again.',
+      prevMonthAria: 'Previous Month',
+      nextMonthAria: 'Next Month',
+    },
+    bookingFlow: {
+      step1Eyebrow: 'STEP 1 OF 2 · SELECT YOUR VILLA',
+      step1Title: 'Availability for {nights} {nightLabel} · {guests} {guestLabel}',
+      step1Subnote: 'Live dynamic rates · Panama lodging tax (10%) itemized in summary.',
+      searchingAvailability: 'Checking availability...',
+      noVillasAvailable: 'No properties are available for the selected dates and guests.',
+      noVillasAvailableHint: 'Try adjusting your stay dates, villa selection, or number of guests.',
+      badgeAvailable: 'Available',
+      badgeUnavailable: 'Unavailable',
+      badgeMinStay: 'Min. {n} nights',
+      badgeOverCapacity: 'Max {n} guests',
+      badgeCap: 'Up to {n} guests',
+      flatUpper: 'Upper Flat (up to 3)',
+      flatLower: 'Lower Flat (up to 2)',
+      perNight: '/ night',
+      totalEst: 'Total stay',
+      selectVillaBtn: 'Select Villa',
+      unavailableBtn: 'Unavailable',
+      bedroomsLabel: 'bedrooms',
+      suitesLabel: 'private suites',
+      nightSingular: 'night',
+      nightPlural: 'nights',
+      step2Eyebrow: 'STEP 2 OF 2 · YOUR DETAILS',
+      backToVillas: '← BACK TO VILLAS',
+      changeSearch: 'CHANGE SEARCH',
+      closePanelAria: 'Close booking panel',
+      checkInLabel: 'Check-in',
+      from3pm: 'from 3 pm',
+      checkOutLabel: 'Check-out',
+      stayLabel: 'Stay',
+      guestsLabel: 'Guests',
+      accommodationLabel: 'Accommodation',
+      extraGuestsLabel: 'Extra guests',
+      discountLabel: 'Discount',
+      shortStayFeeLabel: 'Short-stay fee',
+      cleaningFeeLabel: 'Cleaning fee',
+      lodgingTaxLabel: 'Lodging tax (10%)',
+      totalLabel: 'Total',
+      conciergeNote: 'Includes welcome drink, 24-hour butler assistance and transfer from the island airport or dock.',
+      firstNameLabel: 'FIRST NAME *',
+      firstNamePlaceholder: 'First name',
+      lastNameLabel: 'LAST NAME *',
+      lastNamePlaceholder: 'Last name',
+      emailLabel: 'EMAIL *',
+      emailPlaceholder: 'name@example.com',
+      phoneLabel: 'PHONE / WHATSAPP',
+      phonePlaceholder: '+507 6000 0000',
+      arrivingByLabel: 'ARRIVING BY',
+      arrivingOptions: {
+        not_sure: 'Not sure yet',
+        ferry_express: 'Ferry Express (Amador)',
+        charter_flight: 'Charter Flight (Albrook)',
+        helicopter: 'Private Helicopter',
+        private_yacht: 'Private Yacht / Boat',
+      },
+      specialRequestsLabel: 'SPECIAL REQUESTS',
+      specialRequestsPlaceholder: 'Celebrations, dietary needs, arrival time...',
+      requestReservationBtn: 'REQUEST RESERVATION',
+      submittingBtn: 'SENDING REQUEST...',
+      pendingPaymentNotice: 'No online card charge today. Payment gateway connection is pending — our concierge will confirm your booking and coordinate payment directly.',
+      errRequiredNames: 'Please enter both your first name and last name.',
+      errInvalidEmail: 'Please enter a valid email address.',
+      errSubmitFailed: 'Could not submit reservation request. Please try again.',
+      errUnavailableDates: 'The selected dates or guest capacity are not available.',
+      doneEyebrow: 'RESERVATION REQUEST RECEIVED',
+      doneTitle: 'Your request has been received',
+      doneCodeLabel: 'Reservation Code',
+      donePaymentBadge: 'Payment Pending · Concierge Follow-up',
+      doneBody: 'Thank you, {name}. We sent your summary to {email} for {villa}. Our 24-hour butler and concierge team will reach out shortly to coordinate payment and island transfers.',
+      doneNewSearch: 'New Search',
+      doneVillaLabel: 'Villa',
+      doneStatusLabel: 'Payment status',
+      villaNames: {
+        compound: 'Full Compound (4 Elements)',
+        water: 'Water Villa',
+        fire: 'Fire Villa',
+        air: 'Air Suites / Flats',
+        earth: 'Earth Suites / Flats',
+      },
+      villaDescs: {
+        compound: 'Private buyout of all 2 Villas and 4 independent Flats overlooking the Pacific.',
+        water: 'Two-story oceanfront villa plus loft with main pool and panoramic Jacuzzi.',
+        fire: 'Balinese-modern villa with two private terraces and front-row sunset views.',
+        air: 'Elevated and intimate suites cooled by Pacific breezes above meditation gardens.',
+        earth: 'Organic-toned volcanic stone sanctuaries with direct access to tropical gardens.',
+      },
+      unitTitles: {
+        airUpper: 'Air — Upper Flat',
+        airLower: 'Air — Lower Flat',
+        earthUpper: 'Earth — Upper Flat',
+        earthLower: 'Earth — Lower Flat',
+      },
+    },
+    checkout: {
+      backToResort: 'Back to Resort',
+      secureBadge: 'Official Direct Booking',
+      backToProperty: 'Back to property',
+      title: 'Request reservation',
+      detailsHeading: 'Your reservation details',
+      paymentPendingTitle: 'Payment coordinated by Concierge',
+      paymentPendingDesc: 'Online payment gateway connection is pending. No card charge is made today — our concierge will confirm your stay and coordinate payment directly with you.',
+      minStayTitle: 'Minimum stay or availability notice',
+      loadingRates: 'Fetching live rates...',
+      ratesUnavailable: 'Rates are currently unavailable for these dates. Please try different dates or contact us.',
+      totalStay: 'Total stay',
+      hideDetails: 'Hide details',
+      viewDetails: 'View details',
+      reserveBtn: 'Request Reservation',
+      whatsappButler: 'Coordinate with Butler on WhatsApp',
+      backHome: 'Back to Home',
+      trustDirect: 'Official Direct Booking Guaranteed',
+      trustButler: '24h Island Butler & Assistance',
+      promoLabel: 'Promo code (optional)',
+      promoApply: 'Apply',
+      promoCleared: 'Code included with your request. Automatic discounts are reflected above.',
+      promoInfo: 'If you have a hospitality or group code, include it for concierge validation.',
+      noDatesFallback: 'Suggested default dates',
+      perNight: '/ per night',
+      checkInOutLabel: 'Check-in - Check-out',
+      guestsInputLabel: 'Guests',
+      confirmSuccessEyebrow: 'Direct Reservation Request',
+      confirmSuccessTitle: 'Your request is registered!',
+      locationSubtitle: 'Contadora Island · Pearl Islands Archipelago, Panama',
     },
     intro: {
       titlePre: 'Immerse yourself in the beauty that',
@@ -500,6 +1044,74 @@ export const translations: Record<Locale, Translations> = {
         'Turndown service',
         'High-Speed Wi-Fi',
       ],
+      items: {
+        water: {
+          bedsLabel: '2 bedrooms + loft',
+          desc: 'This two-bedroom villa (Plus Loft) features two separate bedrooms with King sized beds and their own oversized en-suite bathrooms. An expansive living and dining area, along with a full kitchen, are framed by a large terrace with stunning ocean views.',
+          features: [
+            'Two oversized bedrooms with king sized adjustable base beds',
+            'Large en-suite bathrooms with double vanity and walk-in showers',
+            'Loft with single daybed (sleeps 1 additional guest)',
+            'Spacious indoor & outdoor living areas with panoramic ocean views',
+            'Private terrace with custom outdoor furniture and sunset vistas',
+            'Fully equipped kitchen with premium appliances and espresso bar',
+            'Individually controlled air conditioning in each room',
+            'High-speed fiber-optic Wi-Fi and Bluetooth sound system',
+          ],
+          capacity: [
+            'Max occupancy: 7 guests (ideal for families or two couples)',
+            'Total villa area: 1,300 sq ft / 121 m²',
+          ],
+        },
+        fire: {
+          bedsLabel: '2 bedrooms + loft',
+          desc: 'This two-bedroom villa (Plus Loft) features two separate bedrooms with King sized beds and their own oversized en-suite bathrooms. An expansive living and dining area, along with a full kitchen, are framed by a large terrace with stunning ocean views.',
+          features: [
+            'Two oversized bedrooms with king sized adjustable base beds',
+            'Large en-suite bathrooms with double vanity and walk-in showers',
+            'Loft with single daybed (sleeps 1 additional guest)',
+            'Spacious indoor & outdoor living areas with panoramic ocean views',
+            'Private terrace with custom outdoor furniture and sunset vistas',
+            'Fully equipped kitchen with premium appliances and espresso bar',
+            'Individually controlled air conditioning in each room',
+            'High-speed fiber-optic Wi-Fi and Bluetooth sound system',
+          ],
+          capacity: [
+            'Max occupancy: 7 guests',
+            'Total villa area: 1,300 sq ft / 121 m²',
+          ],
+        },
+        air: {
+          bedsLabel: '2 private flats',
+          desc: 'Comprising two independent suites (Air Upper & Air Lower) nestled into the clifftop gardens with cooling breezes, private entrances, and open-air lounge areas.',
+          features: [
+            'Two independent bedroom suites with private entrances',
+            'King beds with premium organic linen',
+            'Private outdoor shower and stone soaking tub',
+            'Covered wooden deck with Pacific ocean views',
+            'Kitchenette with refrigerator, coffee bar and dining nook',
+          ],
+          capacity: [
+            'Max occupancy: 3 guests (Upper) / 2 guests (Lower)',
+            'Area per flat: 500 sq ft / 46 m² (1,000 sq ft combined)',
+          ],
+        },
+        earth: {
+          bedsLabel: '2 private flats',
+          desc: 'Ground-level sanctuaries immersed in tropical frangipani and volcanic stone walls, offering direct access to the garden paths and tranquility.',
+          features: [
+            'Two garden-level suites with natural stone finishes',
+            'King beds with handcrafted Balinese headboards',
+            'Veranda overlooking the lush botanical garden',
+            'Direct pathway leading to the private beach staircase',
+            'Kitchenette and private relaxation lounge',
+          ],
+          capacity: [
+            'Max occupancy: 3 guests (Upper) / 2 guests (Lower)',
+            'Area per flat: 500 sq ft / 46 m² (1,000 sq ft combined)',
+          ],
+        },
+      },
     },
     beach: {
       kicker: 'The Beach',
@@ -597,6 +1209,63 @@ export const translations: Record<Locale, Translations> = {
       p1: '4 Elements partners with The Orphan Starfish Foundation, helping transform children’s lives by providing education, technology, and hope for a brighter tomorrow.',
       p2: 'Every guest is invited to make a voluntary donation at checkout, supporting four sponsored homes across Panama.',
     },
+    faq: {
+      kicker: 'Information & FAQ',
+      titlePre: 'Everything you need',
+      titleEm: 'to know',
+      subtitle:
+        'Clear answers about reaching Isla Contadora, our 7 accommodations, the private reef-protected beach, and booking.',
+      items: [
+        {
+          category: 'Getting Here',
+          question: 'How do I get to Isla Contadora from Panama City?',
+          answer:
+            'Guests can arrive by air or sea (about 45 miles from Panama City): a 15-minute scheduled flight from Albrook Airport (Air Panamá) or private charter; ~35 minutes by private helicopter; daily ferry via Ferry Las Perlas (~80 min from the JW Marriott dock in Punta Pacifica) or Sea Las Perlas (80–90 min from Amador Causeway); or under 60 minutes by private yacht.',
+        },
+        {
+          category: 'Getting Here',
+          question: 'What happens when I arrive on the island?',
+          answer:
+            'Upon arrival at the airstrip or ferry dock, our staff greets you with welcome towels and assorted beverages for a 5-minute golf cart ride to the resort.',
+        },
+        {
+          category: 'Accommodations',
+          question: 'What accommodations are available and what is their capacity?',
+          answer:
+            'We offer 7 configurable options: the Full Compound buyout (2 Villas + 4 Flats, 12 bedrooms, 24 base guests / up to 26 max); private Water and Fire Villas (two stories + loft, 1,300 sq ft, up to 7 guests each with full kitchen); and independent Air and Earth Flats (500 sq ft, up to 3 guests in Upper Flats and 2 in Lower Flats, with kitchenette).',
+        },
+        {
+          category: 'Accommodations',
+          question: 'What amenities are included in the villas and flats?',
+          answer:
+            'Every unit includes 24-hour butler assistance, high-speed Wi-Fi, Harman Kardon sound system, UHD Smart TV, Lavazza coffee & tea station, mini-bar, in-room safe, and nightly turndown service.',
+        },
+        {
+          category: 'Beach & Resort',
+          question: 'Is the beach private and when is it best for swimming?',
+          answer:
+            'Yes. Our reef-protected white sand beach is inaccessible to the public by land or sea, reached exclusively via the resort’s 6-meter stairwell leading to the Beach Club Gazebo (with electricity, running water, and fire pit). There are 6 to 8 hours daily ideal for swimming, diving, and snorkeling; during very low tide, alternative beaches are a 5-minute golf cart ride away.',
+        },
+        {
+          category: 'Beach & Resort',
+          question: 'What shared facilities does the resort offer?',
+          answer:
+            'The property features an outdoor pool clad in natural green Sukabumi stone, an oversized panoramic Jacuzzi, meditation gardens, and clifftop terraces where dolphins and whales are frequently spotted.',
+        },
+        {
+          category: 'Booking',
+          question: 'What is the check-in time and how do rates and payments work?',
+          answer:
+            'Check-in starts from 3:00 PM. Rates are fetched live from our booking system and automatically apply eligible length-of-stay, early-bird, or last-minute discounts, plus cleaning fee and the 10% lodging tax. Bookings are currently submitted as direct requests with no automatic online charge—our concierge confirms availability and coordinates payment directly with you.',
+        },
+        {
+          category: 'Events & Impact',
+          question: 'Can we host weddings, corporate retreats, or family reunions?',
+          answer:
+            'Yes. When reserving the Full Compound, our planners in Panama City and on Contadora Island coordinate intimate beachfront weddings, corporate retreats, and family reunions from A to Z. We also partner with The Orphan Starfish Foundation, inviting guests to make a voluntary donation at checkout to support four sponsored homes in Panama.',
+        },
+      ],
+    },
     contact: {
       kicker: 'Contact & Concierge',
       titlePre: 'Plan your',
@@ -622,7 +1291,7 @@ export const translations: Record<Locale, Translations> = {
       copyright: 'All rights reserved.',
     },
     whatsapp: {
-      buttonText: 'WhatsApp Concierge',
+      buttonText: 'Contact us',
       defaultMessage: 'Hello! I would like information and availability for 4 Elements Contadora Island.',
     },
   },
@@ -656,7 +1325,7 @@ export const translations: Record<Locale, Translations> = {
       checkIn: 'Check-in',
       checkOut: 'Check-out',
       guests: 'Hóspedes',
-      ctaCheck: 'Reservar Agora',
+      ctaCheck: 'Verificar Disponibilidade',
       trust1: 'RESERVA DIRETA OFICIAL',
       trust2: 'FERRY, VOO E HELICÓPTERO ORGANIZADOS PELO CONCIERGE',
       trust3: 'ASSISTÊNCIA DE MORDOMO 24 HORAS EM CADA VILLA',
@@ -664,12 +1333,145 @@ export const translations: Record<Locale, Translations> = {
       nightsLabel: 'NOITES',
       selectDatesLabel: 'SELECIONAR DATAS',
       villaLabel: 'VILLA',
-      maxGuestsLabel: 'MÁX 8',
+      maxGuestsLabel: 'MÁX 26',
       guestSingular: 'hóspede',
       guestPlural: 'hóspedes',
       calTitle: 'Calendário de Disponibilidade',
       calSubtitle: 'Tarifas oficiais e datas em tempo real',
       clearBtn: 'Limpar',
+      anyVilla: 'Qualquer villa',
+      anyVillaSubtitle: 'Comparar todas as 5 opções · 1–26 hóspedes',
+      promoLabel: 'CÓDIGO PROMO',
+      promoOptional: 'OPCIONAL',
+      promoPlaceholder: 'OPCIONAL',
+      errSelectDates: 'Por favor selecione as datas de check-in e check-out.',
+      errAvailability: 'Não foi possível verificar a disponibilidade agora. Tente novamente.',
+      prevMonthAria: 'Mês anterior',
+      nextMonthAria: 'Próximo mês',
+    },
+    bookingFlow: {
+      step1Eyebrow: 'PASSO 1 DE 2 · ESCOLHA SUA VILLA',
+      step1Title: 'Disponibilidade para {nights} {nightLabel} · {guests} {guestLabel}',
+      step1Subnote: 'Tarifas ao vivo · Imposto de hospedagem (10%) detalhado no resumo.',
+      searchingAvailability: 'Verificando disponibilidade...',
+      noVillasAvailable: 'Não há propriedades disponíveis para as datas e hóspedes selecionados.',
+      noVillasAvailableHint: 'Tente ajustar as datas da estadia, a villa ou o número de hóspedes.',
+      badgeAvailable: 'Disponível',
+      badgeUnavailable: 'Indisponível',
+      badgeMinStay: 'Mín. {n} noites',
+      badgeOverCapacity: 'Máx. {n} hóspedes',
+      badgeCap: 'Até {n} hóspedes',
+      flatUpper: 'Flat Superior (máx. 3)',
+      flatLower: 'Flat Inferior (máx. 2)',
+      perNight: '/ noite',
+      totalEst: 'Total da estadia',
+      selectVillaBtn: 'Selecionar Villa',
+      unavailableBtn: 'Indisponível',
+      bedroomsLabel: 'quartos',
+      suitesLabel: 'suítes privadas',
+      nightSingular: 'noite',
+      nightPlural: 'noites',
+      step2Eyebrow: 'PASSO 2 DE 2 · SEUS DADOS',
+      backToVillas: '← VOLTAR ÀS VILLAS',
+      changeSearch: 'ALTERAR BUSCA',
+      closePanelAria: 'Fechar painel de reserva',
+      checkInLabel: 'Check-in',
+      from3pm: 'a partir das 15h',
+      checkOutLabel: 'Check-out',
+      stayLabel: 'Estadia',
+      guestsLabel: 'Hóspedes',
+      accommodationLabel: 'Acomodação',
+      extraGuestsLabel: 'Hóspedes adicionais',
+      discountLabel: 'Desconto',
+      shortStayFeeLabel: 'Taxa de estadia curta',
+      cleaningFeeLabel: 'Taxa de limpeza',
+      lodgingTaxLabel: 'Imposto de hospedagem (10%)',
+      totalLabel: 'Total',
+      conciergeNote: 'Inclui bebida de boas-vindas, assistência de mordomo 24 horas e traslado do aeroporto ou cais da ilha.',
+      firstNameLabel: 'NOME *',
+      firstNamePlaceholder: 'Seu nome',
+      lastNameLabel: 'SOBRENOME *',
+      lastNamePlaceholder: 'Seu sobrenome',
+      emailLabel: 'E-MAIL *',
+      emailPlaceholder: 'nome@exemplo.com',
+      phoneLabel: 'TELEFONE / WHATSAPP',
+      phonePlaceholder: '+507 6000 0000',
+      arrivingByLabel: 'CHEGADA POR',
+      arrivingOptions: {
+        not_sure: 'Não tenho certeza ainda',
+        ferry_express: 'Ferry Express (Amador)',
+        charter_flight: 'Voo Fretado (Albrook)',
+        helicopter: 'Helicóptero Privado',
+        private_yacht: 'Iate / Barco Privado',
+      },
+      specialRequestsLabel: 'SOLICITAÇÕES ESPECIAIS',
+      specialRequestsPlaceholder: 'Celebrações, preferências alimentares, horário de chegada...',
+      requestReservationBtn: 'SOLICITAR RESERVA',
+      submittingBtn: 'ENVIANDO SOLICITAÇÃO...',
+      pendingPaymentNotice: 'Sem cobrança online hoje. A conexão com o gateway de pagamento está pendente — nosso concierge confirmará sua reserva e coordenará o pagamento diretamente com você.',
+      errRequiredNames: 'Preencha seu nome e sobrenome obrigatórios.',
+      errInvalidEmail: 'Insira um e-mail válido.',
+      errSubmitFailed: 'Não foi possível enviar a solicitação de reserva. Tente novamente.',
+      errUnavailableDates: 'As datas ou a capacidade selecionadas não estão disponíveis.',
+      doneEyebrow: 'SOLICITAÇÃO DE RESERVA RECEBIDA',
+      doneTitle: 'Sua solicitação foi recebida',
+      doneCodeLabel: 'Código da Reserva',
+      donePaymentBadge: 'Pagamento Pendente · Acompanhamento do Concierge',
+      doneBody: 'Obrigado, {name}. Enviamos o resumo para {email} referente à {villa}. Nossa equipe de mordomo 24 horas e concierge entrará em contato em breve para coordenar o pagamento e os traslados.',
+      doneNewSearch: 'Nova Busca',
+      doneVillaLabel: 'Villa',
+      doneStatusLabel: 'Status do pagamento',
+      villaNames: {
+        compound: 'Complexo Completo (4 Elements)',
+        water: 'Water Villa',
+        fire: 'Fire Villa',
+        air: 'Air Suítes / Flats',
+        earth: 'Earth Suítes / Flats',
+      },
+      villaDescs: {
+        compound: 'Reserva exclusiva de todas as 2 Villas privadas e 4 Flats independentes frente ao Pacífico.',
+        water: 'Villa de dois andares com loft de frente para o mar, piscina principal e jacuzzi.',
+        fire: 'Villa de arquitetura balinesa com dois terraços privados e vista privilegiada do pôr do sol.',
+        air: 'Suítes elevadas e intimistas com brisa marinha e vista para os jardins de meditação.',
+        earth: 'Santuários em tons orgânicos e pedra vulcânica com acesso direto ao jardim tropical.',
+      },
+      unitTitles: {
+        airUpper: 'Air — Flat Superior',
+        airLower: 'Air — Flat Inferior',
+        earthUpper: 'Earth — Flat Superior',
+        earthLower: 'Earth — Flat Inferior',
+      },
+    },
+    checkout: {
+      backToResort: 'Voltar ao Resort',
+      secureBadge: 'Reserva Direta Oficial',
+      backToProperty: 'Voltar à propriedade',
+      title: 'Solicitar reserva',
+      detailsHeading: 'Seus dados de reserva',
+      paymentPendingTitle: 'Pagamento coordenado pelo Concierge',
+      paymentPendingDesc: 'A conexão com o gateway de pagamento está pendente. Nenhuma cobrança online é feita hoje; nossa equipe confirmará a estadia e coordenará o pagamento diretamente com você.',
+      minStayTitle: 'Aviso de estadia mínima ou disponibilidade',
+      loadingRates: 'Consultando tarifas oficiais...',
+      ratesUnavailable: 'Não foi possível obter tarifas disponíveis para estas datas. Tente outras datas ou fale conosco.',
+      totalStay: 'Total da estadia',
+      hideDetails: 'Ocultar detalhes',
+      viewDetails: 'Ver detalhes',
+      reserveBtn: 'Solicitar Reserva',
+      whatsappButler: 'Falar com Mordomo no WhatsApp',
+      backHome: 'Voltar ao Início',
+      trustDirect: 'Reserva Direta Oficial Garantida',
+      trustButler: 'Assistência e Mordomo 24 Horas na Ilha',
+      promoLabel: 'Código promocional (opcional)',
+      promoApply: 'Aplicar',
+      promoCleared: 'Código incluído na sua solicitação. Os descontos automáticos vigentes aparecem acima.',
+      promoInfo: 'Se você tiver um código promocional ou de grupo, informe para validação do concierge.',
+      noDatesFallback: 'Datas padrão sugeridas',
+      perNight: '/ por noite',
+      checkInOutLabel: 'Check-in - Check-out',
+      guestsInputLabel: 'Hóspedes',
+      confirmSuccessEyebrow: 'Solicitação de Reserva Direta',
+      confirmSuccessTitle: 'Sua solicitação foi registrada!',
+      locationSubtitle: 'Ilha Contadora · Arquipélago das Pérolas, Panamá',
     },
     intro: {
       titlePre: 'Mergulhe na beleza que',
@@ -738,6 +1540,74 @@ export const translations: Record<Locale, Translations> = {
         'Serviço noturno',
         'Wi-Fi de Alta Velocidade',
       ],
+      items: {
+        water: {
+          bedsLabel: '2 quartos + loft',
+          desc: 'Esta villa de dois quartos (mais loft) oferece dois dormitórios independentes com camas King e amplos banheiros privativos. Uma espaçosa sala de estar e jantar, junto a uma cozinha completa, abre-se para um grande terraço com vista para o mar.',
+          features: [
+            'Dois quartos amplos com camas King de base ajustável',
+            'Grandes banheiros privativos com pia dupla e chuveiro walk-in',
+            'Loft com sofá-cama individual (acomoda 1 hóspede adicional)',
+            'Amplos espaços internos e externos com vista panorâmica do oceano',
+            'Terraço privado com móveis artesanais e vista para o pôr do sol',
+            'Cozinha totalmente equipada com eletrodomésticos premium e estação de espresso',
+            'Ar-condicionado com controle individual em todos os ambientes',
+            'Wi-Fi de fibra óptica de alta velocidade e sistema de som Bluetooth',
+          ],
+          capacity: [
+            'Capacidade máxima: 7 hóspedes (ideal para famílias ou dois casais)',
+            'Área total da villa: 1.300 pés² / 121 m²',
+          ],
+        },
+        fire: {
+          bedsLabel: '2 quartos + loft',
+          desc: 'Esta villa de dois quartos (mais loft) oferece dois dormitórios independentes com camas King e amplos banheiros privativos. Uma espaçosa sala de estar e jantar, junto a uma cozinha completa, abre-se para um grande terraço com vista para o mar.',
+          features: [
+            'Dois quartos amplos com camas King de base ajustável',
+            'Grandes banheiros privativos com pia dupla e chuveiro walk-in',
+            'Loft com sofá-cama individual (acomoda 1 hóspede adicional)',
+            'Amplos espaços internos e externos com vista panorâmica do oceano',
+            'Terraço privado com móveis artesanais e vista para o pôr do sol',
+            'Cozinha totalmente equipada com eletrodomésticos premium e estação de espresso',
+            'Ar-condicionado com controle individual em todos os ambientes',
+            'Wi-Fi de fibra óptica de alta velocidade e sistema de som Bluetooth',
+          ],
+          capacity: [
+            'Capacidade máxima: 7 hóspedes',
+            'Área total da villa: 1.300 pés² / 121 m²',
+          ],
+        },
+        air: {
+          bedsLabel: '2 flats privados',
+          desc: 'Composta por duas suítes independentes (Air Superior e Air Inferior) situadas nos jardins da falésia, com brisas frescas, entradas privativas e áreas de estar ao ar livre.',
+          features: [
+            'Duas suítes independentes com entradas privativas',
+            'Camas King com enxoval orgânico de alto padrão',
+            'Chuveiro externo privado e banheira em pedra esculpida',
+            'Deck de madeira coberto com vista para o Oceano Pacífico',
+            'Kitchenette com frigobar, estação de café e espaço para refeições',
+          ],
+          capacity: [
+            'Capacidade máxima: 3 hóspedes (Superior) / 2 hóspedes (Inferior)',
+            'Área por flat: 500 pés² / 46 m² (1.000 pés² combinados)',
+          ],
+        },
+        earth: {
+          bedsLabel: '2 flats privados',
+          desc: 'Santuários no nível do jardim cercados por jasmim-manga tropical e muros de pedra vulcânica, oferecendo acesso direto às trilhas do jardim e tranquilidade absoluta.',
+          features: [
+            'Duas suítes no térreo com acabamentos em pedra natural',
+            'Camas King com cabeceiras balinesas esculpidas à mão',
+            'Varanda voltada para o exuberante jardim botânico',
+            'Caminho direto até a escadaria privada da praia',
+            'Kitchenette e sala privativa de descanso',
+          ],
+          capacity: [
+            'Capacidade máxima: 3 hóspedes (Superior) / 2 hóspedes (Inferior)',
+            'Área por flat: 500 pés² / 46 m² (1.000 pés² combinados)',
+          ],
+        },
+      },
     },
     beach: {
       kicker: 'A Praia',
@@ -835,6 +1705,63 @@ export const translations: Record<Locale, Translations> = {
       p1: 'O 4 Elements é parceiro da The Orphan Starfish Foundation, transformando vidas de crianças por meio de educação, tecnologia e esperança.',
       p2: 'Convidamos cada hóspede a fazer uma doação voluntária no check-out, apoiando quatro lares patrocinados no Panamá.',
     },
+    faq: {
+      kicker: 'Informações & Perguntas Frequentes',
+      titlePre: 'Tudo o que você precisa',
+      titleEm: 'saber',
+      subtitle:
+        'Respostas diretas sobre como chegar à Ilha Contadora, nossas 7 unidades, a praia privada e o processo de reserva.',
+      items: [
+        {
+          category: 'Traslados',
+          question: 'Como chegar à Ilha Contadora saindo da Cidade do Panamá?',
+          answer:
+            'Você pode chegar por ar ou mar (a 45 milhas da capital): voo de 15 minutos do Aeroporto de Albrook (Air Panamá) ou fretamento privado; helicóptero privado em ~35 minutos; balsa diária com a Ferry Las Perlas (~80 min do píer do JW Marriott em Punta Pacífica) ou Sea Las Perlas (80–90 min da Calçada de Amador); ou iate privado em menos de 60 minutos.',
+        },
+        {
+          category: 'Traslados',
+          question: 'Como funciona a recepção ao chegar na ilha?',
+          answer:
+            'Ao desembarcar ou pousar, nossa equipe recebe você com toalhas e bebidas de boas-vindas para um trajeto de 5 minutos em carrinho de golfe até o resort.',
+        },
+        {
+          category: 'Acomodações',
+          question: 'Quais unidades o 4 Elements oferece e qual é a capacidade?',
+          answer:
+            'Oferecemos 7 opções configuráveis: o Complexo Completo (2 Villas + 4 Flats, 12 quartos, 24 hóspedes base e até 26 no máximo); as Villas privadas Water e Fire (2 andares + loft, 1.300 pés², até 7 hóspedes cada e cozinha completa); e os Flats independentes Air e Earth (500 pés², até 3 hóspedes nos superiores e 2 nos inferiores, com kitchenette).',
+        },
+        {
+          category: 'Acomodações',
+          question: 'Quais comodidades estão incluídas nas villas e suítes?',
+          answer:
+            'Todas as unidades contam com mordomo 24 horas, Wi-Fi de alta velocidade, sistema de som Harman Kardon, Smart TV UHD, máquina de café Lavazza e chá, frigobar, cofre e serviço noturno de abertura de cama.',
+        },
+        {
+          category: 'Praia & Resort',
+          question: 'A praia é privada e quais são as condições para banho?',
+          answer:
+            'Sim. Nossa praia de areia branca é protegida por recife e inacessível ao público por terra ou mar, com acesso exclusivo pela escadaria privada de 6 metros do resort até o Beach Club Gazebo (com eletricidade, água corrente e fogueira). Há de 6 a 8 horas diárias ideais para nadar, mergulhar e praticar snorkel; na maré muito baixa, outras praias ficam a 5 minutos de carrinho de golfe.',
+        },
+        {
+          category: 'Praia & Resort',
+          question: 'Quais áreas comuns o resort possui?',
+          answer:
+            'O resort conta com piscina externa revestida em pedra verde Sukabumi, jacuzzi panorâmica, jardins de meditação e terraços sobre a falésia onde golfinhos e baleias são avistados com frequência.',
+        },
+        {
+          category: 'Reservas',
+          question: 'Qual é o horário de check-in e como funcionam tarifas e pagamentos?',
+          answer:
+            'O check-in é a partir das 3:00 PM. As tarifas são consultadas em tempo real e aplicam automaticamente descontos elegíveis (estadia prolongada, reserva antecipada ou última hora), taxa de limpeza e imposto turístico de 10%. Atualmente as reservas são registradas como solicitação direta sem cobrança automática on-line, e nosso concierge coordena a confirmação e o pagamento com você.',
+        },
+        {
+          category: 'Eventos & Impacto',
+          question: 'É possível realizar casamentos, retiros ou reuniões familiares?',
+          answer:
+            'Sim. Ao reservar o Complexo Completo, nossa equipe na Cidade do Panamá e na Ilha Contadora organiza casamentos íntimos à beira-mar, retiros corporativos e reuniões familiares. Também somos parceiros da The Orphan Starfish Foundation, convidando os hóspedes a fazer uma doação voluntária no check-out para quatro lares patrocinados no Panamá.',
+        },
+      ],
+    },
     contact: {
       kicker: 'Contato & Concierge',
       titlePre: 'Planeje sua',
@@ -860,7 +1787,7 @@ export const translations: Record<Locale, Translations> = {
       copyright: 'Todos os direitos reservados.',
     },
     whatsapp: {
-      buttonText: 'Concierge WhatsApp',
+      buttonText: 'Contate-nos',
       defaultMessage: 'Olá! Gostaria de informações e disponibilidade para o 4 Elements Contadora Island.',
     },
   },

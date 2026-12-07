@@ -1,33 +1,73 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import DatePicker, { registerLocale } from 'react-datepicker'
 import { enUS } from 'date-fns/locale/en-US'
 import { es } from 'date-fns/locale/es'
 import { ptBR } from 'date-fns/locale/pt-BR'
 import { useLanguage } from '@/context/language-context'
-import { DatePickerCustomHeaderTwoMonth } from './DatePickerCustomHeaderTwoMonth'
+import { MASTER_PROPERTY_UID, VILLA_GROUPS } from '@/lib/constants/properties'
 import {
-  DatePickerCustomDay,
+  addDaysYYYYMMDD,
+  diffNightsYYYYMMDD,
+  formatDateToYYYYMMDD,
+  getTodayYYYYMMDD,
+  parseYYYYMMDDToLocalDate,
+} from '@/lib/date-utils'
+import { BookingDatePickerHeader } from './booking/BookingDatePickerHeader'
+import { BookingResultsPanel } from './booking/BookingResultsPanel'
+import {
+  AvailabilityOption,
+  AvailabilityResponse,
+  AvailabilityUnit,
+  BOOKING_VILLA_META,
+  BookingCreateResponse,
+  BookingGuestFormState,
+  BookingPanelStep,
+  VillaFilterKey,
+} from './booking/types'
+import {
   CalendarEntryMapItem,
+  DatePickerCustomDay,
 } from './DatePickerCustomDay'
 
 registerLocale('en', enUS)
 registerLocale('es', es)
 registerLocale('pt', ptBR)
 
-interface BkVillaItem {
-  v: string
+interface BkVillaOption {
+  v: VillaFilterKey
   name: Record<'es' | 'en' | 'pt', string>
   capacityText: Record<'es' | 'en' | 'pt', string>
   thumb: string
-  uid: string
+  uids: string[]
   max: number
 }
 
-const BK_VILLAS: BkVillaItem[] = [
+const CHILD_UNIT_UIDS: string[] = Array.from(
+  new Set(
+    VILLA_GROUPS.filter((g) => g.key !== 'compound').flatMap((g) => g.uids)
+  )
+)
+
+const BK_VILLA_OPTIONS: BkVillaOption[] = [
+  {
+    v: 'any',
+    name: {
+      es: 'Cualquier villa',
+      en: 'Any villa',
+      pt: 'Qualquer villa',
+    },
+    capacityText: {
+      es: 'Comparar las 5 opciones · 1–26 huéspedes',
+      en: 'Compare all 5 options · 1–26 guests',
+      pt: 'Comparar todas as 5 opções · 1–26 hóspedes',
+    },
+    thumb: BOOKING_VILLA_META.compound.image,
+    uids: CHILD_UNIT_UIDS,
+    max: 26,
+  },
   {
     v: 'compound',
     name: {
@@ -36,160 +76,316 @@ const BK_VILLAS: BkVillaItem[] = [
       pt: 'Complexo Completo (4 Elements)',
     },
     capacityText: {
-      es: 'Hasta 26 huéspedes · 12 hab',
-      en: 'Up to 26 guests · 12 beds',
-      pt: 'Até 26 hóspedes · 12 quartos',
+      es: 'Hasta 26 huéspedes · 10 hab',
+      en: 'Up to 26 guests · 10 beds',
+      pt: 'Até 26 hóspedes · 10 quartos',
     },
-    thumb: '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/01_resort3-1280x863.jpg',
-    uid: '63aeba5c-3c83-4a87-8a95-841cd49ce714',
+    thumb: BOOKING_VILLA_META.compound.image,
+    uids: VILLA_GROUPS.find((g) => g.key === 'compound')!.uids,
     max: 26,
   },
   {
     v: 'water',
     name: {
-      es: 'WATER - Villa',
-      en: 'WATER - Villa',
-      pt: 'WATER - Villa',
+      es: 'Water Villa',
+      en: 'Water Villa',
+      pt: 'Water Villa',
     },
     capacityText: {
       es: 'Hasta 7 huéspedes · 2 hab + loft',
       en: 'Up to 7 guests · 2 beds + loft',
       pt: 'Até 7 hóspedes · 2 quartos + loft',
     },
-    thumb: '/properties/02_VILLA_WATER/01_water-7-1024x656.jpg',
-    uid: 'cf77d3b1-cb29-44f3-a917-6ece6c0df17b',
+    thumb: BOOKING_VILLA_META.water.image,
+    uids: VILLA_GROUPS.find((g) => g.key === 'water')!.uids,
     max: 7,
   },
   {
     v: 'fire',
     name: {
-      es: 'FIRE - Villa',
-      en: 'FIRE - Villa',
-      pt: 'FIRE - Villa',
+      es: 'Fire Villa',
+      en: 'Fire Villa',
+      pt: 'Fire Villa',
     },
     capacityText: {
       es: 'Hasta 7 huéspedes · 2 hab + loft',
       en: 'Up to 7 guests · 2 beds + loft',
       pt: 'Até 7 hóspedes · 2 quartos + loft',
     },
-    thumb: '/properties/03_VILLA_FIRE/01_villa3-1024x656.jpg',
-    uid: '53f369c9-1cfe-4a7f-bc7c-2096620d015f',
+    thumb: BOOKING_VILLA_META.fire.image,
+    uids: VILLA_GROUPS.find((g) => g.key === 'fire')!.uids,
     max: 7,
   },
   {
     v: 'air',
     name: {
-      es: 'AIR - Suite / Flat',
-      en: 'AIR - Suite / Flat',
-      pt: 'AIR - Suite / Flat',
+      es: 'Air Suites / Flats',
+      en: 'Air Suites / Flats',
+      pt: 'Air Suítes / Flats',
     },
     capacityText: {
-      es: 'Hasta 4 huéspedes · 2 suites',
-      en: 'Up to 4 guests · 2 suites',
-      pt: 'Até 4 hóspedes · 2 suítes',
+      es: 'Hasta 3 huéspedes · Flat Superior / Inferior',
+      en: 'Up to 3 guests · Upper / Lower Flat',
+      pt: 'Até 3 hóspedes · Flat Superior / Inferior',
     },
-    thumb: '/properties/04_FLATS_AIR/01_earth2-thumb-1024x698.jpg',
-    uid: 'c078846a-eef9-49a4-b560-0f9c8a6ea8d3',
-    max: 4,
+    thumb: BOOKING_VILLA_META.air.image,
+    uids: VILLA_GROUPS.find((g) => g.key === 'air')!.uids,
+    max: 3,
   },
   {
     v: 'earth',
     name: {
-      es: 'EARTH - Suite / Flat',
-      en: 'EARTH - Suite / Flat',
-      pt: 'EARTH - Suite / Flat',
+      es: 'Earth Suites / Flats',
+      en: 'Earth Suites / Flats',
+      pt: 'Earth Suítes / Flats',
     },
     capacityText: {
-      es: 'Hasta 4 huéspedes · 2 suites',
-      en: 'Up to 4 guests · 2 suites',
-      pt: 'Até 4 hóspedes · 2 suítes',
+      es: 'Hasta 3 huéspedes · Flat Superior / Inferior',
+      en: 'Up to 3 guests · Upper / Lower Flat',
+      pt: 'Até 3 hóspedes · Flat Superior / Inferior',
     },
-    thumb: '/properties/05_FLATS_EARTH/01_earth1-thumb-1024x698.jpg',
-    uid: '1d952167-8801-4f7c-b526-94a5d51b5269',
-    max: 4,
+    thumb: BOOKING_VILLA_META.earth.image,
+    uids: VILLA_GROUPS.find((g) => g.key === 'earth')!.uids,
+    max: 3,
   },
 ]
 
+const VALID_VILLA_FILTERS = new Set<string>([
+  'any',
+  'compound',
+  'water',
+  'fire',
+  'air',
+  'earth',
+])
+
 export function BookingBar() {
   const { locale, t } = useLanguage()
+  const currentLang = (locale === 'es' || locale === 'pt' ? locale : 'en') as
+    | 'es'
+    | 'en'
+    | 'pt'
 
-  // Selected Villa & Guests (Default to compound, 2 guests)
-  const [selectedVilla, setSelectedVilla] = useState('compound')
-  const [guests, setGuests] = useState('2')
+  const formRef = useRef<HTMLFormElement>(null)
+  const datesBtnRef = useRef<HTMLButtonElement>(null)
 
-  // Find active villa item
+  const [selectedVilla, setSelectedVilla] = useState<VillaFilterKey>('any')
+  const [guests, setGuests] = useState<string>('2')
+  const [promoCode, setPromoCode] = useState<string>('')
+
+  const [startDate, setStartDate] = useState<Date | null>(() =>
+    parseYYYYMMDDToLocalDate(addDaysYYYYMMDD(getTodayYYYYMMDD(), 14))
+  )
+  const [endDate, setEndDate] = useState<Date | null>(() =>
+    parseYYYYMMDDToLocalDate(addDaysYYYYMMDD(getTodayYYYYMMDD(), 19))
+  )
+
+  const [isMobile, setIsMobile] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const sync = () => setIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  // Allow #villas section CTA to pre-select a villa and focus #book
+  useEffect(() => {
+    const handleExternalSelect = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ villa?: string }>
+      const nextVilla = customEv.detail?.villa
+      if (nextVilla && VALID_VILLA_FILTERS.has(nextVilla)) {
+        setSelectedVilla(nextVilla as VillaFilterKey)
+      }
+      setSearchError(null)
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+
+    window.addEventListener('4el:select-villa', handleExternalSelect)
+    return () =>
+      window.removeEventListener('4el:select-villa', handleExternalSelect)
+  }, [])
+
   const activeVillaObj =
-    BK_VILLAS.find((v) => v.v === selectedVilla) || BK_VILLAS[0]
-  const currentPropertyUid = activeVillaObj.uid
+    BK_VILLA_OPTIONS.find((v) => v.v === selectedVilla) || BK_VILLA_OPTIONS[0]
 
-  // Pre-selected +14 days to +19 days (5 nights)
-  const addDays = (d: Date, n: number) => {
-    const x = new Date(d)
-    x.setDate(x.getDate() + n)
-    return x
-  }
-
-  const [startDate, setStartDate] = useState<Date | null>(() => {
-    const t = new Date()
-    t.setHours(12, 0, 0, 0)
-    return addDays(t, 14)
-  })
-
-  const [endDate, setEndDate] = useState<Date | null>(() => {
-    const t = new Date()
-    t.setHours(12, 0, 0, 0)
-    return addDays(t, 19)
-  })
-
-  // Live Calendar State
-  const [calendarMap, setCalendarMap] = useState<Record<string, CalendarEntryMapItem>>({})
-  const [fallbackRate, setFallbackRate] = useState<number | undefined>(undefined)
+  // Live Calendar Preview & Capacity State
+  const [calendarMap, setCalendarMap] = useState<
+    Record<string, CalendarEntryMapItem>
+  >({})
   const [excludeDates, setExcludeDates] = useState<Date[]>([])
+  const [maxGuests, setMaxGuests] = useState<number>(activeVillaObj.max)
 
   useEffect(() => {
-    if (!currentPropertyUid) return
-    let active = true
+    setMaxGuests(activeVillaObj.max)
+    setGuests((prev) => {
+      const n = Number(prev) || 1
+      return n > activeVillaObj.max ? String(activeVillaObj.max) : prev
+    })
+  }, [activeVillaObj])
 
-    fetch(`/api/hostfully/calendar?propertyUid=${encodeURIComponent(currentPropertyUid)}`)
-      .then((r) => r.json())
-      .then((data) => {
+  useEffect(() => {
+    const uids = activeVillaObj.uids
+    setCalendarMap({})
+    setExcludeDates([])
+    if (!uids.length) return
+    let active = true
+    const showVillaPrices = selectedVilla !== 'any'
+
+    const limitUids =
+      selectedVilla === 'any' ? [MASTER_PROPERTY_UID] : activeVillaObj.uids
+
+    Promise.allSettled([
+      ...uids.map((uid) =>
+        fetch(`/api/hostfully/calendar?propertyUid=${encodeURIComponent(uid)}`).then(
+          (r) => (r.ok ? r.json() : null)
+        )
+      ),
+      ...(selectedVilla === 'any'
+        ? limitUids.map((uid) =>
+            fetch(`/api/hostfully/calendar?propertyUid=${encodeURIComponent(uid)}`).then(
+              (r) => (r.ok ? r.json() : null)
+            )
+          )
+        : []),
+    ])
+      .then((results) => {
         if (!active) return
-        if (data.defaultDailyRate) {
-          setFallbackRate(data.defaultDailyRate)
+
+        const calendarResults = results.slice(0, uids.length)
+        const limitResults =
+          selectedVilla === 'any' ? results.slice(uids.length) : calendarResults
+
+        const liveLimits = limitResults
+          .filter(
+            (r): r is PromiseFulfilledResult<{ maxGuests?: number | null }> =>
+              r.status === 'fulfilled' && Boolean(r.value)
+          )
+          .map((r) => Number(r.value.maxGuests))
+          .filter((n) => Number.isFinite(n) && n > 0)
+
+        if (liveLimits.length > 0) {
+          const resolvedMax = Math.max(...liveLimits)
+          setMaxGuests(resolvedMax)
+          setGuests((prev) => {
+            const n = Number(prev) || 1
+            return n > resolvedMax ? String(resolvedMax) : prev
+          })
         }
-        if (Array.isArray(data.entries) && data.entries.length > 0) {
-          const map: Record<string, CalendarEntryMapItem> = {}
-          const blocked: Date[] = []
-          for (const e of data.entries) {
-            const unavail = Boolean(e.availability?.unavailable)
-            map[e.date] = {
-              price: Number(e.pricing?.value) || data.defaultDailyRate || 0,
-              unavailable: unavail,
-            }
-            if (unavail) {
-              blocked.push(new Date(`${e.date}T12:00:00`))
-            }
-          }
-          setCalendarMap(map)
-          setExcludeDates(blocked)
-        } else {
+
+        const datasets = calendarResults
+          .filter(
+            (r): r is PromiseFulfilledResult<{
+              entries?: Array<{
+                date: string
+                pricing?: { value?: number }
+                availability?: { unavailable?: boolean }
+              }>
+            }> => r.status === 'fulfilled' && Boolean(r.value)
+          )
+          .map((r) => r.value)
+
+        if (datasets.length === 0) {
           setCalendarMap({})
           setExcludeDates([])
+          return
         }
+
+        // Union-free logic across UIDs in group (single UID behaves identically)
+        const byDate: Record<
+          string,
+          { freeCount: number; totalCount: number; minPrice: number }
+        > = {}
+
+        for (const ds of datasets) {
+          if (!Array.isArray(ds.entries)) continue
+          for (const e of ds.entries) {
+            if (!e?.date) continue
+            const unavail = Boolean(e.availability?.unavailable)
+            const price = showVillaPrices ? Number(e.pricing?.value) || 0 : 0
+            if (!byDate[e.date]) {
+              byDate[e.date] = {
+                freeCount: 0,
+                totalCount: 0,
+                minPrice: !unavail ? price : 0,
+              }
+            }
+            byDate[e.date].totalCount += 1
+            if (!unavail) {
+              byDate[e.date].freeCount += 1
+              if (
+                showVillaPrices &&
+                price > 0 &&
+                (byDate[e.date].minPrice === 0 || price < byDate[e.date].minPrice)
+              ) {
+                byDate[e.date].minPrice = price
+              }
+            }
+          }
+        }
+
+        const map: Record<string, CalendarEntryMapItem> = {}
+        const blocked: Date[] = []
+
+        for (const [dateStr, info] of Object.entries(byDate)) {
+          const isBlocked = info.totalCount > 0 && info.freeCount === 0
+          if (isBlocked) {
+            map[dateStr] = {
+              price: 0,
+              unavailable: true,
+            }
+            blocked.push(parseYYYYMMDDToLocalDate(dateStr))
+          } else if (showVillaPrices && info.minPrice > 0) {
+            map[dateStr] = {
+              price: info.minPrice,
+              unavailable: false,
+            }
+          }
+        }
+
+        setCalendarMap(map)
+        setExcludeDates(blocked)
       })
       .catch(() => {
-        // Fallback gracefully
+        if (!active) return
+        setCalendarMap({})
+        setExcludeDates([])
       })
 
     return () => {
       active = false
     }
-  }, [currentPropertyUid])
+  }, [activeVillaObj, selectedVilla])
 
-  // Calculate nights
+  // Inline Booking Flow State
+  const [isChecking, setIsChecking] = useState(false)
+  const [searchError, setSearchError] = useState<string | null>(null)
+  const [panelStep, setPanelStep] = useState<BookingPanelStep>('closed')
+  const [availability, setAvailability] = useState<AvailabilityResponse | null>(
+    null
+  )
+  const [selectedOption, setSelectedOption] =
+    useState<AvailabilityOption | null>(null)
+  const [selectedUnit, setSelectedUnit] = useState<AvailabilityUnit | undefined>(
+    undefined
+  )
+  const [confirmation, setConfirmation] =
+    useState<BookingCreateResponse | null>(null)
+  const [guestForm, setGuestForm] = useState<BookingGuestFormState>({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    arrivingBy: 'not_sure',
+    specialRequests: '',
+  })
+
+  // Calculate nights using timezone-safe YYYY-MM-DD math
+  const checkInStr = startDate ? formatDateToYYYYMMDD(startDate) : ''
+  const checkOutStr = endDate ? formatDateToYYYYMMDD(endDate) : ''
   const nights =
-    startDate && endDate
-      ? Math.max(0, Math.round((endDate.getTime() - startDate.getTime()) / 864e5))
+    checkInStr && checkOutStr
+      ? Math.max(0, diffNightsYYYYMMDD(checkInStr, checkOutStr))
       : 0
 
   // Format date display: MM / DD / YYYY
@@ -202,63 +398,144 @@ export function BookingBar() {
   }
 
   const renderDay = (day: number, date?: Date) => {
-    const key = date ? date.toISOString().split('T')[0] : ''
+    const key = date ? formatDateToYYYYMMDD(date) : ''
     const entry = key ? calendarMap[key] : undefined
+    const showPrice = selectedVilla !== 'any'
     return (
       <DatePickerCustomDay
         dayOfMonth={day}
         date={date}
         entry={entry}
-        fallbackRate={fallbackRate}
+        showPrice={showPrice}
       />
     )
   }
 
-  const router = useRouter()
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isChecking) return
+
+    setSearchError(null)
 
     if (!startDate || !endDate || nights <= 0) {
-      alert(locale === 'es' ? 'Por favor selecciona tus fechas de estadía.' : locale === 'pt' ? 'Por favor selecione as datas da sua estadia.' : 'Please select your stay dates.')
+      setSearchError(t.bookingBar.errSelectDates)
       return
     }
 
-    const isoDate = (d: Date) => d.toISOString().split('T')[0]
-    router.push(
-      `/checkout?villa=${encodeURIComponent(selectedVilla)}&checkIn=${encodeURIComponent(isoDate(startDate))}&checkOut=${encodeURIComponent(isoDate(endDate))}&guests=${encodeURIComponent(guests)}`
-    )
+    setIsChecking(true)
+    setPanelStep('loading')
+    try {
+      const trimmedPromo = promoCode.trim()
+      const res = await fetch('/api/hostfully/availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          checkIn: checkInStr,
+          checkOut: checkOutStr,
+          guests: Number(guests) || 2,
+          villaFilter: selectedVilla,
+          ...(trimmedPromo ? { promoCode: trimmedPromo } : {}),
+        }),
+      })
+
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data || !Array.isArray(data.options)) {
+        setPanelStep('closed')
+        setSearchError(
+          locale === 'es' && typeof data?.error === 'string'
+            ? data.error
+            : t.bookingBar.errAvailability
+        )
+        return
+      }
+
+      setAvailability(data as AvailabilityResponse)
+      setSelectedOption(null)
+      setSelectedUnit(undefined)
+      setConfirmation(null)
+      setPanelStep('step1')
+    } catch {
+      setPanelStep('closed')
+      setSearchError(t.bookingBar.errAvailability)
+    } finally {
+      setIsChecking(false)
+    }
   }
 
-  const currentLang = (locale === 'es' || locale === 'pt' ? locale : 'en') as 'es' | 'en' | 'pt'
+  const handleSelectOption = useCallback(
+    (option: AvailabilityOption, unit?: AvailabilityUnit) => {
+      setSelectedOption(option)
+      setSelectedUnit(unit)
+      setPanelStep('step2')
+    },
+    []
+  )
+
+  const handleBackToVillas = useCallback(() => {
+    setPanelStep('step1')
+  }, [])
+
+  const handleChangeSearch = useCallback(() => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    datesBtnRef.current?.focus({ preventScroll: true })
+  }, [])
+
+  const handleClosePanel = useCallback(() => {
+    setPanelStep('closed')
+    setSelectedOption(null)
+    setSelectedUnit(undefined)
+    setConfirmation(null)
+  }, [])
+
+  const handleNewSearch = useCallback(() => {
+    handleClosePanel()
+    handleChangeSearch()
+  }, [handleClosePanel, handleChangeSearch])
+
+  const handleBookingSuccess = useCallback((res: BookingCreateResponse) => {
+    setConfirmation(res)
+    setPanelStep('confirmation')
+  }, [])
 
   return (
     <>
       <form
+        ref={formRef}
         className="bk"
         id="bk"
         onSubmit={handleSubmit}
         noValidate
-        aria-label="Check availability"
+        aria-label={t.bookingBar.ctaCheck}
       >
-        {/* Field 1: Stay dates with Popover (Clean: Header removed as requested) */}
-        <Popover className="relative min-w-0">
+        {/* Col 1: Stay dates */}
+        <Popover className="relative min-w-0 bk-dates-col">
           {({ open, close }) => {
             const handleDateChange = (dates: [Date | null, Date | null]) => {
               const [start, end] = dates
+              setSearchError(null)
 
               if (start && end) {
-                // Check if any date strictly between start and end is blocked
-                const sTime = new Date(start.getFullYear(), start.getMonth(), start.getDate()).getTime()
-                const eTime = new Date(end.getFullYear(), end.getMonth(), end.getDate()).getTime()
+                const sTime = new Date(
+                  start.getFullYear(),
+                  start.getMonth(),
+                  start.getDate()
+                ).getTime()
+                const eTime = new Date(
+                  end.getFullYear(),
+                  end.getMonth(),
+                  end.getDate()
+                ).getTime()
 
                 const hasBlockedInRange = excludeDates.some((b) => {
-                  const bTime = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime()
+                  const bTime = new Date(
+                    b.getFullYear(),
+                    b.getMonth(),
+                    b.getDate()
+                  ).getTime()
                   return bTime > sTime && bTime < eTime
                 })
 
                 if (hasBlockedInRange) {
-                  // Cannot bridge across blocked dates: reset start to newly clicked date
                   setStartDate(end)
                   setEndDate(null)
                   return
@@ -277,10 +554,13 @@ export function BookingBar() {
             return (
               <>
                 <PopoverButton
+                  ref={datesBtnRef}
                   type="button"
                   className="bk-f bk-dates w-full text-left cursor-pointer outline-none transition-all"
                   style={{
-                    backgroundColor: open ? 'var(--bk-field-f)' : 'var(--bk-field)',
+                    backgroundColor: open
+                      ? 'var(--bk-field-f)'
+                      : 'var(--bk-field)',
                     borderColor: open ? 'var(--bk-acc)' : 'transparent',
                   }}
                 >
@@ -292,18 +572,24 @@ export function BookingBar() {
                     <label className="bk-lb pointer-events-none" htmlFor="bk-in">
                       {t.bookingBar.stayDatesTitle} · CONTADORA ·{' '}
                       <b id="bk-n">
-                        {nights > 0 ? `${nights} ${t.bookingBar.nightsLabel}` : t.bookingBar.selectDatesLabel}
+                        {nights > 0
+                          ? `${nights} ${t.bookingBar.nightsLabel}`
+                          : t.bookingBar.selectDatesLabel}
                       </b>
                     </label>
                     <div className="bk-row font-medium text-[0.98rem] text-[#1a2421]">
                       <span className="flex items-center gap-1.5 whitespace-nowrap">
                         {formatDisplay(startDate, t.bookingBar.checkIn)}
-                        <span className="text-xs opacity-50">📅</span>
+                        <span className="text-xs opacity-50" aria-hidden="true">
+                          📅
+                        </span>
                       </span>
                       <span className="ar">→</span>
                       <span className="flex items-center gap-1.5 whitespace-nowrap">
                         {formatDisplay(endDate, t.bookingBar.checkOut)}
-                        <span className="text-xs opacity-50">📅</span>
+                        <span className="text-xs opacity-50" aria-hidden="true">
+                          📅
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -322,13 +608,18 @@ export function BookingBar() {
                       minDate={new Date()}
                       excludeDates={excludeDates}
                       selectsRange
-                      monthsShown={2}
-                      locale={locale === 'pt' ? 'pt' : locale === 'es' ? 'es' : 'en'}
+                      monthsShown={isMobile ? 1 : 2}
+                      locale={
+                        locale === 'pt' ? 'pt' : locale === 'es' ? 'es' : 'en'
+                      }
                       showPopperArrow={false}
                       formatWeekDay={(nameOfDay) => nameOfDay.slice(0, 2)}
                       inline
                       renderCustomHeader={(p) => (
-                        <DatePickerCustomHeaderTwoMonth {...p} />
+                        <BookingDatePickerHeader
+                          {...p}
+                          monthsShown={isMobile ? 1 : 2}
+                        />
                       )}
                       renderDayContents={renderDay}
                     />
@@ -339,15 +630,17 @@ export function BookingBar() {
           }}
         </Popover>
 
-        {/* Field 2: Custom Villa Dropdown with Circular Thumbnails */}
-        <Popover className="relative min-w-0">
+        {/* Col 2: Villa selector */}
+        <Popover className="relative min-w-0 bk-villa-col">
           {({ open, close }) => (
             <>
               <PopoverButton
                 type="button"
                 className="bk-f bk-villa w-full text-left cursor-pointer outline-none transition-all"
                 style={{
-                  backgroundColor: open ? 'var(--bk-field-f)' : 'var(--bk-field)',
+                  backgroundColor: open
+                    ? 'var(--bk-field-f)'
+                    : 'var(--bk-field)',
                   borderColor: open ? 'var(--bk-acc)' : 'transparent',
                 }}
               >
@@ -363,7 +656,9 @@ export function BookingBar() {
                         alt=""
                         className="w-7 h-7 rounded-full object-cover border border-[#c26a45]/40 shadow-xs flex-shrink-0"
                       />
-                      <span className="truncate">{activeVillaObj.name[currentLang]}</span>
+                      <span className="truncate">
+                        {activeVillaObj.name[currentLang]}
+                      </span>
                     </div>
                     <span className="text-[11px] opacity-60 ml-1">▼</span>
                   </div>
@@ -375,7 +670,7 @@ export function BookingBar() {
                 className="absolute top-full left-0 z-[100] mt-3 w-full min-w-[280px] overflow-hidden rounded-2xl border border-[#e8dcc7] bg-white p-2 shadow-[0_20px_50px_-15px_rgba(29,58,50,0.35)] transition duration-150 data-closed:translate-y-2 data-closed:opacity-0"
               >
                 <div className="flex flex-col gap-1">
-                  {BK_VILLAS.map((v) => {
+                  {BK_VILLA_OPTIONS.map((v) => {
                     const isSelected = v.v === selectedVilla
                     return (
                       <button
@@ -408,7 +703,9 @@ export function BookingBar() {
                           </div>
                         </div>
                         {isSelected && (
-                          <span className="text-[#c26a45] text-sm font-bold">✓</span>
+                          <span className="text-[#c26a45] text-sm font-bold">
+                            ✓
+                          </span>
                         )}
                       </button>
                     )
@@ -419,15 +716,17 @@ export function BookingBar() {
           )}
         </Popover>
 
-        {/* Field 3: Custom Guests Dropdown (1 to 8 guests) matching calendar style */}
-        <Popover className="relative min-w-0">
+        {/* Col 3: Guests selector (bounded by selected villa / 4 Elements total capacity) */}
+        <Popover className="relative min-w-0 bk-guests-col">
           {({ open, close }) => (
             <>
               <PopoverButton
                 type="button"
                 className="bk-f bk-guests w-full text-left cursor-pointer outline-none transition-all"
                 style={{
-                  backgroundColor: open ? 'var(--bk-field-f)' : 'var(--bk-field)',
+                  backgroundColor: open
+                    ? 'var(--bk-field-f)'
+                    : 'var(--bk-field)',
                   borderColor: open ? 'var(--bk-acc)' : 'transparent',
                 }}
               >
@@ -439,11 +738,15 @@ export function BookingBar() {
                 </svg>
                 <div className="min-w-0 flex-1">
                   <label className="bk-lb pointer-events-none">
-                    {t.bookingBar.guests} · {t.bookingBar.maxGuestsLabel}
+                    {t.bookingBar.guests} ·{' '}
+                    {t.bookingBar.maxGuestsLabel.replace('26', String(maxGuests))}
                   </label>
                   <div className="bk-row font-medium text-[0.98rem] text-[#1a2421] flex items-center justify-between w-full">
                     <span>
-                      {guests} {Number(guests) === 1 ? t.bookingBar.guestSingular : t.bookingBar.guestPlural}
+                      {guests}{' '}
+                      {Number(guests) === 1
+                        ? t.bookingBar.guestSingular
+                        : t.bookingBar.guestPlural}
                     </span>
                     <span className="text-[11px] opacity-60 ml-1">▼</span>
                   </div>
@@ -452,10 +755,16 @@ export function BookingBar() {
 
               <PopoverPanel
                 transition
-                className="absolute top-full left-0 z-[100] mt-3 w-full min-w-[200px] overflow-hidden rounded-2xl border border-[#e8dcc7] bg-white p-2 shadow-[0_20px_50px_-15px_rgba(29,58,50,0.35)] transition duration-150 data-closed:translate-y-2 data-closed:opacity-0"
+                className={`absolute top-full right-0 z-[100] mt-3 w-full max-h-[360px] overflow-y-auto rounded-2xl border border-[#e8dcc7] bg-white p-2 shadow-[0_20px_50px_-15px_rgba(29,58,50,0.35)] transition duration-150 data-closed:translate-y-2 data-closed:opacity-0 ${
+                  maxGuests > 12 ? 'min-w-[300px]' : 'min-w-[240px]'
+                }`}
               >
-                <div className="grid grid-cols-2 gap-1.5 p-1">
-                  {Array.from({ length: 8 }, (_, i) => i + 1).map((n) => {
+                <div
+                  className={`grid gap-1.5 p-1 ${
+                    maxGuests > 12 ? 'grid-cols-3' : 'grid-cols-2'
+                  }`}
+                >
+                  {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => {
                     const isSelected = String(n) === guests
                     return (
                       <button
@@ -465,13 +774,16 @@ export function BookingBar() {
                           setGuests(String(n))
                           close()
                         }}
-                        className={`flex items-center justify-center py-2.5 px-3 rounded-xl text-center text-xs font-semibold tracking-wider transition-all cursor-pointer ${
+                        className={`flex items-center justify-center py-2 px-2.5 rounded-xl text-center text-xs font-semibold tracking-wider transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-[#1d3a32] text-[#f3ebdd] shadow-xs'
                             : 'bg-[#fbf7f0] hover:bg-[#f3ebdd] text-[#1a2421]'
                         }`}
                       >
-                        {n} {n === 1 ? t.bookingBar.guestSingular : t.bookingBar.guestPlural}
+                        {n}{' '}
+                        {n === 1
+                          ? t.bookingBar.guestSingular
+                          : t.bookingBar.guestPlural}
                       </button>
                     )
                   })}
@@ -481,34 +793,38 @@ export function BookingBar() {
           )}
         </Popover>
 
-        {/* Field 4: Action Button */}
-        <button className="bk-btn cursor-pointer" type="submit">
+        {/* Col 4: Check Availability CTA */}
+        <button
+          className={`bk-btn cursor-pointer ${isChecking ? 'busy' : ''}`}
+          type="submit"
+          disabled={isChecking}
+        >
           {t.bookingBar.ctaCheck} <span className="ar">→</span>
         </button>
 
-        {/* Trust Badges */}
-        <ul className="bk-trust">
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M8 12.5l2.6 2.5L16 9.5" />
-            </svg>
-            {t.bookingBar.trust1}
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 17c2 1.6 4 1.6 6 0 2 1.6 4 1.6 6 0M5 14l1.5-5h11L19 14M12 9V4l4 3" />
-            </svg>
-            {t.bookingBar.trust2}
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4M3 20h18" />
-            </svg>
-            {t.bookingBar.trust3}
-          </li>
-        </ul>
+        {/* Inline Error Message */}
+        <p className="bk-msg" role="alert">
+          {searchError || ''}
+        </p>
       </form>
+
+      {/* Inline Step 1 / Step 2 / Confirmation Results Panel */}
+      <BookingResultsPanel
+        step={panelStep}
+        availability={availability}
+        selectedOption={selectedOption}
+        selectedUnit={selectedUnit}
+        promoCode={promoCode}
+        guestForm={guestForm}
+        confirmation={confirmation}
+        onGuestFormChange={setGuestForm}
+        onSelectOption={handleSelectOption}
+        onBackToVillas={handleBackToVillas}
+        onChangeSearch={handleChangeSearch}
+        onSuccess={handleBookingSuccess}
+        onNewSearch={handleNewSearch}
+        onClose={handleClosePanel}
+      />
     </>
   )
 }

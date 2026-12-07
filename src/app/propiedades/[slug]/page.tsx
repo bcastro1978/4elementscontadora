@@ -7,7 +7,7 @@ import { useLanguage } from '@/context/language-context'
 import { SCOPED_UNITS_RICH } from '@/lib/constants/island-content'
 import { Lightbox } from '@/components/lightbox'
 import { StayDatesRangeInput } from '@/components/StayDatesRangeInput'
-import { QuoteModal } from '@/components/QuoteModal'
+import { PricingSidebar } from '@/components/PricingSidebar'
 import { PricingBreakdown } from '@/lib/hostfully/pricing-service'
 import {
   ArrowLeft,
@@ -24,7 +24,15 @@ export default function PropertyDetailPage() {
   const { locale, t } = useLanguage()
 
   const unit =
-    SCOPED_UNITS_RICH.find((u) => u.slug === slug) || SCOPED_UNITS_RICH[0]
+    SCOPED_UNITS_RICH.find((u) => u.slug === slug || u.id === slug) ||
+    (slug === 'compound' ? SCOPED_UNITS_RICH[0] : undefined) ||
+    SCOPED_UNITS_RICH.find((u) => u.element === slug) ||
+    SCOPED_UNITS_RICH[0]
+
+  const siblingFlats =
+    unit.element === 'air' || unit.element === 'earth'
+      ? SCOPED_UNITS_RICH.filter((u) => u.element === unit.element)
+      : []
 
   const [lbIndex, setLbIndex] = useState<number | null>(null)
   const [startDate, setStartDate] = useState<Date | null>(null)
@@ -44,7 +52,7 @@ export default function PropertyDetailPage() {
     e.preventDefault()
 
     if (!startDate || !endDate) {
-      const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50760000000').replace(
+      const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50769313558').replace(
         /[^0-9]/g,
         ''
       )
@@ -110,9 +118,23 @@ export default function PropertyDetailPage() {
               {unit.title[locale]}
             </h1>
           </div>
-          <span className="rounded-full bg-[#e8dcc7] px-4 py-1.5 font-mono text-xs text-[#5d6b66]">
-            Hostfully UID: {unit.hostfullyUid}
-          </span>
+          {siblingFlats.length > 1 && (
+            <div className="flex items-center gap-2 rounded-full bg-[#f3ebdd] p-1 border border-[#e8dcc7]">
+              {siblingFlats.map((flat) => (
+                <Link
+                  key={flat.slug}
+                  href={`/propiedades/${flat.slug}`}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                    flat.slug === unit.slug
+                      ? 'bg-[#1d3a32] text-white'
+                      : 'text-[#5d6b66] hover:text-[#1d3a32]'
+                  }`}
+                >
+                  {flat.tabLabel[locale]}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Cinematic Photo Grid */}
@@ -206,58 +228,17 @@ export default function PropertyDetailPage() {
             </div>
           </div>
 
-          {/* Right Sticky Booking Card */}
-          <div className="h-fit rounded-[32px] bg-[#fbf7f0] p-8 shadow-xl border border-[#e8dcc7] lg:sticky lg:top-28">
-            <span className="island-kicker">{t.villas.checkAvailability}</span>
-            <h3 className="mt-3 font-serif text-2xl font-light text-[#1a2421]">
-              {unit.title[locale]}
-            </h3>
-
-            <form onSubmit={handleQuoteSubmit} className="mt-6 space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5d6b66]">
-                  {t.bookingBar.checkIn} / {t.bookingBar.checkOut}
-                </label>
-                <StayDatesRangeInput
-                  propertyUid={unit.hostfullyUid}
-                  startDate={startDate}
-                  endDate={endDate}
-                  onChange={([s, e]) => {
-                    setStartDate(s)
-                    setEndDate(e)
-                  }}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5d6b66]">
-                  <Users className="h-3.5 w-3.5 text-[#c26a45]" />
-                  <span>{t.bookingBar.guests}</span>
-                </label>
-                <select
-                  value={guests}
-                  onChange={(e) => setGuests(e.target.value)}
-                  className="w-full rounded-xl bg-[#f3ebdd] px-4 py-3 text-sm text-[#1d3a32] outline-none focus:ring-2 focus:ring-[#3f8f8a]"
-                >
-                  {Array.from(
-                    { length: Math.min(unit.maxPax, 18) },
-                    (_, i) => i + 1
-                  ).map((n) => (
-                    <option key={n} value={n}>
-                      {n} {t.bookingBar.guests}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                className="group mt-2 flex w-full items-center justify-center gap-3 rounded-full bg-[#1d3a32] py-3.5 px-6 text-sm font-medium text-[#f3ebdd] transition-all hover:bg-[#142a24] shadow-lg cursor-pointer"
-              >
-                <span>{t.bookingBar.ctaCheck}</span>
-                <ArrowRight className="h-4 w-4 text-[#e0b56a] transition-transform group-hover:translate-x-1" />
-              </button>
-            </form>
+          {/* Right Sticky Booking Card (AcoModo Replica) */}
+          <div className="lg:sticky lg:top-28 h-fit flex justify-center">
+            <PricingSidebar
+              propertyUid={unit.hostfullyUid}
+              propertySlug={unit.slug}
+              propertyTitle={unit.title[locale]}
+              baseRate={0}
+              cleaningFee={0}
+              maxGuests={unit.maxPax}
+              minStay={unit.type === 'master' ? 3 : 2}
+            />
           </div>
         </div>
       </div>
@@ -269,12 +250,7 @@ export default function PropertyDetailPage() {
         onNavigate={setLbIndex}
       />
 
-      <QuoteModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        pricing={pricing}
-        loading={loadingQuote}
-      />
+
     </div>
   )
 }

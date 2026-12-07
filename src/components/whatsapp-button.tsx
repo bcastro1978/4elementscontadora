@@ -9,7 +9,7 @@ interface WhatsAppButtonProps {
 }
 
 export function WhatsAppButton({
-  phone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50760000000',
+  phone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50769313558',
   customMessage,
 }: WhatsAppButtonProps) {
   const { t } = useLanguage()

@@ -132,7 +132,7 @@ export function QuoteModal({
 
   const handleWhatsApp = () => {
     if (!pricing) return
-    const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50760000000').replace(
+    const phone = (process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50769313558').replace(
       /[^0-9]/g,
       ''
     )

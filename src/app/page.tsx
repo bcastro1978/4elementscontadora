@@ -1,10 +1,15 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { useLanguage } from '@/context/language-context'
-import { ISLAND_MEDIA } from '@/lib/constants/island-content'
+import {
+  ISLAND_MEDIA,
+  SCOPED_UNITS_RICH,
+} from '@/lib/constants/island-content'
 import { BookingBar } from '@/components/booking-bar'
 import { Lightbox } from '@/components/lightbox'
+import { FaqSection } from '@/components/FaqSection'
 import { createClient } from '@/lib/supabase/client'
 
 const U = 'https://4elementscontadora.com/wp-content/uploads/'
@@ -34,21 +39,35 @@ const FULL_CAP = [
 ]
 
 const WATER_GAL = [
-  U + '2020/06/water-7-1024x656.jpg',
-  U + 'slider3/water4.jpeg',
-  U + 'slider3/water3.jpeg',
-  U + 'slider3/water2.jpeg',
-  U + 'slider3/water10.jpeg',
-  U + 'slider3/water9.jpeg',
+  '/properties/02_VILLA_WATER/01_water-7-1024x656.jpg',
+  '/properties/02_VILLA_WATER/02_water4.jpg',
+  '/properties/02_VILLA_WATER/03_water3.jpg',
+  '/properties/02_VILLA_WATER/04_water2.jpg',
+  '/properties/02_VILLA_WATER/05_water10.jpg',
 ]
 
-const FLAT_GAL = [
-  U + 'slider6/earth1.jpeg',
-  U + 'slider5/air21.jpeg',
-  U + 'slider5/air22.jpeg',
-  U + 'slider5/air23.jpeg',
-  U + 'slider6/earth2.jpeg',
-  U + 'slider6/earth3.jpeg',
+const FIRE_GAL = [
+  '/properties/03_VILLA_FIRE/01_villa3-1024x656.jpg',
+  '/properties/03_VILLA_FIRE/02_water4.jpg',
+  '/properties/03_VILLA_FIRE/03_water3.jpg',
+  '/properties/03_VILLA_FIRE/04_water9.jpg',
+  '/properties/03_VILLA_FIRE/05_3C0A0213-1280x853.jpg',
+]
+
+const AIR_GAL = [
+  '/properties/04_FLATS_AIR/01_earth2-thumb-1024x698.jpg',
+  '/properties/04_FLATS_AIR/02_3C0A0546-1280x867.jpg',
+  '/properties/04_FLATS_AIR/03_3C0A0584-1280x853.jpg',
+  '/properties/04_FLATS_AIR/04_3C0A0521-1280x853.jpg',
+  '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/07_DJI_0030.jpg',
+]
+
+const EARTH_GAL = [
+  '/properties/05_FLATS_EARTH/01_earth1-thumb-1024x698.jpg',
+  '/properties/05_FLATS_EARTH/02_3C0A0409-1280x853.jpg',
+  '/properties/05_FLATS_EARTH/03_3C0A0607-1280x792.jpg',
+  '/properties/05_FLATS_EARTH/04_3C0A0524-1280x853.jpg',
+  '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/03_beach1.jpeg',
 ]
 
 const VILLAS = [
@@ -58,7 +77,7 @@ const VILLAS = [
     size: '1,300 sq ft',
     guests: 7,
     beds: '2 bedrooms + loft',
-    cover: U + '2020/06/water-7-1024x656.jpg',
+    cover: WATER_GAL[0],
     gallery: WATER_GAL,
     desc: 'This two-bedroom villa (Plus Loft) features two separate bedrooms with King sized beds and their own oversized en-suite bathrooms. An expansive living and dining area, along with a full kitchen, are framed by a large terrace with stunning ocean views.',
     features: FULL_FEATURES,
@@ -70,8 +89,8 @@ const VILLAS = [
     size: '1,300 sq ft',
     guests: 7,
     beds: '2 bedrooms + loft',
-    cover: U + '2020/06/villa3-1024x656.jpg',
-    gallery: [U + '2020/06/villa3-1024x656.jpg', ...WATER_GAL.slice(1)],
+    cover: FIRE_GAL[0],
+    gallery: FIRE_GAL,
     desc: 'This two-bedroom villa (Plus Loft) features two separate bedrooms with King sized beds and their own oversized en-suite bathrooms. An expansive living and dining area, along with a full kitchen, are framed by a large terrace with stunning ocean views.',
     features: FULL_FEATURES,
     capacity: [
@@ -83,16 +102,10 @@ const VILLAS = [
     key: 'air',
     name: 'Air',
     size: '1,000 sq ft',
-    guests: 5,
+    guests: 3,
     beds: '2 private flats',
-    cover: U + '2020/05/DJI_0030.jpg',
-    gallery: [
-      U + 'slider5/air21.jpeg',
-      U + 'slider5/air22.jpeg',
-      U + 'slider5/air23.jpeg',
-      U + 'slider6/earth1.jpeg',
-      U + 'slider6/earth2.jpeg',
-    ],
+    cover: AIR_GAL[0],
+    gallery: AIR_GAL,
     desc: 'Comprising two independent suites (Air Upper & Air Lower) nestled into the clifftop gardens with cooling breezes, private entrances, and open-air lounge areas.',
     features: [
       'Two independent bedroom suites with private entrances',
@@ -102,18 +115,18 @@ const VILLAS = [
       'Kitchenette with refrigerator, coffee bar and dining nook',
     ],
     capacity: [
-      'Max occupancy: 5 guests',
-      'Total area: 1,000 sq ft / 93 m²',
+      'Max occupancy: 3 guests (Upper) / 2 guests (Lower)',
+      'Area per flat: 500 sq ft / 46 m² (1,000 sq ft combined)',
     ],
   },
   {
     key: 'earth',
     name: 'Earth',
     size: '1,000 sq ft',
-    guests: 5,
+    guests: 3,
     beds: '2 private flats',
-    cover: U + 'slider6/earth1.jpeg',
-    gallery: FLAT_GAL,
+    cover: EARTH_GAL[0],
+    gallery: EARTH_GAL,
     desc: 'Ground-level sanctuaries immersed in tropical frangipani and volcanic stone walls, offering direct access to the garden paths and tranquility.',
     features: [
       'Two garden-level suites with natural stone finishes',
@@ -123,9 +136,21 @@ const VILLAS = [
       'Kitchenette and private relaxation lounge',
     ],
     capacity: [
-      'Max occupancy: 5 guests',
-      'Total area: 1,000 sq ft / 93 m²',
+      'Max occupancy: 3 guests (Upper) / 2 guests (Lower)',
+      'Area per flat: 500 sq ft / 46 m² (1,000 sq ft combined)',
     ],
+  },
+  {
+    key: 'compound',
+    name: 'Complejo',
+    size: SCOPED_UNITS_RICH[0].size,
+    guests: SCOPED_UNITS_RICH[0].maxPax,
+    beds: '12 bedrooms',
+    cover: SCOPED_UNITS_RICH[0].cover,
+    gallery: SCOPED_UNITS_RICH[0].gallery,
+    desc: SCOPED_UNITS_RICH[0].description.en,
+    features: SCOPED_UNITS_RICH[0].features.en,
+    capacity: ['2 Villas + 4 Flats · Max 26 guests'],
   },
 ]
 
@@ -156,22 +181,28 @@ const GALLERY_POSTCARDS = [
 ]
 
 export default function HomePage() {
-  const { t } = useLanguage()
+  const { locale, t } = useLanguage()
 
-  // Hero background slideshow
-  const [heroIdx, setHeroIdx] = useState(0)
   useEffect(() => {
-    const timer = setInterval(() => {
-      setHeroIdx((prev) => (prev + 1) % HERO_IMAGES.length)
-    }, 8000)
-    return () => clearInterval(timer)
+    document.documentElement.lang = locale
+  }, [locale])
+
+  // Ensure hero & beach cover videos autoplay muted after hydration
+  const heroVideoRef = useRef<HTMLVideoElement>(null)
+  const beachVideoRef = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    for (const v of [heroVideoRef.current, beachVideoRef.current]) {
+      if (!v) continue
+      v.defaultMuted = true
+      v.muted = true
+      v.play().catch(() => {})
+    }
   }, [])
 
   // Top progress bar
   const [progress, setProgress] = useState(0)
 
   // Beach parallax & Timeline scroll
-  const beachImgRef = useRef<HTMLImageElement>(null)
   const timelineRef = useRef<HTMLDivElement>(null)
   const [timelineHeight, setTimelineHeight] = useState(0)
 
@@ -188,14 +219,6 @@ export default function HomePage() {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight
       if (docHeight > 0) {
         setProgress(window.scrollY / docHeight)
-      }
-
-      // Beach parallax
-      if (beachImgRef.current && beachImgRef.current.parentElement) {
-        const br = beachImgRef.current.parentElement.getBoundingClientRect()
-        if (br.bottom > 0 && br.top < window.innerHeight) {
-          beachImgRef.current.style.transform = `translateY(${br.top * -0.15}px)`
-        }
       }
 
       // Timeline fill line
@@ -432,16 +455,16 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="hero" id="top">
         <div className="hbg" id="hbg">
-          {HERO_IMAGES.map((src, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={src}
-              src={src}
-              alt=""
-              className={i === heroIdx ? 'on' : ''}
-              fetchPriority={i === 0 ? 'high' : 'auto'}
-            />
-          ))}
+          <video
+            ref={heroVideoRef}
+            src="/hero/hero-cover.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+          />
         </div>
 
         <div className="wrap">
@@ -683,68 +706,86 @@ export default function HomePage() {
 
             <div className="vinfo" id="vinfo">
               <div className="anim">
-                <span className="kick">Villa 0{curVilla + 1}</span>
-                <h3 style={{ marginTop: '12px' }}>
-                  {VILLAS[curVilla].name} Villa
-                </h3>
-
-                <div className="vfacts">
-                  <div>
-                    <b>{VILLAS[curVilla].size.replace(' sq ft', '')}</b>
-                    <span>square feet</span>
-                  </div>
-                  <div>
-                    <b>{VILLAS[curVilla].guests}</b>
-                    <span>guests max</span>
-                  </div>
-                  <div>
-                    <b>
-                      {VILLAS[curVilla].key === 'water' ||
-                      VILLAS[curVilla].key === 'fire'
+                {(() => {
+                  const activeVillaKey = VILLAS[curVilla].key as
+                    | 'water'
+                    | 'fire'
+                    | 'air'
+                    | 'earth'
+                    | 'compound'
+                  const masterUnit = SCOPED_UNITS_RICH[0]
+                  const localizedVilla =
+                    activeVillaKey === 'compound'
+                      ? {
+                          bedsLabel: t.villas.roomsLabel,
+                          desc: masterUnit.description[locale],
+                          features: masterUnit.features[locale],
+                          capacity: [],
+                        }
+                      : t.villas.items[activeVillaKey]
+                  const bedsCount =
+                    activeVillaKey === 'compound'
+                      ? String(masterUnit.bedrooms)
+                      : activeVillaKey === 'water' || activeVillaKey === 'fire'
                         ? '2+1'
-                        : '2'}
-                    </b>
-                    <span>{VILLAS[curVilla].beds}</span>
-                  </div>
-                </div>
+                        : '2'
+                  return (
+                    <>
+                      <span className="kick">
+                        {t.villas.unitLabel} 0{curVilla + 1}
+                      </span>
+                      <h3 style={{ marginTop: '12px' }}>
+                        {t.bookingFlow.villaNames[activeVillaKey]}
+                      </h3>
 
-                <p>{VILLAS[curVilla].desc}</p>
+                      <div className="vfacts">
+                        <div>
+                          <b>{VILLAS[curVilla].size.replace(' sq ft', '')}</b>
+                          <span>{t.villas.sqftLabel}</span>
+                        </div>
+                        <div>
+                          <b>{VILLAS[curVilla].guests}</b>
+                          <span>{t.villas.guestsMaxLabel}</span>
+                        </div>
+                        <div>
+                          <b>{bedsCount}</b>
+                          <span>{localizedVilla.bedsLabel}</span>
+                        </div>
+                      </div>
 
-                <div className="feat">
-                  {[
-                    'Ocean view',
-                    '24h butler',
-                    'Harmon Kardon',
-                    'Lavazza & tea bar',
-                    'Turndown service',
-                    'Wi-Fi',
-                  ].map((f) => (
-                    <span key={f}>{f}</span>
-                  ))}
-                </div>
+                      <p>{localizedVilla.desc}</p>
 
-                <button
-                  className="more"
-                  id="more"
-                  onClick={() => setShowFullFeatures(!showFullFeatures)}
-                >
-                  {showFullFeatures
-                    ? 'Hide details'
-                    : 'See all features & capacity'}
-                </button>
+                      <div className="feat">
+                        {t.villas.highlights.map((f) => (
+                          <span key={f}>{f}</span>
+                        ))}
+                      </div>
 
-                <div
-                  className={`full ${showFullFeatures ? 'on' : ''}`}
-                  id="full"
-                >
-                  <ul>
-                    {VILLAS[curVilla].features
-                      .concat(VILLAS[curVilla].capacity)
-                      .map((f, idx) => (
-                        <li key={idx}>{f}</li>
-                      ))}
-                  </ul>
-                </div>
+                      <button
+                        className="more"
+                        id="more"
+                        onClick={() => setShowFullFeatures(!showFullFeatures)}
+                      >
+                        {showFullFeatures
+                          ? t.villas.hideDetails
+                          : t.villas.showDetails}
+                      </button>
+
+                      <div
+                        className={`full ${showFullFeatures ? 'on' : ''}`}
+                        id="full"
+                      >
+                        <ul>
+                          {localizedVilla.features
+                            .concat(localizedVilla.capacity)
+                            .map((f, idx) => (
+                              <li key={idx}>{f}</li>
+                            ))}
+                        </ul>
+                      </div>
+                    </>
+                  )
+                })()}
 
                 <div
                   style={{
@@ -754,8 +795,21 @@ export default function HomePage() {
                     marginTop: 'auto',
                   }}
                 >
-                  <a className="btn" href="#book">
-                    Check Availability <span className="ic">→</span>
+                  <a
+                    className="btn"
+                    href="#book"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      const target = document.getElementById('book')
+                      target?.scrollIntoView({ behavior: 'smooth' })
+                      window.dispatchEvent(
+                        new CustomEvent('4el:select-villa', {
+                          detail: { villa: VILLAS[curVilla].key },
+                        })
+                      )
+                    }}
+                  >
+                    {t.villas.checkAvailability} <span className="ic">→</span>
                   </a>
                   <button
                     className="btn ghost"
@@ -769,8 +823,15 @@ export default function HomePage() {
                       openLightbox(VILLAS[curVilla].gallery, activeThumb)
                     }
                   >
-                    View photos
+                    {t.villas.viewPhotos}
                   </button>
+                  <Link
+                    className="btn ghost"
+                    href={`/propiedades/${VILLAS[curVilla].key}`}
+                  >
+                    {locale === 'en' ? 'View full details' : 'Ver ficha completa'}{' '}
+                    <span className="ic">↗</span>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -780,12 +841,16 @@ export default function HomePage() {
 
       {/* The Beach */}
       <section className="beach">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={U + '2020/05/beach1.jpeg'}
-          alt="Private beach"
+        <video
+          ref={beachVideoRef}
+          src="/hero/beach-cover.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
           id="bimg"
-          ref={beachImgRef}
         />
         <div className="wrap">
           <div>
@@ -1129,6 +1194,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* FAQ / Information Section */}
+      <FaqSection />
 
       {/* Contact Section */}
       <section className="contact" id="contact">

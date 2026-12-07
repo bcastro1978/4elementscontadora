@@ -1,232 +1,149 @@
 'use client'
 
-import React, { useState, useEffect, Suspense } from 'react'
+import React, { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useLanguage } from '@/context/language-context'
-import { ISLAND_MEDIA } from '@/lib/constants/island-content'
+import {
+  PROPERTIES_INVENTORY,
+  PropertyInventoryItem,
+  VILLA_GROUPS,
+  VillaGroupKey,
+} from '@/lib/constants/properties'
+import {
+  addDaysYYYYMMDD,
+  diffNightsYYYYMMDD,
+  formatDateForDisplay,
+  getTodayYYYYMMDD,
+  isValidYYYYMMDD,
+} from '@/lib/date-utils'
+import {
+  ArrivingByOption,
+  BookingCreateResponse,
+  PricingBreakdown,
+  formatUSD,
+  resolveVillaImage,
+} from '@/components/booking/types'
 
-interface VillaMeta {
-  key: string
-  name: Record<'es' | 'en' | 'pt', string>
-  element: string
-  bedrooms: number
-  capacityText: Record<'es' | 'en' | 'pt', string>
-  thumb: string
-  uid: string
-  defaultRate: number
-  cleaningFee: number
-}
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const SPANISH_422_REGEX =
+  /estancia|estadía|capacidad|disponibles?|disponibilidad|caché|datos|fechas?|salidas?|huéspedes|mínima|máxima|noche\(s\)|bloqueado|ocupadas|calendario/i
 
-const VILLAS_CATALOG: Record<string, VillaMeta> = {
-  compound: {
-    key: 'compound',
-    name: {
-      es: '4 Elements - Complejo Entero',
-      en: '4 Elements - Full Compound',
-      pt: '4 Elements - Complexo Completo',
-    },
-    element: 'All Elements',
-    bedrooms: 12,
-    capacityText: {
-      es: 'Hasta 26 huéspedes · 12 habitaciones',
-      en: 'Up to 26 guests · 12 bedrooms',
-      pt: 'Até 26 hóspedes · 12 quartos',
-    },
-    thumb: '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/01_resort3-1280x863.jpg',
-    uid: '63aeba5c-3c83-4a87-8a95-841cd49ce714',
-    defaultRate: 2800,
-    cleaningFee: 350,
-  },
-  water: {
-    key: 'water',
-    name: {
-      es: 'WATER - Villa Privada',
-      en: 'WATER - Private Villa',
-      pt: 'WATER - Villa Privada',
-    },
-    element: 'Water',
-    bedrooms: 3,
-    capacityText: {
-      es: 'Hasta 7 huéspedes · 2 hab + loft',
-      en: 'Up to 7 guests · 2 beds + loft',
-      pt: 'Até 7 hóspedes · 2 quartos + loft',
-    },
-    thumb: '/properties/02_VILLA_WATER/01_water-7-1024x656.jpg',
-    uid: 'cf77d3b1-cb29-44f3-a917-6ece6c0df17b',
-    defaultRate: 750,
-    cleaningFee: 120,
-  },
-  fire: {
-    key: 'fire',
-    name: {
-      es: 'FIRE - Villa Privada',
-      en: 'FIRE - Private Villa',
-      pt: 'FIRE - Villa Privada',
-    },
-    element: 'Fire',
-    bedrooms: 3,
-    capacityText: {
-      es: 'Hasta 7 huéspedes · 2 hab + loft',
-      en: 'Up to 7 guests · 2 beds + loft',
-      pt: 'Até 7 hóspedes · 2 quartos + loft',
-    },
-    thumb: '/properties/03_VILLA_FIRE/01_villa3-1024x656.jpg',
-    uid: '53f369c9-1cfe-4a7f-bc7c-2096620d015f',
-    defaultRate: 750,
-    cleaningFee: 120,
-  },
-  air: {
-    key: 'air',
-    name: {
-      es: 'AIR - Suite / Flat',
-      en: 'AIR - Suite / Flat',
-      pt: 'AIR - Suite / Flat',
-    },
-    element: 'Air',
-    bedrooms: 1,
-    capacityText: {
-      es: 'Hasta 4 huéspedes · Suite elevada',
-      en: 'Up to 4 guests · Elevated suite',
-      pt: 'Até 4 hóspedes · Suíte elevada',
-    },
-    thumb: '/properties/04_FLATS_AIR/01_earth2-thumb-1024x698.jpg',
-    uid: 'c078846a-eef9-49a4-b560-0f9c8a6ea8d3',
-    defaultRate: 320,
-    cleaningFee: 65,
-  },
-  earth: {
-    key: 'earth',
-    name: {
-      es: 'EARTH - Suite / Flat',
-      en: 'EARTH - Suite / Flat',
-      pt: 'EARTH - Suite / Flat',
-    },
-    element: 'Earth',
-    bedrooms: 1,
-    capacityText: {
-      es: 'Hasta 4 huéspedes · Suite jardín',
-      en: 'Up to 4 guests · Garden suite',
-      pt: 'Até 4 hóspedes · Suíte jardim',
-    },
-    thumb: '/properties/05_FLATS_EARTH/01_earth1-thumb-1024x698.jpg',
-    uid: '1d952167-8801-4f7c-b526-94a5d51b5269',
-    defaultRate: 320,
-    cleaningFee: 65,
-  },
+function resolveInventoryItem(
+  uidParam: string | null,
+  villaParam: string | null
+): PropertyInventoryItem {
+  if (uidParam) {
+    const byUid = PROPERTIES_INVENTORY.find((p) => p.hostfullyUid === uidParam)
+    if (byUid) return byUid
+  }
+
+  if (villaParam) {
+    const normalized = villaParam.trim().toLowerCase()
+    const bySlugOrId = PROPERTIES_INVENTORY.find(
+      (p) => p.slug === normalized || p.id === normalized
+    )
+    if (bySlugOrId) return bySlugOrId
+
+    const group = VILLA_GROUPS.find(
+      (g) => g.key === (normalized as VillaGroupKey)
+    )
+    if (group && group.uids[0]) {
+      const firstInGroup = PROPERTIES_INVENTORY.find(
+        (p) => p.hostfullyUid === group.uids[0]
+      )
+      if (firstInGroup) return firstInGroup
+    }
+  }
+
+  return PROPERTIES_INVENTORY[0]
 }
 
 function CheckoutContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { locale, setLocale, t } = useLanguage()
+  const { locale, t } = useLanguage()
+  const bf = t.bookingFlow
+  const ck = t.checkout
 
-  const currentLang = (locale === 'es' || locale === 'pt' ? locale : 'en') as 'es' | 'en' | 'pt'
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
 
-  // Query parameters
-  const villaParam = searchParams.get('villa') || 'compound'
-  const checkInParam = searchParams.get('checkIn') || ''
-  const checkOutParam = searchParams.get('checkOut') || ''
-  const guestsParam = searchParams.get('guests') || '2'
+  const uidParam = searchParams.get('uid')
+  const villaParam = searchParams.get('villa')
+  const rawCheckIn = searchParams.get('checkIn') || ''
+  const rawCheckOut = searchParams.get('checkOut') || ''
+  const rawGuests = searchParams.get('guests') || '2'
 
-  const activeVilla = VILLAS_CATALOG[villaParam] || VILLAS_CATALOG.compound
+  const activeProperty = useMemo(
+    () => resolveInventoryItem(uidParam, villaParam),
+    [uidParam, villaParam]
+  )
 
-  // Form State
+  const checkIn = isValidYYYYMMDD(rawCheckIn)
+    ? rawCheckIn
+    : addDaysYYYYMMDD(getTodayYYYYMMDD(), 14)
+  const checkOut =
+    isValidYYYYMMDD(rawCheckOut) && rawCheckOut > checkIn
+      ? rawCheckOut
+      : addDaysYYYYMMDD(checkIn, 3)
+
+  const guests = Math.min(
+    activeProperty.maxPax,
+    Math.max(1, Number.parseInt(rawGuests, 10) || 2)
+  )
+  const stayNights = Math.max(1, diffNightsYYYYMMDD(checkIn, checkOut))
+
+  // Clean empty guest form state (no hardcoded PII)
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [transportOption, setTransportOption] = useState('ferry')
+  const [arrivingBy, setArrivingBy] = useState<ArrivingByOption>('not_sure')
   const [specialRequests, setSpecialRequests] = useState('')
 
-  // Payment Form State (Pasarela de Pago con Tarjeta)
-  const [cardNumber, setCardNumber] = useState('')
-  const [cardExpiry, setCardExpiry] = useState('')
-  const [cardCvv, setCardCvv] = useState('')
-  const [cardName, setCardName] = useState('')
-
-  // Submission & Confirmation state
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [confirmedData, setConfirmedData] = useState<any>(null)
+  const [confirmedData, setConfirmedData] =
+    useState<BookingCreateResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  // Pricing State
   const [pricingLoading, setPricingLoading] = useState(true)
-  const [calculatedPricing, setCalculatedPricing] = useState<{
-    nights: number
-    basePrice: number
-    dailyRate: number
-    cleaningFee: number
-    taxes: number
-    totalPrice: number
-  } | null>(null)
+  const [pricingError, setPricingError] = useState(false)
+  const [hostfullyData, setHostfullyData] = useState<PricingBreakdown | null>(
+    null
+  )
 
-  // Calculate pricing from API or fallback
   useEffect(() => {
     let active = true
-
-    if (!checkInParam || !checkOutParam) {
-      setPricingLoading(false)
-      return
-    }
-
     setPricingLoading(true)
+    setPricingError(false)
+
     fetch('/api/hostfully/pricing', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        propertyUid: activeVilla.uid,
-        checkIn: checkInParam,
-        checkOut: checkOutParam,
-        guests: Number(guestsParam) || 2,
+        propertyUid: activeProperty.hostfullyUid,
+        checkIn,
+        checkOut,
+        guests,
       }),
     })
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json().catch(() => null)
         if (!active) return
-        if (data && data.totalPrice) {
-          setCalculatedPricing({
-            nights: data.nights || 1,
-            basePrice: data.basePrice || 0,
-            dailyRate: data.dailyRate || activeVilla.defaultRate,
-            cleaningFee: data.cleaningFee || activeVilla.cleaningFee,
-            taxes: data.taxes || 0,
-            totalPrice: data.totalPrice || 0,
-          })
-        } else {
-          // Fallback calculation
-          const d1 = new Date(checkInParam)
-          const d2 = new Date(checkOutParam)
-          const n = Math.max(1, Math.round((d2.getTime() - d1.getTime()) / 864e5))
-          const base = n * activeVilla.defaultRate
-          const clean = activeVilla.cleaningFee
-          const tax = Math.round((base + clean) * 0.1)
-          setCalculatedPricing({
-            nights: n,
-            basePrice: base,
-            dailyRate: activeVilla.defaultRate,
-            cleaningFee: clean,
-            taxes: tax,
-            totalPrice: base + clean + tax,
-          })
+        if (!res.ok || !data || typeof data.totalPrice !== 'number') {
+          setHostfullyData(null)
+          setPricingError(true)
+          return
         }
+        setHostfullyData(data as PricingBreakdown)
+        setPricingError(false)
       })
       .catch(() => {
         if (!active) return
-        const d1 = new Date(checkInParam || Date.now())
-        const d2 = new Date(checkOutParam || Date.now() + 864e5 * 3)
-        const n = Math.max(1, Math.round((d2.getTime() - d1.getTime()) / 864e5))
-        const base = n * activeVilla.defaultRate
-        const clean = activeVilla.cleaningFee
-        const tax = Math.round((base + clean) * 0.1)
-        setCalculatedPricing({
-          nights: n,
-          basePrice: base,
-          dailyRate: activeVilla.defaultRate,
-          cleaningFee: clean,
-          taxes: tax,
-          totalPrice: base + clean + tax,
-        })
+        setHostfullyData(null)
+        setPricingError(true)
       })
       .finally(() => {
         if (active) setPricingLoading(false)
@@ -235,201 +152,252 @@ function CheckoutContent() {
     return () => {
       active = false
     }
-  }, [activeVilla, checkInParam, checkOutParam, guestsParam])
+  }, [activeProperty.hostfullyUid, checkIn, checkOut, guests])
 
-  // Card formatting helpers
-  const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 16)
-    const formatted = raw.match(/.{1,4}/g)?.join(' ') || raw
-    setCardNumber(formatted)
-  }
-
-  const handleExpiryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let raw = e.target.value.replace(/\D/g, '').slice(0, 4)
-    if (raw.length >= 3) {
-      raw = `${raw.slice(0, 2)}/${raw.slice(2)}`
+  const propertyTitle = (() => {
+    if (activeProperty.groupKey === 'air') {
+      return activeProperty.unitLabelKey === 'lower'
+        ? bf.unitTitles.airLower
+        : bf.unitTitles.airUpper
     }
-    setCardExpiry(raw)
-  }
+    if (activeProperty.groupKey === 'earth') {
+      return activeProperty.unitLabelKey === 'lower'
+        ? bf.unitTitles.earthLower
+        : bf.unitTitles.earthUpper
+    }
+    return bf.villaNames[activeProperty.groupKey]
+  })()
 
-  const handleCvvChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 4)
-    setCardCvv(raw)
-  }
+  const propertyThumb = resolveVillaImage(
+    activeProperty.groupKey,
+    activeProperty.unitLabelKey
+  )
 
-  // Handle final submission
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault()
-    setErrorMessage(null)
-
-    if (!firstName.trim() || !lastName.trim() || !email.trim()) {
-      setErrorMessage(
-        locale === 'es'
-          ? 'Por favor completa tu nombre, apellido y correo electrónico.'
-          : 'Please complete your first name, last name, and email address.'
-      )
+    if (isSubmitting || pricingLoading || !hostfullyData || !hostfullyData.canBook) {
       return
     }
 
-    if (!cardNumber || cardNumber.replace(/\s/g, '').length < 15) {
-      setErrorMessage(
-        locale === 'es'
-          ? 'Por favor ingresa un número de tarjeta válido.'
-          : 'Please enter a valid credit card number.'
-      )
+    const first = firstName.trim()
+    const last = lastName.trim()
+    const mail = email.trim()
+
+    if (!first || !last) {
+      setErrorMessage(bf.errRequiredNames)
+      return
+    }
+    if (!mail || !EMAIL_REGEX.test(mail)) {
+      setErrorMessage(bf.errInvalidEmail)
       return
     }
 
     setIsSubmitting(true)
+    setErrorMessage(null)
 
     try {
+      const trimmedPhone = phone.trim()
+      const trimmedReq = specialRequests.trim()
+
       const res = await fetch('/api/bookings/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          propertyUid: activeVilla.uid,
-          checkIn: checkInParam,
-          checkOut: checkOutParam,
-          guests: Number(guestsParam),
-          firstName,
-          lastName,
-          email,
-          phone,
-          transportOption,
-          specialRequests,
-          paymentMethod: 'credit_card',
-          cardLast4: cardNumber.replace(/\s/g, '').slice(-4),
+          propertyUid: activeProperty.hostfullyUid,
+          villaKey: activeProperty.groupKey,
+          checkIn,
+          checkOut,
+          guests,
+          firstName: first,
+          lastName: last,
+          email: mail,
+          ...(trimmedPhone ? { phone: trimmedPhone } : {}),
+          arrivingBy,
+          ...(trimmedReq ? { specialRequests: trimmedReq } : {}),
+          locale,
         }),
       })
 
-      const data = await res.json()
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'No se pudo procesar la reserva.')
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data || !data.success) {
+        let msg: string
+        if (res.status === 422) {
+          if (locale === 'es') {
+            msg =
+              (typeof data?.error === 'string' && data.error.trim()) ||
+              (typeof data?.reason === 'string' && data.reason.trim()) ||
+              bf.errUnavailableDates
+          } else if (
+            typeof data?.minStay === 'number' &&
+            stayNights < data.minStay
+          ) {
+            msg = bf.badgeMinStay.replace('{n}', String(data.minStay))
+          } else if (
+            typeof data?.maxPax === 'number' &&
+            guests > data.maxPax
+          ) {
+            msg = bf.badgeOverCapacity.replace('{n}', String(data.maxPax))
+          } else if (
+            typeof data?.error === 'string' &&
+            data.error.trim() &&
+            !SPANISH_422_REGEX.test(data.error)
+          ) {
+            msg = data.error
+          } else {
+            msg = bf.errUnavailableDates
+          }
+        } else {
+          msg =
+            locale === 'es' && typeof data?.error === 'string'
+              ? data.error
+              : bf.errSubmitFailed
+        }
+        throw new Error(msg)
       }
 
-      setConfirmedData(data)
+      setConfirmedData(data as BookingCreateResponse)
       window.scrollTo({ top: 0, behavior: 'smooth' })
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Error de conexión al procesar el pago.')
+    } catch (err: unknown) {
+      setErrorMessage(
+        err instanceof Error ? err.message : bf.errSubmitFailed
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  // Format date readable
-  const formatDateReadable = (iso: string) => {
-    if (!iso) return ''
-    const [y, m, d] = iso.split('-').map(Number)
-    const dt = new Date(y, m - 1, d)
-    return dt.toLocaleDateString(locale === 'es' ? 'es-PA' : locale === 'pt' ? 'pt-BR' : 'en-US', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    })
-  }
+  const checkInText = formatDateForDisplay(checkIn, locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+  const checkOutText = formatDateForDisplay(checkOut, locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 
-  // If reservation is confirmed, show luxury AcoModo-style confirmation screen
   if (confirmedData) {
-    const reservationCode = confirmedData.reservationCode || '4EL-RES-98210'
-    const cleanPhone = '50760000000'
+    const reservationCode = confirmedData.reservationCode
+    const finalPricing = confirmedData.pricing || hostfullyData
+    const cleanPhone = (
+      process.env.NEXT_PUBLIC_WHATSAPP_PHONE || '+50769313558'
+    ).replace(/[^0-9]/g, '')
     const waText = encodeURIComponent(
-      `Hola! He confirmado mi reserva ${reservationCode} para ${activeVilla.name[currentLang]} en 4 Elements Contadora Island (${checkInParam} a ${checkOutParam}). Deseo coordinar los detalles con el Mayordomo / Conserje.`
+      `${reservationCode} · ${propertyTitle} (${checkIn} → ${checkOut})`
     )
     const whatsappUrl = `https://wa.me/${cleanPhone}?text=${waText}`
 
-    return (
-      <main className="min-h-screen bg-[#fbf7f0] text-[#1a2421] py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto">
-          {/* Header Brand */}
-          <div className="text-center mb-8">
-            <Link href="/" className="inline-block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={ISLAND_MEDIA.logoBlack}
-                alt="4 Elements Contadora"
-                className="h-14 mx-auto object-contain"
-              />
-            </Link>
-          </div>
+    const fullName = `${firstName.trim()} ${lastName.trim()}`.trim()
+    const bodyText = bf.doneBody
+      .replace('{name}', fullName || email)
+      .replace('{email}', email.trim())
+      .replace('{villa}', propertyTitle)
 
-          <div className="bg-white rounded-3xl border border-[#e8dcc7] p-6 sm:p-10 shadow-[0_25px_60px_-15px_rgba(29,58,50,0.2)]">
+    return (
+      <main className="checkout-page min-h-screen bg-[#fbf7f0] text-[#1a2421] pt-32 pb-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto">
+          <div className="bg-white rounded-3xl border border-[#e8dcc7] p-6 sm:p-10 shadow-sm">
             <div className="text-center">
-              <div className="w-16 h-16 bg-[#1d3a32] text-[#e0b56a] rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-8 h-8">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              <div className="w-16 h-16 bg-[#f3ebdd] text-[#c26a45] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#e8dcc7]">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  className="w-8 h-8"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4.5 12.75l6 6 9-13.5"
+                  />
                 </svg>
               </div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#c26a45]">
-                {locale === 'es' ? 'Reserva Directa Confirmada' : locale === 'pt' ? 'Reserva Direta Confirmada' : 'Direct Booking Confirmed'}
+                {ck.confirmSuccessEyebrow}
               </span>
-              <h1 className="font-serif text-3xl sm:text-4xl text-[#1d3a32] mt-2 mb-3">
-                {locale === 'es' ? '¡Todo listo para tu estancia!' : locale === 'pt' ? 'Tudo pronto para a sua estadia!' : 'You’re all set for your stay!'}
-              </h1>
+              <h2 className="text-3xl sm:text-4xl font-serif font-light text-[#1d3a32] mt-2 mb-3">
+                {ck.confirmSuccessTitle}
+              </h2>
               <p className="text-sm text-[#5d6b66] max-w-md mx-auto">
-                {locale === 'es'
-                  ? `Hemos enviado los detalles y comprobante oficial a ${email}. Tu mayordomo personal te contactará antes de tu llegada.`
-                  : `We’ve sent your official booking receipt to ${email}. Your personal butler will contact you prior to arrival.`}
+                {bodyText}
               </p>
             </div>
 
-            {/* Code Badge */}
             <div className="my-8 p-4 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] flex flex-col sm:flex-row items-center justify-between gap-3">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#5d6b66] block">
-                  {locale === 'es' ? 'Código de Confirmación' : 'Confirmation Code'}
+                  {bf.doneCodeLabel}
                 </span>
-                <span className="font-serif text-2xl font-bold text-[#1d3a32] tracking-wider">
+                <span className="text-2xl font-bold text-[#1d3a32] tracking-wider font-mono">
                   {reservationCode}
                 </span>
               </div>
-              <div className="text-right">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1d3a32] text-xs font-medium text-[#f3ebdd]">
-                  <span className="w-2 h-2 rounded-full bg-[#25D366]"></span>
-                  {locale === 'es' ? 'Pago Aprobado' : 'Payment Approved'}
+              <div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fbf7f0] border border-[#c26a45]/40 text-xs font-semibold text-[#1d3a32]">
+                  {bf.donePaymentBadge}
                 </span>
               </div>
             </div>
 
-            {/* Property summary */}
             <div className="flex items-center gap-4 border-b border-[#e8dcc7] pb-6 mb-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={activeVilla.thumb}
-                alt=""
-                className="w-20 h-20 rounded-2xl object-cover border border-[#e8dcc7] shadow-sm shrink-0"
+                src={propertyThumb}
+                alt={propertyTitle}
+                className="w-20 h-20 rounded-xl object-cover border border-[#e8dcc7] shrink-0"
               />
               <div>
-                <h3 className="font-serif text-xl text-[#1d3a32]">{activeVilla.name[currentLang]}</h3>
-                <p className="text-xs text-[#5d6b66] mt-0.5">Isla Contadora · Archipiélago de Las Perlas, Panamá</p>
+                <div className="text-xl font-serif text-[#1d3a32]">
+                  {propertyTitle}
+                </div>
+                <p className="text-xs text-[#5d6b66] mt-0.5">
+                  {ck.locationSubtitle}
+                </p>
                 <div className="flex flex-wrap gap-3 mt-2 text-xs font-medium text-[#1d3a32]">
-                  <span>📅 {formatDateReadable(checkInParam)} → {formatDateReadable(checkOutParam)}</span>
-                  <span>🌙 {calculatedPricing?.nights} {locale === 'es' ? 'noches' : 'nights'}</span>
-                  <span>👥 {guestsParam} {Number(guestsParam) === 1 ? 'huésped' : 'huéspedes'}</span>
+                  <span>
+                    {checkInText} → {checkOutText}
+                  </span>
+                  {finalPricing && (
+                    <span>
+                      {finalPricing.nights}{' '}
+                      {finalPricing.nights === 1
+                        ? bf.nightSingular
+                        : bf.nightPlural}
+                    </span>
+                  )}
+                  <span>
+                    {guests}{' '}
+                    {guests === 1
+                      ? t.bookingBar.guestSingular
+                      : t.bookingBar.guestPlural}
+                  </span>
+                  {finalPricing && (
+                    <span>USD {formatUSD(finalPricing.totalPrice)}</span>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <p className="text-xs text-[#5d6b66] mb-6 leading-relaxed bg-[#fbf7f0] p-4 rounded-xl border border-[#e8dcc7]">
+              {bf.pendingPaymentNotice}
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-2.5 rounded-full bg-[#25D366] px-6 py-4 text-white font-semibold text-sm shadow-md hover:bg-[#20ba59] transition-all"
+                className="flex-1 rounded-full bg-[#0f3a35] px-6 py-3.5 text-center text-sm font-semibold text-white shadow-sm hover:bg-[#1d3a32] transition-all flex items-center justify-center gap-2"
               >
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
-                </svg>
-                {locale === 'es' ? 'Coordinar con Mayordomo' : 'Coordinate with Butler'}
+                <span>{ck.whatsappButler}</span>
               </a>
-
               <Link
                 href="/"
-                className="flex items-center justify-center rounded-full bg-[#1d3a32] px-6 py-4 text-[#f3ebdd] font-semibold text-sm hover:bg-[#0f241f] transition-all"
+                className="rounded-full border border-[#e8dcc7] bg-white px-6 py-3.5 text-center text-sm font-semibold text-[#1d3a32] hover:bg-[#f3ebdd] transition-all"
               >
-                {locale === 'es' ? 'Volver al Inicio' : 'Return Home'}
+                {ck.backHome}
               </Link>
             </div>
           </div>
@@ -438,465 +406,327 @@ function CheckoutContent() {
     )
   }
 
+  const nightsCount = hostfullyData?.nights ?? stayNights
+  const nightsWord = nightsCount === 1 ? bf.nightSingular : bf.nightPlural
+  const guestsWord =
+    guests === 1 ? t.bookingBar.guestSingular : t.bookingBar.guestPlural
+  const finalTotalAmount = hostfullyData?.totalPrice ?? 0
+  const ratesUnavailable =
+    hostfullyData?.source === 'unavailable' && hostfullyData.totalPrice <= 0
+
   return (
-    <main className="min-h-screen bg-[#fbf7f0] text-[#1a2421]">
-      {/* Top Navigation Bar */}
-      <nav className="border-b border-[#e8dcc7] bg-white sticky top-0 z-40 backdrop-blur-md bg-white/90">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#5d6b66] hover:text-[#1d3a32] transition-colors"
-            >
-              <span>←</span>
-              <span>{locale === 'es' ? 'Volver' : 'Back'}</span>
-            </Link>
-            <div className="h-6 w-px bg-[#e8dcc7]"></div>
-            <Link href="/">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={ISLAND_MEDIA.logoBlack}
-                alt="4 Elements Contadora"
-                className="h-10 object-contain"
-              />
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-2 text-xs font-semibold text-[#1d3a32]">
-              <span className="w-2 h-2 rounded-full bg-[#25D366]"></span>
-              <span>Checkout Seguro 256-bit</span>
-            </div>
-
-            {/* Language Switcher */}
-            <div className="flex items-center gap-1 rounded-full bg-[#f3ebdd] p-1 border border-[#e8dcc7]">
-              {(['es', 'en', 'pt'] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => setLocale(l)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase transition-all cursor-pointer ${
-                    locale === l
-                      ? 'bg-[#1d3a32] text-[#f3ebdd] shadow-xs'
-                      : 'text-[#5d6b66] hover:text-[#1d3a32]'
-                  }`}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Main 2-Column Checkout Layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
+    <main className="checkout-page min-h-screen bg-[#fbf7f0] text-[#1a2421] pt-32 pb-24 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Guest info, travel, and payment gateway (7 of 12 cols) */}
-          <div className="lg:col-span-7 space-y-8">
-            <div>
-              <span className="kick">{locale === 'es' ? 'Reserva Directa Oficial' : 'Official Direct Booking'}</span>
-              <h1 className="font-serif text-3xl sm:text-4xl text-[#1d3a32] mt-2">
-                {locale === 'es' ? 'Completar tu Reserva' : 'Complete Your Reservation'}
-              </h1>
-              <p className="text-sm text-[#5d6b66] mt-1">
-                {locale === 'es'
-                  ? 'Garantía de mejor tarifa disponible, atención personalizada 24h y 0% cargos de intermediarios.'
-                  : 'Best rate guarantee, 24-hour butler assistance, and 0% intermediary fees.'}
-              </p>
-            </div>
+          {/* Left Column */}
+          <div className="lg:col-span-7">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#e8dcc7] bg-white text-xs font-medium text-[#1d3a32] hover:bg-[#f3ebdd] transition-colors mb-4 cursor-pointer"
+            >
+              ← {ck.backToProperty}
+            </button>
+
+            <h1 className="text-3xl lg:text-4xl font-serif font-light text-[#1d3a32] tracking-tight mb-4">
+              {ck.title}
+            </h1>
+            <div className="border-b border-[#e8dcc7] mb-8" />
 
             {errorMessage && (
-              <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-3">
-                <span className="text-lg">⚠️</span>
-                <span>{errorMessage}</span>
+              <div
+                className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm"
+                role="alert"
+              >
+                {errorMessage}
               </div>
             )}
 
-            <form onSubmit={handleConfirmBooking} className="space-y-8">
-              {/* STEP 1: Guest Information */}
-              <div className="bg-white rounded-3xl border border-[#e8dcc7] p-6 sm:p-8 shadow-xs">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-8 h-8 rounded-full bg-[#1d3a32] text-[#f3ebdd] font-bold text-xs flex items-center justify-center">
-                    1
-                  </div>
-                  <h2 className="font-serif text-xl text-[#1d3a32]">
-                    {locale === 'es' ? 'Información del Huésped Principal' : 'Primary Guest Information'}
-                  </h2>
-                </div>
+            {pricingError && !pricingLoading && (
+              <div
+                className="mb-6 p-4 rounded-xl bg-[#f3ebdd] border border-[#c26a45]/40 text-[#9b3d20] text-sm"
+                role="alert"
+              >
+                <span className="font-semibold block">{ck.minStayTitle}</span>
+                <p className="mt-1 text-xs">{ck.ratesUnavailable}</p>
+              </div>
+            )}
+
+            {hostfullyData && !hostfullyData.canBook && (
+              <div className="mb-6 p-4 rounded-xl bg-[#f3ebdd] border border-[#c26a45]/40 text-[#9b3d20] text-sm">
+                <span className="font-semibold block">{ck.minStayTitle}</span>
+                <p className="mt-1 text-xs">
+                  {locale === 'es' && hostfullyData.unavailableReason
+                    ? hostfullyData.unavailableReason
+                    : stayNights < hostfullyData.minStay
+                      ? bf.badgeMinStay.replace(
+                          '{n}',
+                          String(hostfullyData.minStay)
+                        )
+                      : guests > hostfullyData.maxPax
+                        ? bf.badgeOverCapacity.replace(
+                            '{n}',
+                            String(hostfullyData.maxPax)
+                          )
+                        : bf.errUnavailableDates}
+                </p>
+              </div>
+            )}
+
+            <form
+              onSubmit={handleConfirmBooking}
+              noValidate
+              className="block space-y-6"
+            >
+              <div className="w-full flex flex-col sm:rounded-3xl sm:border border-[#e8dcc7] bg-white space-y-6 p-6 sm:p-8 shadow-xs">
+                <h2 className="text-2xl font-serif font-light text-[#1d3a32]">
+                  {ck.detailsHeading}
+                </h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                      {locale === 'es' ? 'Nombre *' : 'First Name *'}
-                    </label>
+                  <label className="bk-fl">
+                    <span>{bf.firstNameLabel}</span>
                     <input
                       type="text"
+                      name="firstName"
                       required
+                      autoComplete="given-name"
+                      placeholder={bf.firstNamePlaceholder}
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
-                      placeholder="Ej. Roberto"
-                      className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] px-4 py-3 text-sm text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                      {locale === 'es' ? 'Apellidos *' : 'Last Name *'}
-                    </label>
+                  </label>
+
+                  <label className="bk-fl">
+                    <span>{bf.lastNameLabel}</span>
                     <input
                       type="text"
+                      name="lastName"
                       required
+                      autoComplete="family-name"
+                      placeholder={bf.lastNamePlaceholder}
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
-                      placeholder="Ej. Arias"
-                      className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] px-4 py-3 text-sm text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                      {locale === 'es' ? 'Correo Electrónico *' : 'Email Address *'}
-                    </label>
+                  </label>
+
+                  <label className="bk-fl">
+                    <span>{bf.emailLabel}</span>
                     <input
                       type="email"
+                      name="email"
                       required
+                      autoComplete="email"
+                      placeholder={bf.emailPlaceholder}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="roberto@ejemplo.com"
-                      className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] px-4 py-3 text-sm text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all"
                     />
-                    <span className="text-[11px] text-[#5d6b66] mt-1 block">
-                      {locale === 'es' ? 'Enviaremos el itinerario y comprobante oficial a este correo.' : 'We will send the official receipt and itinerary here.'}
-                    </span>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                      {locale === 'es' ? 'Teléfono / WhatsApp *' : 'Phone / WhatsApp *'}
-                    </label>
+                  </label>
+
+                  <label className="bk-fl">
+                    <span>{bf.phoneLabel}</span>
                     <input
                       type="tel"
-                      required
+                      name="phone"
+                      autoComplete="tel"
+                      placeholder={bf.phonePlaceholder}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+507 6000-0000"
-                      className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] px-4 py-3 text-sm text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all"
                     />
-                    <span className="text-[11px] text-[#5d6b66] mt-1 block">
-                      {locale === 'es' ? 'Para coordinar tu llegada con el mayordomo de la isla.' : 'For your island butler to coordinate your arrival.'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* STEP 2: Island Transport & Concierge */}
-              <div className="bg-white rounded-3xl border border-[#e8dcc7] p-6 sm:p-8 shadow-xs">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-8 h-8 rounded-full bg-[#1d3a32] text-[#f3ebdd] font-bold text-xs flex items-center justify-center">
-                    2
-                  </div>
-                  <div>
-                    <h2 className="font-serif text-xl text-[#1d3a32]">
-                      {locale === 'es' ? 'Traslados a Contadora & Asistencia' : 'Island Transfers & Concierge'}
-                    </h2>
-                    <p className="text-xs text-[#5d6b66]">
-                      {locale === 'es' ? 'Coordinamos tu llegada directa a la isla' : 'We arrange your seamless island arrival'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3 mb-5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-2">
-                    {locale === 'es' ? '¿Cómo deseas viajar a Isla Contadora?' : 'How would you like to travel to Contadora Island?'}
                   </label>
-                  {[
-                    {
-                      id: 'ferry',
-                      title: locale === 'es' ? 'Ferry Express desde Causeway Amador' : 'Express Ferry from Amador Causeway',
-                      desc: locale === 'es' ? '1h 30m de navegación por la Bahía de Panamá hasta la playa' : '1h 30m scenic cruise from Panama City to the beach',
-                      badge: locale === 'es' ? 'Más popular' : 'Most Popular',
-                    },
-                    {
-                      id: 'flight',
-                      title: locale === 'es' ? 'Vuelo Charter Privado (Aeropuerto Albrook)' : 'Private Charter Flight (Albrook Airport)',
-                      desc: locale === 'es' ? 'Solo 20 minutos de vuelo panorámico sobre el Archipiélago' : '20-minute aerial flight over the Pearl Archipelago',
-                      badge: '20 min',
-                    },
-                    {
-                      id: 'helicopter',
-                      title: locale === 'es' ? 'Helicóptero VIP al Helipuerto del Resort' : 'VIP Helicopter to Resort Helipad',
-                      desc: locale === 'es' ? 'Aterrizaje directo a pocos metros de las Villas' : 'Direct landing minutes away from the cliffside villas',
-                      badge: 'VIP',
-                    },
-                    {
-                      id: 'own',
-                      title: locale === 'es' ? 'Cuento con transporte propio / Yate' : 'Arranging own transport / Private Yacht',
-                      desc: locale === 'es' ? 'Nos pondremos en contacto para coordinar el fondeo o amarre' : 'We will coordinate mooring or tender pickup',
-                      badge: '',
-                    },
-                  ].map((opt) => (
-                    <label
-                      key={opt.id}
-                      onClick={() => setTransportOption(opt.id)}
-                      className={`flex items-start justify-between p-4 rounded-2xl border cursor-pointer transition-all ${
-                        transportOption === opt.id
-                          ? 'border-[#c26a45] bg-[#fbf7f0] shadow-xs'
-                          : 'border-[#e8dcc7] bg-white hover:bg-[#fbf7f0]/60'
-                      }`}
+
+                  <label className="bk-fl sm:col-span-2">
+                    <span>{bf.arrivingByLabel}</span>
+                    <select
+                      name="arrivingBy"
+                      value={arrivingBy}
+                      onChange={(e) =>
+                        setArrivingBy(e.target.value as ArrivingByOption)
+                      }
                     >
-                      <div className="flex items-start gap-3">
-                        <input
-                          type="radio"
-                          name="transport"
-                          checked={transportOption === opt.id}
-                          onChange={() => setTransportOption(opt.id)}
-                          className="mt-1 text-[#c26a45] focus:ring-[#c26a45]"
-                        />
-                        <div>
-                          <div className="font-semibold text-sm text-[#1d3a32]">{opt.title}</div>
-                          <div className="text-xs text-[#5d6b66] mt-0.5">{opt.desc}</div>
-                        </div>
-                      </div>
-                      {opt.badge && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#1d3a32] text-[#f3ebdd] shrink-0">
-                          {opt.badge}
-                        </span>
-                      )}
-                    </label>
-                  ))}
+                      <option value="not_sure">
+                        {bf.arrivingOptions.not_sure}
+                      </option>
+                      <option value="ferry_express">
+                        {bf.arrivingOptions.ferry_express}
+                      </option>
+                      <option value="charter_flight">
+                        {bf.arrivingOptions.charter_flight}
+                      </option>
+                      <option value="helicopter">
+                        {bf.arrivingOptions.helicopter}
+                      </option>
+                      <option value="private_yacht">
+                        {bf.arrivingOptions.private_yacht}
+                      </option>
+                    </select>
+                  </label>
+
+                  <label className="bk-fl sm:col-span-2">
+                    <span>{bf.specialRequestsLabel}</span>
+                    <textarea
+                      rows={4}
+                      name="specialRequests"
+                      placeholder={bf.specialRequestsPlaceholder}
+                      value={specialRequests}
+                      onChange={(e) => setSpecialRequests(e.target.value)}
+                    />
+                  </label>
+                </div>
+
+                {/* Pending Payment Notice (no card inputs) */}
+                <div className="p-4 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] space-y-1">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#1d3a32]">
+                    {ck.paymentPendingTitle}
+                  </div>
+                  <p className="text-xs text-[#5d6b66] leading-relaxed">
+                    {ck.paymentPendingDesc}
+                  </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                    {locale === 'es' ? 'Peticiones especiales o requerimientos dietéticos' : 'Special requests or dietary needs'}
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={specialRequests}
-                    onChange={(e) => setSpecialRequests(e.target.value)}
-                    placeholder={
-                      locale === 'es'
-                        ? 'Ej. Celebración de aniversario, botellas de champagne, check-in temprano...'
-                        : 'E.g., Anniversary celebration, champagne, early check-in...'
+                  <button
+                    type="submit"
+                    disabled={
+                      isSubmitting ||
+                      pricingLoading ||
+                      !hostfullyData ||
+                      !hostfullyData.canBook
                     }
-                    className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] p-3 text-sm text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all"
-                  ></textarea>
+                    className={`bk-btn w-full ${isSubmitting ? 'busy' : ''}`}
+                  >
+                    {isSubmitting ? bf.submittingBtn : bf.requestReservationBtn}{' '}
+                    <span className="ar">→</span>
+                  </button>
                 </div>
-              </div>
-
-              {/* STEP 3: Payment Gateway (Pasarela de Pago con Tarjeta) */}
-              <div className="bg-white rounded-3xl border border-[#e8dcc7] p-6 sm:p-8 shadow-xs">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#1d3a32] text-[#f3ebdd] font-bold text-xs flex items-center justify-center">
-                      3
-                    </div>
-                    <div>
-                      <h2 className="font-serif text-xl text-[#1d3a32]">
-                        {locale === 'es' ? 'Pasarela de Pago Seguro' : 'Secure Payment Gateway'}
-                      </h2>
-                      <p className="text-xs text-[#5d6b66]">
-                        {locale === 'es' ? 'Transacción encriptada directa con el resort' : 'Direct encrypted transaction with the resort'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 opacity-75">
-                    <span className="text-xs font-bold text-[#1d3a32]">VISA</span>
-                    <span className="text-xs font-bold text-[#c26a45]">MC</span>
-                    <span className="text-xs font-bold text-[#b98f4e]">AMEX</span>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                      {locale === 'es' ? 'Número de Tarjeta de Crédito / Débito *' : 'Credit / Debit Card Number *'}
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        required
-                        value={cardNumber}
-                        onChange={handleCardNumberChange}
-                        placeholder="4000 1234 5678 9010"
-                        className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] px-4 py-3 text-sm font-mono tracking-wider text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all pr-12"
-                      />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-lg opacity-40">💳</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                        {locale === 'es' ? 'Vencimiento (MM/AA) *' : 'Expiry (MM/YY) *'}
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={cardExpiry}
-                        onChange={handleExpiryChange}
-                        placeholder="MM/AA"
-                        className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] px-4 py-3 text-sm font-mono text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                        {locale === 'es' ? 'Código de Seguridad (CVV) *' : 'Security Code (CVV) *'}
-                      </label>
-                      <input
-                        type="password"
-                        required
-                        value={cardCvv}
-                        onChange={handleCvvChange}
-                        placeholder="123"
-                        className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] px-4 py-3 text-sm font-mono text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-1.5">
-                      {locale === 'es' ? 'Nombre en la Tarjeta *' : 'Cardholder Name *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={cardName}
-                      onChange={(e) => setCardName(e.target.value)}
-                      placeholder="ROBERTO ARIAS"
-                      className="w-full rounded-xl border border-[#e8dcc7] bg-[#fbf7f0] px-4 py-3 text-sm uppercase text-[#1a2421] outline-none focus:border-[#c26a45] focus:bg-white transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-5 border-t border-[#e8dcc7] text-xs text-[#5d6b66] space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-green-600 font-bold">✓</span>
-                    <span>{locale === 'es' ? 'Cancelación gratuita hasta 14 días antes del check-in.' : 'Free cancellation up to 14 days before check-in.'}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-green-600 font-bold">✓</span>
-                    <span>{locale === 'es' ? 'Reserva oficial directa garantizada sin sobrecostos ni comisiones OTA.' : 'Official direct booking guaranteed with zero OTA markups.'}</span>
-                  </div>
-                </div>
-
-                {/* Submit button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting || pricingLoading}
-                  className="w-full mt-6 rounded-full bg-[#1d3a32] px-8 py-5 text-center text-sm font-bold uppercase tracking-widest text-[#f3ebdd] shadow-[0_15px_35px_-10px_rgba(29,58,50,0.5)] hover:bg-[#0f241f] hover:shadow-[0_20px_45px_-10px_rgba(29,58,50,0.6)] transition-all cursor-pointer disabled:opacity-50"
-                >
-                  {isSubmitting
-                    ? (locale === 'es' ? 'Procesando Reserva...' : 'Processing Reservation...')
-                    : (locale === 'es'
-                        ? `Confirmar y Reservar • $${calculatedPricing?.totalPrice.toLocaleString() || '---'} USD`
-                        : `Confirm & Book • $${calculatedPricing?.totalPrice.toLocaleString() || '---'} USD`)}
-                </button>
               </div>
             </form>
           </div>
 
-          {/* Right Column: Reservation Summary Card (5 of 12 cols, Sticky) */}
+          {/* Right Column: Summary Sidebar */}
           <div className="lg:col-span-5 sticky top-28">
-            <div className="bg-white rounded-3xl border border-[#e8dcc7] overflow-hidden shadow-[0_20px_60px_-15px_rgba(29,58,50,0.2)]">
-              {/* Cover Image */}
-              <div className="relative aspect-video w-full overflow-hidden">
+            <div className="w-full flex flex-col rounded-3xl border border-[#e8dcc7] bg-white space-y-5 p-6 xl:p-8 shadow-xs">
+              <div className="flex items-start gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={activeVilla.thumb}
-                  alt={activeVilla.name[currentLang]}
-                  className="w-full h-full object-cover"
+                  src={propertyThumb}
+                  alt={propertyTitle}
+                  className="w-24 h-20 sm:w-28 sm:h-22 rounded-2xl object-cover shrink-0 border border-[#e8dcc7]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                <span className="absolute bottom-3 left-4 text-xs font-bold uppercase tracking-wider text-white bg-[#1d3a32]/80 backdrop-blur-md px-3 py-1 rounded-full">
-                  {activeVilla.element}
-                </span>
+                <div className="space-y-1">
+                  <span className="text-xs text-[#5d6b66] block">
+                    {ck.locationSubtitle}
+                  </span>
+                  <span className="text-lg font-serif text-[#1d3a32] leading-tight block">
+                    {propertyTitle}
+                  </span>
+                  <p className="text-xs text-[#5d6b66]">
+                    {guests} {guestsWord} · {nightsCount} {nightsWord}
+                  </p>
+                  <p className="text-xs text-[#5d6b66]">
+                    {checkInText} → {checkOutText}
+                  </p>
+                </div>
               </div>
 
-              <div className="p-6 sm:p-8 space-y-6">
-                <div>
-                  <h3 className="font-serif text-2xl text-[#1d3a32]">
-                    {activeVilla.name[currentLang]}
-                  </h3>
-                  <p className="text-xs text-[#5d6b66] mt-1">
-                    Isla Contadora · Archipiélago de Las Perlas, Panamá
-                  </p>
-                  <p className="text-xs text-[#c26a45] font-semibold mt-1">
-                    {activeVilla.capacityText[currentLang]}
-                  </p>
+              <div className="border-b border-[#e8dcc7]" />
+
+              {pricingLoading ? (
+                <div className="py-6 text-center text-xs text-[#5d6b66]">
+                  <div className="w-6 h-6 border-2 border-[#1d3a32] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                  {ck.loadingRates}
                 </div>
-
-                <div className="border-t border-b border-[#e8dcc7] py-4 grid grid-cols-2 gap-4 text-xs">
-                  <div>
-                    <span className="font-bold uppercase tracking-wider text-[#5d6b66] block">
-                      {locale === 'es' ? 'Llegada (Check-in)' : 'Check-in'}
+              ) : hostfullyData ? (
+                <div className="space-y-2.5 text-sm">
+                  <div className="flex justify-between text-[#5d6b66]">
+                    <span>
+                      {ratesUnavailable
+                        ? bf.accommodationLabel
+                        : `${bf.accommodationLabel} (${formatUSD(hostfullyData.dailyRate)} × ${hostfullyData.nights})`}
                     </span>
-                    <span className="font-semibold text-sm text-[#1d3a32] mt-0.5 block">
-                      {checkInParam ? formatDateReadable(checkInParam) : 'No seleccionada'}
+                    <span className="font-semibold text-[#1d3a32]">
+                      {ratesUnavailable
+                        ? '—'
+                        : formatUSD(
+                            hostfullyData.nominalBasePrice ||
+                              hostfullyData.basePrice
+                          )}
                     </span>
-                    <span className="text-[11px] text-[#5d6b66]">A partir de las 3:00 PM</span>
                   </div>
-                  <div>
-                    <span className="font-bold uppercase tracking-wider text-[#5d6b66] block">
-                      {locale === 'es' ? 'Salida (Check-out)' : 'Check-out'}
-                    </span>
-                    <span className="font-semibold text-sm text-[#1d3a32] mt-0.5 block">
-                      {checkOutParam ? formatDateReadable(checkOutParam) : 'No seleccionada'}
-                    </span>
-                    <span className="text-[11px] text-[#5d6b66]">Hasta las 11:00 AM</span>
-                  </div>
-                </div>
 
-                {/* Price Breakdown */}
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#5d6b66] mb-3">
-                    {locale === 'es' ? 'Desglose de Precios' : 'Price Breakdown'}
-                  </h4>
-
-                  {pricingLoading ? (
-                    <div className="py-6 text-center text-xs text-[#5d6b66]">
-                      {locale === 'es' ? 'Consultando tarifas oficiales...' : 'Fetching official rates...'}
+                  {!ratesUnavailable && hostfullyData.discountAmount > 0 && (
+                    <div className="flex justify-between text-[#3f8f8a] font-medium">
+                      <span>
+                        {bf.discountLabel}
+                        {hostfullyData.discountPercent > 0
+                          ? ` (${hostfullyData.discountPercent}%)`
+                          : ''}
+                      </span>
+                      <span>-{formatUSD(hostfullyData.discountAmount)}</span>
                     </div>
-                  ) : calculatedPricing ? (
-                    <div className="space-y-2.5 text-sm">
-                      <div className="flex justify-between text-[#1a2421]">
-                        <span>
-                          ${calculatedPricing.dailyRate.toLocaleString()} × {calculatedPricing.nights} {locale === 'es' ? 'noches' : 'nights'}
-                        </span>
-                        <span className="font-semibold">${calculatedPricing.basePrice.toLocaleString()} USD</span>
-                      </div>
-                      <div className="flex justify-between text-[#1a2421]">
-                        <span>{locale === 'es' ? 'Tarifa de Limpieza de Villa' : 'Villa Cleaning Fee'}</span>
-                        <span className="font-semibold">${calculatedPricing.cleaningFee.toLocaleString()} USD</span>
-                      </div>
-                      <div className="flex justify-between text-[#1a2421]">
-                        <span>{locale === 'es' ? 'Impuesto Turístico de Panamá (10%)' : 'Panama Lodging Tax (10%)'}</span>
-                        <span className="font-semibold">${calculatedPricing.taxes.toLocaleString()} USD</span>
-                      </div>
-                      <div className="border-t border-[#e8dcc7] pt-3 flex justify-between items-baseline">
-                        <span className="font-serif text-lg text-[#1d3a32] font-semibold">
-                          {locale === 'es' ? 'Total Estimado' : 'Estimated Total'}
-                        </span>
-                        <span className="font-serif text-2xl font-bold text-[#1d3a32]">
-                          ${calculatedPricing.totalPrice.toLocaleString()} USD
-                        </span>
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
+                  )}
 
-                {/* Trust Badges in Sidebar */}
-                <div className="p-4 rounded-2xl bg-[#fbf7f0] border border-[#e8dcc7] space-y-2 text-xs text-[#5d6b66]">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[#c26a45]">🛡️</span>
-                    <span className="font-medium text-[#1d3a32]">{locale === 'es' ? 'Reserva Directa Oficial Garantizada' : 'Official Direct Booking Guaranteed'}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[#3f8f8a]">🛎️</span>
-                    <span>{locale === 'es' ? 'Asistencia de Mayordomo 24 Horas' : '24-Hour Dedicated Butler Assistance'}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[#b98f4e]">🚤</span>
-                    <span>{locale === 'es' ? 'Traslados en Ferry / Vuelo coordinados' : 'Ferry & Flights arranged by Concierge'}</span>
-                  </div>
+                  {!ratesUnavailable && hostfullyData.shortStayFee > 0 && (
+                    <div className="flex justify-between text-[#5d6b66]">
+                      <span>{bf.shortStayFeeLabel}</span>
+                      <span className="font-semibold text-[#1d3a32]">
+                        {formatUSD(hostfullyData.shortStayFee)}
+                      </span>
+                    </div>
+                  )}
+
+                  {!ratesUnavailable && hostfullyData.cleaningFee > 0 && (
+                    <div className="flex justify-between text-[#5d6b66]">
+                      <span>{bf.cleaningFeeLabel}</span>
+                      <span className="font-semibold text-[#1d3a32]">
+                        {formatUSD(hostfullyData.cleaningFee)}
+                      </span>
+                    </div>
+                  )}
+
+                  {!ratesUnavailable && hostfullyData.taxes > 0 && (
+                    <div className="flex justify-between text-[#5d6b66]">
+                      <span>{bf.lodgingTaxLabel}</span>
+                      <span className="font-semibold text-[#1d3a32]">
+                        {formatUSD(hostfullyData.taxes)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : pricingError ? (
+                <div className="py-3 text-xs text-[#9b3d20]">
+                  {ck.ratesUnavailable}
+                </div>
+              ) : null}
+
+              <div className="border-b border-[#e8dcc7]" />
+
+              <div className="flex justify-between items-baseline">
+                <div>
+                  <span className="text-sm font-semibold text-[#1d3a32] block">
+                    {ck.totalStay}
+                  </span>
+                  <span className="text-xs text-[#5d6b66]">
+                    {guests} {guestsWord} · {nightsCount} {nightsWord}
+                  </span>
+                </div>
+                <div className="text-2xl font-bold text-[#1d3a32]">
+                  {pricingLoading
+                    ? '...'
+                    : hostfullyData && !ratesUnavailable
+                      ? `USD ${formatUSD(finalTotalAmount)}`
+                      : '—'}
+                </div>
+              </div>
+
+              <div className="pt-2 text-xs text-[#5d6b66] space-y-1.5 border-t border-[#e8dcc7]">
+                <div className="flex items-center gap-2">
+                  <span className="text-[#3f8f8a]">✓</span>
+                  <span>{ck.trustDirect}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[#3f8f8a]">✓</span>
+                  <span>{ck.trustButler}</span>
                 </div>
               </div>
             </div>
@@ -913,8 +743,10 @@ export default function CheckoutPage() {
       fallback={
         <div className="min-h-screen bg-[#fbf7f0] flex items-center justify-center">
           <div className="text-center">
-            <div className="w-10 h-10 border-4 border-[#1d3a32] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-            <p className="text-sm font-serif text-[#1d3a32]">4 Elements Contadora Island</p>
+            <div className="w-10 h-10 border-4 border-[#1d3a32] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-sm font-serif text-[#1d3a32]">
+              4 Elements Contadora Island
+            </p>
           </div>
         </div>
       }

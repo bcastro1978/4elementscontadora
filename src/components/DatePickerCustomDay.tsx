@@ -12,6 +12,7 @@ interface DatePickerCustomDayProps {
   date?: Date
   entry?: CalendarEntryMapItem
   fallbackRate?: number
+  showPrice?: boolean
 }
 
 export function DatePickerCustomDay({
@@ -19,6 +20,7 @@ export function DatePickerCustomDay({
   date,
   entry,
   fallbackRate,
+  showPrice = true,
 }: DatePickerCustomDayProps) {
   const isPast = date
     ? date < new Date(new Date().setHours(0, 0, 0, 0))
@@ -34,11 +36,15 @@ export function DatePickerCustomDay({
       }`}
     >
       <span className="text-sm">{dayOfMonth}</span>
-      {displayPrice !== undefined && !isPast && !isUnavailable && (
-        <span className="mt-0.5 text-[9px] font-medium text-[#3f8f8a]">
-          ${Math.round(displayPrice)}
-        </span>
-      )}
+      {showPrice &&
+        displayPrice !== undefined &&
+        displayPrice > 0 &&
+        !isPast &&
+        !isUnavailable && (
+          <span className="mt-0.5 text-[9px] font-medium text-[#3f8f8a]">
+            ${Math.round(displayPrice)}
+          </span>
+        )}
     </span>
   )
 }

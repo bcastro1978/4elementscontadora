@@ -126,9 +126,6 @@ export function VillasShowcase({
                 <span className="island-kicker">
                   {currentUnit.type === 'master' ? t.villas.masterTag : t.villas.unitTag}
                 </span>
-                <span className="rounded-full bg-[#e8dcc7]/80 px-3 py-1 font-mono text-[11px] text-[#5d6b66]">
-                  UID: {currentUnit.hostfullyUid.slice(0, 8)}
-                </span>
               </div>
 
               <h3 className="font-serif text-3xl font-light text-[#1a2421] sm:text-4xl">

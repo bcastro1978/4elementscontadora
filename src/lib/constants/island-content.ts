@@ -51,34 +51,33 @@ export const ISLAND_MEDIA = {
 }
 
 const WATER_GALLERY = [
-  U + '2020/06/water-7-1024x656.jpg',
-  U + '2020/04/water-7.jpg',
-  U + '2020/04/water4.jpg',
-  U + '2020/04/water3.jpg',
-  U + '2020/04/water2.jpg',
-  U + '2020/04/water10.jpg',
+  '/properties/02_VILLA_WATER/01_water-7-1024x656.jpg',
+  '/properties/02_VILLA_WATER/02_water4.jpg',
+  '/properties/02_VILLA_WATER/03_water3.jpg',
+  '/properties/02_VILLA_WATER/04_water2.jpg',
+  '/properties/02_VILLA_WATER/05_water10.jpg',
 ]
 
 const FIRE_GALLERY = [
-  U + '2020/06/villa3-1024x656.jpg',
-  U + '2020/04/water4.jpg',
-  U + '2020/04/water3.jpg',
-  U + '2020/04/water9.jpg',
-  U + '2020/04/3C0A0213-1280x853.jpg',
+  '/properties/03_VILLA_FIRE/01_villa3-1024x656.jpg',
+  '/properties/03_VILLA_FIRE/02_water4.jpg',
+  '/properties/03_VILLA_FIRE/03_water3.jpg',
+  '/properties/03_VILLA_FIRE/04_water9.jpg',
+  '/properties/03_VILLA_FIRE/05_3C0A0213-1280x853.jpg',
 ]
 
 const FLAT_GALLERY_AIR = [
-  U + '2020/06/earth2-thumb-1024x698.jpg',
-  U + '2020/04/slider5/air21.jpeg',
-  U + '2020/04/slider5/air11.jpeg',
-  U + '2020/04/slider6/earth1.jpeg',
+  '/properties/04_FLATS_AIR/01_earth2-thumb-1024x698.jpg',
+  '/properties/04_FLATS_AIR/02_3C0A0546-1280x867.jpg',
+  '/properties/04_FLATS_AIR/03_3C0A0584-1280x853.jpg',
+  '/properties/04_FLATS_AIR/04_3C0A0521-1280x853.jpg',
 ]
 
 const FLAT_GALLERY_EARTH = [
-  U + '2020/06/earth1-thumb-1024x698.jpg',
-  U + '2020/04/slider6/earth1.jpeg',
-  U + '2020/04/slider5/air21.jpeg',
-  U + '2020/04/slider5/air11.jpeg',
+  '/properties/05_FLATS_EARTH/01_earth1-thumb-1024x698.jpg',
+  '/properties/05_FLATS_EARTH/02_3C0A0409-1280x853.jpg',
+  '/properties/05_FLATS_EARTH/03_3C0A0607-1280x792.jpg',
+  '/properties/05_FLATS_EARTH/04_3C0A0524-1280x853.jpg',
 ]
 
 export interface ScopedUnitRichData {
@@ -118,13 +117,13 @@ export const SCOPED_UNITS_RICH: ScopedUnitRichData[] = [
     size: '4,600+',
     bedrooms: 12,
     maxPax: 26,
-    cover: U + '2020/07/resort3-1280x863.jpg',
+    cover: '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/01_resort3-1280x863.jpg',
     gallery: [
-      U + '2020/07/resort3-1280x863.jpg',
-      U + '2020/05/DJI_0041.jpg',
-      U + '2020/05/beach1.jpeg',
-      U + '2020/04/3C0A0213-1280x853.jpg',
-      U + '2020/05/sarani_wedding4-1280x853.jpg',
+      '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/01_resort3-1280x863.jpg',
+      '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/02_DJI_0041.jpg',
+      '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/03_beach1.jpeg',
+      '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/04_3C0A0213-1280x853.jpg',
+      '/properties/01_COMPLEJO_COMPLETO_4_ELEMENTS/05_sarani_wedding4-1280x853.jpg',
     ],
     description: {
       es: 'Reserva privada de las 2 Villas completas y los 4 Flats independientes. Disfruta de 12 habitaciones, piscina infinita, jacuzzi panorámico, acceso exclusivo al Beach Club Gazebo, playa privada y personal dedicado para bodas, retiros corporativos o reuniones familiares de hasta 26 huéspedes.',
@@ -168,8 +167,8 @@ export const SCOPED_UNITS_RICH: ScopedUnitRichData[] = [
     title: { es: 'WATER - Villa', en: 'WATER - Villa', pt: 'WATER - Villa' },
     size: '1,300',
     bedrooms: 3,
-    maxPax: 6,
-    cover: U + '2020/06/water-7-1024x656.jpg',
+    maxPax: 7,
+    cover: '/properties/02_VILLA_WATER/01_water-7-1024x656.jpg',
     gallery: WATER_GALLERY,
     description: {
       es: 'Villa de dos niveles más loft frente al océano. Cuenta con dos dormitorios principales (camas King ajustables), loft superior, amplia sala-comedor interior/exterior, piscina principal al fondo y jacuzzi en terraza frontal con vista ininterrumpida al Pacífico.',
@@ -213,8 +212,8 @@ export const SCOPED_UNITS_RICH: ScopedUnitRichData[] = [
     title: { es: 'FIRE - Villa', en: 'FIRE - Villa', pt: 'FIRE - Villa' },
     size: '1,300',
     bedrooms: 3,
-    maxPax: 6,
-    cover: U + '2020/06/villa3-1024x656.jpg',
+    maxPax: 7,
+    cover: '/properties/03_VILLA_FIRE/01_villa3-1024x656.jpg',
     gallery: FIRE_GALLERY,
     description: {
       es: 'Villa privada de arquitectura balinesa contemporánea con maderas Bangkirai y antigüedades de Bali. Ofrece dos terrazas privadas, cocina completa, vista frontal a los atardeceres dorados del Pacífico y acceso inmediato a las áreas de piscina.',
@@ -258,8 +257,8 @@ export const SCOPED_UNITS_RICH: ScopedUnitRichData[] = [
     title: { es: 'AIR - Upper Flat', en: 'AIR - Upper Flat', pt: 'AIR - Upper Flat' },
     size: '500',
     bedrooms: 1,
-    maxPax: 2,
-    cover: U + '2020/06/earth2-thumb-1024x698.jpg',
+    maxPax: 3,
+    cover: '/properties/04_FLATS_AIR/01_earth2-thumb-1024x698.jpg',
     gallery: FLAT_GALLERY_AIR,
     description: {
       es: 'Suite elevada en segundo piso diseñada para capturar la brisa marina constante. Dispone de cama King ajustable, área de estar con sofá de teca tallada a mano y doble puerta corrediza hacia una amplia terraza cubierta con vista al mar y jardines.',
@@ -304,11 +303,12 @@ export const SCOPED_UNITS_RICH: ScopedUnitRichData[] = [
     size: '500',
     bedrooms: 1,
     maxPax: 2,
-    cover: U + '2020/04/slider5/air21.jpeg',
+    cover: '/properties/04_FLATS_AIR/02_3C0A0546-1280x867.jpg',
     gallery: [
-      U + '2020/04/slider5/air21.jpeg',
-      U + '2020/06/earth2-thumb-1024x698.jpg',
-      U + '2020/04/slider5/air11.jpeg',
+      '/properties/04_FLATS_AIR/02_3C0A0546-1280x867.jpg',
+      '/properties/04_FLATS_AIR/01_earth2-thumb-1024x698.jpg',
+      '/properties/04_FLATS_AIR/03_3C0A0584-1280x853.jpg',
+      '/properties/04_FLATS_AIR/04_3C0A0521-1280x853.jpg',
     ],
     description: {
       es: 'Suite íntima en planta baja con acceso directo a la piscina y jardines tropicales. Cama King, zona de estar acogedora, terraza sombreada y acabados de lujo importados de Bali para una escapada en pareja.',
@@ -349,8 +349,8 @@ export const SCOPED_UNITS_RICH: ScopedUnitRichData[] = [
     title: { es: 'EARTH - Upper Flat', en: 'EARTH - Upper Flat', pt: 'EARTH - Upper Flat' },
     size: '500',
     bedrooms: 1,
-    maxPax: 2,
-    cover: U + '2020/06/earth1-thumb-1024x698.jpg',
+    maxPax: 3,
+    cover: '/properties/05_FLATS_EARTH/01_earth1-thumb-1024x698.jpg',
     gallery: FLAT_GALLERY_EARTH,
     description: {
       es: 'Santuario superior de tonos orgánicos, piedra volcánica y maderas cálidas. Ofrece vistas privilegiadas al Pacífico y los jardines de meditación desde una amplia terraza privada cubierta.',
@@ -392,11 +392,12 @@ export const SCOPED_UNITS_RICH: ScopedUnitRichData[] = [
     size: '500',
     bedrooms: 1,
     maxPax: 2,
-    cover: U + '2020/04/slider6/earth1.jpeg',
+    cover: '/properties/05_FLATS_EARTH/02_3C0A0409-1280x853.jpg',
     gallery: [
-      U + '2020/04/slider6/earth1.jpeg',
-      U + '2020/06/earth1-thumb-1024x698.jpg',
-      U + '2020/04/slider5/air11.jpeg',
+      '/properties/05_FLATS_EARTH/02_3C0A0409-1280x853.jpg',
+      '/properties/05_FLATS_EARTH/01_earth1-thumb-1024x698.jpg',
+      '/properties/05_FLATS_EARTH/03_3C0A0607-1280x792.jpg',
+      '/properties/05_FLATS_EARTH/04_3C0A0524-1280x853.jpg',
     ],
     description: {
       es: 'Refugio en planta baja conectado con la tierra y el follaje tropical. Silencio, privacidad y confort absoluto con acceso inmediato a la piscina y senderos de meditación.',
