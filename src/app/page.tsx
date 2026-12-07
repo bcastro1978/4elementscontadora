@@ -23,19 +23,36 @@ const HERO_IMAGES = [
 ]
 
 const FULL_FEATURES = [
-  'Two oversized bedrooms with king sized adjustable base beds',
-  'Large en-suite bathrooms with double vanity and walk-in showers',
-  'Loft with single daybed (sleeps 1 additional guest)',
-  'Spacious indoor & outdoor living areas with panoramic ocean views',
-  'Private terrace with custom outdoor furniture and sunset vistas',
-  'Fully equipped kitchen with premium appliances and espresso bar',
-  'Individually controlled air conditioning in each room',
-  'High-speed fiber-optic Wi-Fi and Bluetooth sound system',
+  '1,300 sq ft (121 m²) across 2 stories + 3rd floor loft with direct ocean views',
+  'Two private patio terraces (large pool off the back entrance and Jacuzzi off the front terrace)',
+  'Grey Italian tiled bathrooms with separate rain shower and wand, toilet, hand-carved stone sinks, blow dryer, and teak trays with organic spa soaps, shampoos, conditioners & lotions',
+  'Full indoor/outdoor living and dining rooms, plus full-size kitchen with stove and microwave',
+  'Extra-large UHD flat-screen TVs, Cable TV & Harman Kardon Studio Sound System',
+  'In-villa safe, mini-bar, in-room Lavazza coffee machines & tea bar',
+  '24-hour butler assistance, welcome drink & amenities, turndown service, complimentary Wi-Fi & 3:00 PM check-in',
 ]
 
 const FULL_CAP = [
-  'Max occupancy: 7 guests (ideal for families or two couples)',
-  'Total villa area: 1,300 sq ft / 121 m²',
+  'Two oversized bedrooms with king-sized adjustable base beds',
+  '3rd floor loft with two Twin Size XL beds',
+  'Master suite has an additional oversized hand-carved teak sofa/daybed',
+  'Sleeps up to 7 guests (1,300 sq ft / 121 m²)',
+]
+
+const FLAT_FEATURES = [
+  'Two-story 1,000 sq ft (93 m²) villa divided into two separate ~500 sq ft (46 m²) flats',
+  'Two oversized covered private patio terraces overlooking the main pool, meditation gardens & Pacific Ocean',
+  'Grey Italian tiled bathrooms with separate rain shower and wand, toilet, hand-carved stone sinks, blow dryer, and teak trays with organic spa soaps, shampoos, conditioners & lotions',
+  'Mini-bar, microwave oven, in-room Lavazza coffee machines & tea bar',
+  'Extra-large UHD flat-screen TVs, Cable TV, Harman Kardon Studio Sound System & in-villa safe',
+  '24-hour butler assistance, welcome drink & amenities, turndown service, complimentary Wi-Fi & 3:00 PM check-in',
+]
+
+const FLAT_CAP = [
+  'King-sized adjustable base beds per flat + separate seating area',
+  'Second-floor (Upper) master suite features an additional oversized hand-carved teak sofa/daybed',
+  'Upper Flat sleeps up to 3 guests / Lower Flat sleeps up to 2 guests',
+  'Area: ~500 sq ft / 46 m² per flat (1,000 sq ft / 93 m² combined)',
 ]
 
 const WATER_GAL = [
@@ -79,7 +96,7 @@ const VILLAS = [
     beds: '2 bedrooms + loft',
     cover: WATER_GAL[0],
     gallery: WATER_GAL,
-    desc: 'This two-bedroom villa (Plus Loft) features two separate bedrooms with King sized beds and their own oversized en-suite bathrooms. An expansive living and dining area, along with a full kitchen, are framed by a large terrace with stunning ocean views.',
+    desc: 'This two-bedroom villa (Plus 3rd floor Loft) features two separate bedrooms (one upstairs and one down), large central indoor living and dining rooms, a private terrace off the living room, a large pool off the back entrance, and a Jacuzzi off the front terrace.',
     features: FULL_FEATURES,
     capacity: FULL_CAP,
   },
@@ -91,12 +108,9 @@ const VILLAS = [
     beds: '2 bedrooms + loft',
     cover: FIRE_GAL[0],
     gallery: FIRE_GAL,
-    desc: 'This two-bedroom villa (Plus Loft) features two separate bedrooms with King sized beds and their own oversized en-suite bathrooms. An expansive living and dining area, along with a full kitchen, are framed by a large terrace with stunning ocean views.',
+    desc: 'This two-bedroom villa (Plus 3rd floor Loft) features two separate bedrooms (one upstairs and one down), large central indoor living and dining rooms, a private terrace off the living room, a large pool off the back entrance, and a Jacuzzi off the front terrace.',
     features: FULL_FEATURES,
-    capacity: [
-      'Max occupancy: 7 guests',
-      'Total villa area: 1,300 sq ft / 121 m²',
-    ],
+    capacity: FULL_CAP,
   },
   {
     key: 'air',
@@ -106,18 +120,9 @@ const VILLAS = [
     beds: '2 private flats',
     cover: AIR_GAL[0],
     gallery: AIR_GAL,
-    desc: 'Comprising two independent suites (Air Upper & Air Lower) nestled into the clifftop gardens with cooling breezes, private entrances, and open-air lounge areas.',
-    features: [
-      'Two independent bedroom suites with private entrances',
-      'King beds with premium organic linen',
-      'Private outdoor shower and stone soaking tub',
-      'Covered wooden deck with Pacific ocean views',
-      'Kitchenette with refrigerator, coffee bar and dining nook',
-    ],
-    capacity: [
-      'Max occupancy: 3 guests (Upper) / 2 guests (Lower)',
-      'Area per flat: 500 sq ft / 46 m² (1,000 sq ft combined)',
-    ],
+    desc: 'A two-story 1,000 sq ft villa divided into two separate ~500 sq ft flats per floor (Air Upper & Air Lower), each with its own king-size bedroom, seating area, and oversized covered private terrace overlooking the main pool, meditation gardens, and Pacific Ocean.',
+    features: FLAT_FEATURES,
+    capacity: FLAT_CAP,
   },
   {
     key: 'earth',
@@ -127,18 +132,9 @@ const VILLAS = [
     beds: '2 private flats',
     cover: EARTH_GAL[0],
     gallery: EARTH_GAL,
-    desc: 'Ground-level sanctuaries immersed in tropical frangipani and volcanic stone walls, offering direct access to the garden paths and tranquility.',
-    features: [
-      'Two garden-level suites with natural stone finishes',
-      'King beds with handcrafted Balinese headboards',
-      'Veranda overlooking the lush botanical garden',
-      'Direct pathway leading to the private beach staircase',
-      'Kitchenette and private relaxation lounge',
-    ],
-    capacity: [
-      'Max occupancy: 3 guests (Upper) / 2 guests (Lower)',
-      'Area per flat: 500 sq ft / 46 m² (1,000 sq ft combined)',
-    ],
+    desc: 'A two-story 1,000 sq ft villa divided into two separate ~500 sq ft flats per floor (Earth Upper & Earth Lower), each with its own king-size bedroom, seating area, and oversized covered private terrace overlooking the main pool, meditation gardens, and Pacific Ocean.',
+    features: FLAT_FEATURES,
+    capacity: FLAT_CAP,
   },
   {
     key: 'compound',

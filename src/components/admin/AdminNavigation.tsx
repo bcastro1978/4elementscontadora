@@ -1,8 +1,8 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   Home,
   Calendar,
@@ -12,7 +12,9 @@ import {
   Compass,
   ArrowLeft,
   BarChart3,
+  LogOut,
 } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
 
 interface NavItem {
   title: string
@@ -61,6 +63,20 @@ const NAV_ITEMS: NavItem[] = [
 
 export function AdminNavigation() {
   const pathname = usePathname()
+  const router = useRouter()
+  const [signingOut, setSigningOut] = useState(false)
+
+  const handleSignOut = async () => {
+    setSigningOut(true)
+    try {
+      const supabase = createClient()
+      await supabase.auth.signOut()
+    } catch {
+      // Proceed to login even if remote signOut fails
+    }
+    router.push('/login')
+    router.refresh()
+  }
 
   return (
     <aside className="w-full md:w-64 shrink-0">
@@ -116,8 +132,8 @@ export function AdminNavigation() {
           })}
         </nav>
 
-        {/* Return to website */}
-        <div className="pt-2 border-t border-neutral-200">
+        {/* Return to website & Sign Out */}
+        <div className="pt-3 border-t border-neutral-200 space-y-3">
           <Link
             href="/"
             className="flex items-center gap-2 text-xs font-semibold text-[#1d3a32] hover:text-[#c26a45] transition-colors"
@@ -125,6 +141,15 @@ export function AdminNavigation() {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Volver al sitio 4 Elements</span>
           </Link>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="w-full flex items-center gap-2 text-xs font-semibold text-neutral-500 hover:text-red-600 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>{signingOut ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
+          </button>
         </div>
 
       </div>
