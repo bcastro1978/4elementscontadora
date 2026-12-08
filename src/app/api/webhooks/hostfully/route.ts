@@ -95,6 +95,29 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    const supabase = createAdminClient()
+    const { data: existingRow } = await supabase
+      .from('reservations')
+      .select('id')
+      .eq('hostfully_lead_uid', leadUid)
+      .maybeSingle()
+
+    if (!existingRow) {
+      await logWebhookEvent(
+        eventType,
+        body,
+        'ignored',
+        'external_booking_not_created_on_web'
+      )
+      return NextResponse.json({
+        ok: true,
+        ignored: true,
+        reason: 'external_booking_not_created_on_web',
+        leadUid,
+        eventType,
+      })
+    }
+
     if (eventType.includes('DELETED')) {
       await markReservationCancelledInSupabase(leadUid)
       await logWebhookEvent(eventType, body, 'success')
