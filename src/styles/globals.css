@@ -62,26 +62,33 @@
   font-variation-settings: 'opsz' 144;
 }
 
-/* Kicker three-dot signature */
+/* Kicker architectural editorial signature */
 .island-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  gap: 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--terra);
 }
 
 .island-kicker::before {
   content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 26px;
+  height: 1px;
   background: currentColor;
-  box-shadow: 14px 0 0 -1px var(--teal), 28px 0 0 -2px var(--gold);
-  margin-right: 30px;
+  opacity: 0.6;
+}
+
+.island-kicker::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.75;
 }
 
 .island-kicker.light {
@@ -353,8 +360,9 @@ dialog::backdrop {
   p{color:var(--mu)}
 }
 .wrap{width:min(1260px,100% - 40px);margin-inline:auto}
-.kick{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--terra)}
-.kick::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:14px 0 0 -1px var(--teal),28px 0 0 -2px var(--gold);margin-right:30px}
+.kick{display:inline-flex;align-items:center;gap:12px;font-size:.72rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--terra)}
+.kick::before{content:"";width:26px;height:1px;background:currentColor;opacity:.6}
+.kick::after{content:"";width:5px;height:5px;border:1px solid currentColor;transform:rotate(45deg);opacity:.75}
 .btn{display:inline-flex;align-items:center;gap:12px;background:var(--jungle);color:var(--sand);padding:16px 18px 16px 28px;border-radius:100px;font-weight:500;font-size:.92rem;transition:background .4s,transform .4s var(--ease);will-change:transform}
 .btn .ic{width:34px;height:34px;border-radius:50%;background:var(--terra);display:grid;place-items:center;transition:transform .6s var(--ease)}
 .btn:hover{background:var(--ink)}

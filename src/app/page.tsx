@@ -334,6 +334,16 @@ export default function HomePage() {
     }
   }
 
+  const handleJourneyScroll = () => {
+    const el = journeyTrackRef.current
+    if (!el || el.clientWidth === 0) return
+    const idx = Math.round(el.scrollLeft / el.clientWidth)
+    const clamped = Math.max(0, Math.min(journeySlides.length - 1, idx))
+    if (clamped !== journeyIdx) {
+      setJourneyIdx(clamped)
+    }
+  }
+
   // Villas tab switcher
   const [curVilla, setCurVilla] = useState(0)
   const [villaImg, setVillaImg] = useState(VILLAS[0].cover)
@@ -514,7 +524,13 @@ export default function HomePage() {
 
       {/* The 4 Elements Journey */}
       <section aria-label="The four elements" className="journey" id="journey">
-        <div className="jtrack" id="jtrack" ref={journeyTrackRef} tabIndex={0}>
+        <div
+          className="jtrack"
+          id="jtrack"
+          ref={journeyTrackRef}
+          tabIndex={0}
+          onScroll={handleJourneyScroll}
+        >
           {journeySlides.map((slide, i) => (
             <article
               key={slide.title}
@@ -527,7 +543,6 @@ export default function HomePage() {
                 className="fr"
                 draggable={false}
                 decoding="async"
-                loading={i > 0 ? 'lazy' : undefined}
               />
               <div className="cap">
                 <span className="kick">{slide.kicker}</span>
