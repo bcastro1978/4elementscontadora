@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
-  CalendarDays,
   DollarSign,
   Users,
   Clock,
@@ -98,6 +97,51 @@ export default function AdminDashboardPage() {
   const stats = data?.stats
   const dash = loading ? '…' : '—'
 
+  const summary = useMemo(() => {
+    const year = today.slice(0, 4)
+    const yearStart = `${year}-01-01`
+    const yearEnd = `${year}-12-31`
+
+    let yearConfirmedRev = 0
+    let yearConfirmedCount = 0
+    let allConfirmedRev = 0
+    let allConfirmedCount = 0
+    let pendingRev = 0
+    let pendingCount = 0
+    let completedCount = 0
+    let cancelledCount = 0
+
+    for (const r of reservations) {
+      const price = Number(r.totalPrice) || 0
+      if (r.status === 'confirmed' || r.status === 'completed') {
+        allConfirmedRev += price
+        allConfirmedCount += 1
+        if (r.checkOut >= yearStart && r.checkOut <= yearEnd) {
+          yearConfirmedRev += price
+          yearConfirmedCount += 1
+        }
+        if (r.status === 'completed') completedCount += 1
+      } else if (r.status === 'pending') {
+        pendingRev += price
+        pendingCount += 1
+      } else if (r.status === 'cancelled') {
+        cancelledCount += 1
+      }
+    }
+
+    return {
+      year,
+      yearConfirmedRev,
+      yearConfirmedCount,
+      allConfirmedRev,
+      allConfirmedCount,
+      pendingRev,
+      pendingCount,
+      completedCount,
+      cancelledCount,
+    }
+  }, [reservations, today])
+
   return (
     <div className="space-y-8">
       <div className="bg-white rounded-2xl border border-neutral-200 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -146,30 +190,42 @@ export default function AdminDashboardPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Kpi
-          title="Ingresos (reservas activas)"
-          value={stats ? money(stats.totalRevenue) : dash}
-          hint="Suma de reservas no canceladas"
+          title={`Ingresos ${summary.year} (Confirmados)`}
+          value={data ? money(summary.yearConfirmedRev) : dash}
+          hint={
+            data
+              ? `${summary.yearConfirmedCount} reservas · Check-out en ${summary.year} (igual que Reportes)`
+              : ''
+          }
           icon={<DollarSign className="w-4 h-4" />}
           tone="bg-green-50 text-green-700"
         />
         <Kpi
-          title="Reservas confirmadas"
-          value={stats ? String(stats.confirmedReservations) : dash}
-          hint={stats ? `${stats.totalReservations} reservas en total` : ''}
-          icon={<CalendarDays className="w-4 h-4" />}
+          title="Acumulado Total (Todos los años)"
+          value={data ? money(summary.allConfirmedRev) : dash}
+          hint={
+            data
+              ? `${summary.allConfirmedCount} confirmadas/completadas (histórico + futuro)`
+              : ''
+          }
+          icon={<CheckCircle className="w-4 h-4" />}
           tone="bg-blue-50 text-blue-700"
         />
         <Kpi
-          title="Reservas pendientes"
-          value={stats ? String(stats.pendingReservations) : dash}
-          hint="Requieren confirmación"
+          title="Pendientes de Confirmar"
+          value={data ? `${summary.pendingCount} (${money(summary.pendingRev)})` : dash}
+          hint="No incluidas en ingresos confirmados"
           icon={<Clock className="w-4 h-4" />}
           tone="bg-amber-50 text-amber-700"
         />
         <Kpi
-          title="Total huéspedes"
+          title="Huéspedes & Volumen"
           value={stats ? String(stats.totalGuests) : dash}
-          hint="En reservas no canceladas"
+          hint={
+            stats
+              ? `${stats.totalReservations} totales · ${summary.completedCount} completadas · ${summary.cancelledCount} canceladas`
+              : ''
+          }
           icon={<Users className="w-4 h-4" />}
           tone="bg-[#3f8f8a]/10 text-[#3f8f8a]"
         />
