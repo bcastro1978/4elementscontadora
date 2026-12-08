@@ -173,9 +173,10 @@ function CheckoutContent() {
     activeProperty.unitLabelKey
   )
 
+  const isReservationSubmitDisabled: boolean = true
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (isSubmitting || pricingLoading || !hostfullyData || !hostfullyData.canBook) {
+    if (isReservationSubmitDisabled || isSubmitting || pricingLoading || !hostfullyData || !hostfullyData.canBook) {
       return
     }
 
@@ -587,15 +588,11 @@ function CheckoutContent() {
                 <div>
                   <button
                     type="submit"
-                    disabled={
-                      isSubmitting ||
-                      pricingLoading ||
-                      !hostfullyData ||
-                      !hostfullyData.canBook
-                    }
-                    className={`bk-btn w-full ${isSubmitting ? 'busy' : ''}`}
+                    disabled
+                    aria-disabled="true"
+                    className="bk-btn w-full opacity-50 cursor-not-allowed"
                   >
-                    {isSubmitting ? bf.submittingBtn : bf.requestReservationBtn}{' '}
+                    {bf.requestReservationBtn}{' '}
                     <span className="ar">→</span>
                   </button>
                 </div>

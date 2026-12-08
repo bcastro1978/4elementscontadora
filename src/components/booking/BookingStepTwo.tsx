@@ -96,9 +96,10 @@ export function BookingStepTwo({
       ? pricing.nominalBasePrice
       : pricing.basePrice
 
+  const isReservationSubmitDisabled: boolean = true
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (isSubmitting) return
+    if (isReservationSubmitDisabled || isSubmitting) return
 
     const first = form.firstName.trim()
     const last = form.lastName.trim()
@@ -436,10 +437,11 @@ export function BookingStepTwo({
 
           <button
             type="submit"
-            disabled={isSubmitting}
-            className={`bk-btn bk-w ${isSubmitting ? 'busy' : ''}`}
+            disabled
+            aria-disabled="true"
+            className="bk-btn bk-w opacity-50 cursor-not-allowed"
           >
-            {isSubmitting ? bf.submittingBtn : bf.requestReservationBtn}{' '}
+            {bf.requestReservationBtn}{' '}
             <span className="ar">→</span>
           </button>
         </form>
