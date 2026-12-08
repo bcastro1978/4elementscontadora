@@ -165,8 +165,13 @@ export async function GET() {
     if (byLeadUid.has(lead.uid)) {
       const existing = byLeadUid.get(lead.uid)!
       existing.source = 'synced'
+      const hfChannel = prettyChannel(lead.channel || lead.source)
+      if (hfChannel) existing.channel = hfChannel
       if (lead.status === 'BOOKED' && existing.status === 'pending') {
         existing.status = mapHostfullyStatus(lead.status, lead.checkOutLocalDate, today)
+      }
+      if ((lead.totalAmount ?? 0) > 0 && existing.totalPrice <= 0) {
+        existing.totalPrice = lead.totalAmount ?? 0
       }
       continue
     }

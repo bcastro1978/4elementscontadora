@@ -653,94 +653,10 @@ async function fetchLeadsForProperty(
     if (rawLeads.length === 0) break
 
     for (const raw of rawLeads) {
-      if (String(raw.propertyUid || '') !== propertyUid) continue
+      const record = normalizeHostfullyLead(raw, propertyUid)
+      if (!record) continue
 
-      const status = String(raw.status || '').toUpperCase()
-      // Hostfully v3.2 expone el tipo en `type`; versiones previas en `leadType`
-      const leadType =
-        raw.type || raw.leadType
-          ? String(raw.type || raw.leadType).toUpperCase()
-          : null
-      const source = raw.source ? String(raw.source).toUpperCase() : null
-
-      // Omitir bloqueos internos / auto-propagados
-      if (
-        status === 'BLOCKED' ||
-        leadType === 'BLOCK' ||
-        source === 'HOSTFULLY_LINKED' ||
-        source === 'HOSTFULLY_ICAL'
-      ) {
-        continue
-      }
-
-      const g = (raw.guestInformation || {}) as Record<string, unknown>
-      const adults = Number(g.adultCount ?? g.adults ?? 0) || 0
-      const children = Number(g.childrenCount ?? g.children ?? 0) || 0
-      const guestInfo: HostfullyLeadRecord['guestInformation'] = {
-        firstName: asString(g.firstName),
-        lastName: asString(g.lastName),
-        email: asString(g.email),
-        phone:
-          asString(g.phoneNumber) ||
-          asString(g.cellPhoneNumber) ||
-          asString(g.phone),
-        adults: adults || undefined,
-        numberOfGuests:
-          Number(g.numberOfGuests) || adults + children || undefined,
-      }
-
-      const quoteOverrides = (raw.quoteOverrides || null) as
-        | HostfullyLeadRecord['quoteOverrides']
-        | null
-      const quoteObj = (raw.quote || null) as Record<string, unknown> | null
-
-      const checkIn =
-        typeof raw.checkInLocalDate === 'string'
-          ? raw.checkInLocalDate
-          : typeof raw.checkInLocalDateTime === 'string'
-            ? raw.checkInLocalDateTime.split('T')[0]
-            : null
-      const checkOut =
-        typeof raw.checkOutLocalDate === 'string'
-          ? raw.checkOutLocalDate
-          : typeof raw.checkOutLocalDateTime === 'string'
-            ? raw.checkOutLocalDateTime.split('T')[0]
-            : null
-
-      const totalCandidate =
-        Number(quoteOverrides?.totalPrice) ||
-        Number(quoteObj?.totalAmount) ||
-        Number(raw.totalAmount) ||
-        0
-
-      const meta = (raw.metadata || {}) as Record<string, unknown>
-
-      collected.push({
-        uid: String(raw.uid || ''),
-        propertyUid,
-        status: status || 'NEW',
-        leadType,
-        source,
-        channel: typeof raw.channel === 'string' ? raw.channel : null,
-        checkInLocalDate: checkIn,
-        checkOutLocalDate: checkOut,
-        guestInformation: guestInfo,
-        quoteOverrides,
-        totalAmount: totalCandidate > 0 ? totalCandidate : null,
-        currency:
-          String(quoteOverrides?.currency || quoteObj?.currency || 'USD') ||
-          'USD',
-        externalBookingId:
-          typeof raw.externalBookingId === 'string'
-            ? raw.externalBookingId
-            : null,
-        notes: typeof raw.notes === 'string' ? raw.notes : null,
-        createdUtcDateTime:
-          asString(meta.createdUtcDateTime) ||
-          asString(raw.createdUtcDateTime) ||
-          asString(raw.createdAt) ||
-          null,
-      })
+      collected.push(record)
 
       if (collected.length >= maxItems) break
     }
@@ -817,4 +733,126 @@ export async function fetchHostfullyLeads(options?: {
   }
 
   return leads
+}
+
+function normalizeHostfullyLead(
+  raw: Record<string, unknown>,
+  expectedPropertyUid?: string
+): HostfullyLeadRecord | null {
+  const propertyUid = String(raw.propertyUid || '')
+  if (!propertyUid) return null
+  if (expectedPropertyUid && propertyUid !== expectedPropertyUid) return null
+  if (!HOSTFULLY_SCOPED_UIDS.includes(propertyUid)) return null
+
+  const status = String(raw.status || '').toUpperCase()
+  const leadType =
+    raw.type || raw.leadType
+      ? String(raw.type || raw.leadType).toUpperCase()
+      : null
+  const source = raw.source ? String(raw.source).toUpperCase() : null
+
+  if (
+    status === 'BLOCKED' ||
+    leadType === 'BLOCK' ||
+    source === 'HOSTFULLY_LINKED' ||
+    source === 'HOSTFULLY_ICAL'
+  ) {
+    return null
+  }
+
+  const g = (raw.guestInformation || {}) as Record<string, unknown>
+  const adults = Number(g.adultCount ?? g.adults ?? 0) || 0
+  const children = Number(g.childrenCount ?? g.children ?? 0) || 0
+  const guestInfo: HostfullyLeadRecord['guestInformation'] = {
+    firstName: asString(g.firstName),
+    lastName: asString(g.lastName),
+    email: asString(g.email),
+    phone:
+      asString(g.phoneNumber) ||
+      asString(g.cellPhoneNumber) ||
+      asString(g.phone),
+    adults: adults || undefined,
+    numberOfGuests:
+      Number(g.numberOfGuests) || adults + children || undefined,
+  }
+
+  const quoteOverrides = (raw.quoteOverrides || null) as
+    | HostfullyLeadRecord['quoteOverrides']
+    | null
+  const quoteObj = (raw.quote || null) as Record<string, unknown> | null
+
+  const checkIn =
+    typeof raw.checkInLocalDate === 'string'
+      ? raw.checkInLocalDate
+      : typeof raw.checkInLocalDateTime === 'string'
+        ? raw.checkInLocalDateTime.split('T')[0]
+        : null
+  const checkOut =
+    typeof raw.checkOutLocalDate === 'string'
+      ? raw.checkOutLocalDate
+      : typeof raw.checkOutLocalDateTime === 'string'
+        ? raw.checkOutLocalDateTime.split('T')[0]
+        : null
+
+  const totalCandidate =
+    Number(quoteOverrides?.totalPrice) ||
+    Number(quoteObj?.totalAmount) ||
+    Number(raw.totalAmount) ||
+    0
+
+  const meta = (raw.metadata || {}) as Record<string, unknown>
+
+  return {
+    uid: String(raw.uid || ''),
+    propertyUid,
+    status: status || 'NEW',
+    leadType,
+    source,
+    channel: typeof raw.channel === 'string' ? raw.channel : null,
+    checkInLocalDate: checkIn,
+    checkOutLocalDate: checkOut,
+    guestInformation: guestInfo,
+    quoteOverrides,
+    totalAmount: totalCandidate > 0 ? totalCandidate : null,
+    currency:
+      String(quoteOverrides?.currency || quoteObj?.currency || 'USD') || 'USD',
+    externalBookingId:
+      typeof raw.externalBookingId === 'string' ? raw.externalBookingId : null,
+    notes: typeof raw.notes === 'string' ? raw.notes : null,
+    createdUtcDateTime:
+      asString(meta.createdUtcDateTime) ||
+      asString(raw.createdUtcDateTime) ||
+      asString(raw.createdAt) ||
+      null,
+  }
+}
+
+/**
+ * Obtiene un lead/reserva individual desde Hostfully v3.2 por UID,
+ * validando que pertenezca a las 7 propiedades de 4 Elements y completando el monto desde /orders.
+ */
+export async function fetchHostfullyLeadByUid(
+  leadUid: string
+): Promise<HostfullyLeadRecord | null> {
+  if (!isHostfullyConfigured() || !leadUid) return null
+
+  const res = await hfREST<
+    { lead?: Record<string, unknown> } & Record<string, unknown>
+  >(`/v3.2/leads/${encodeURIComponent(leadUid)}`)
+
+  const raw = res?.lead && typeof res.lead === 'object' ? res.lead : res
+  if (!raw || typeof raw !== 'object') return null
+
+  const record = normalizeHostfullyLead(raw)
+  if (!record) return null
+
+  if (!record.totalAmount && !ORDER_STATUSES_WITHOUT_AMOUNT.has(record.status)) {
+    const order = await fetchLeadOrderTotal(record.uid)
+    if (order) {
+      record.totalAmount = order.totalAmount
+      record.currency = order.currency
+    }
+  }
+
+  return record
 }
