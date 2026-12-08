@@ -256,3 +256,17 @@ ON CONFLICT (hostfully_uid) DO UPDATE SET
   bedrooms = EXCLUDED.bedrooms,
   max_guests = EXCLUDED.max_guests,
   updated_at = CURRENT_TIMESTAMP;
+
+-- 8. TABLA DE AUDITORÍA DE WEBHOOKS (WEBHOOK_LOGS)
+CREATE TABLE IF NOT EXISTS public.webhook_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  source VARCHAR(50) NOT NULL DEFAULT 'hostfully',
+  event_type VARCHAR(100) NOT NULL,
+  payload JSONB NOT NULL,
+  processing_status VARCHAR(30) NOT NULL DEFAULT 'success',
+  error_message TEXT,
+  processed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_webhook_logs_source_date ON public.webhook_logs(source, processed_at DESC);
+ALTER TABLE public.webhook_logs ENABLE ROW LEVEL SECURITY;

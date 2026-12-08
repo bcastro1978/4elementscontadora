@@ -5,6 +5,7 @@ import {
   markReservationCancelledInSupabase,
   syncHostfullyLeadsToSupabase,
 } from '@/lib/hostfully/sync-reservations'
+import { createAdminClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,6 +21,27 @@ function isAuthorizedWebhook(request: NextRequest): boolean {
   return headerSecret === secret || querySecret === secret
 }
 
+async function logWebhookEvent(
+  eventType: string,
+  payload: Record<string, unknown>,
+  status: 'success' | 'ignored' | 'error',
+  errorMessage?: string
+) {
+  try {
+    const supabase = createAdminClient()
+    await supabase.from('webhook_logs').insert({
+      source: 'hostfully',
+      event_type: eventType || 'UNKNOWN',
+      payload,
+      processing_status: status,
+      error_message: errorMessage || null,
+      processed_at: new Date().toISOString(),
+    })
+  } catch {
+    // Si la tabla webhook_logs aún no existe en Supabase, no interrumpir la sincronización
+  }
+}
+
 export async function GET() {
   return NextResponse.json({
     ok: true,
@@ -29,8 +51,8 @@ export async function GET() {
 }
 
 /**
- * Webhook receptor para eventos de Hostfully v3.2 (NEW_BOOKING, UPDATED_BOOKING, CANCELLED_BOOKING, etc.).
- * Consulta el lead autoritativo en Hostfully y lo sincroniza en `public.reservations` en Supabase.
+ * Webhook receptor para eventos de Hostfully v3.2 (NEW_BOOKING, BOOKING_UPDATED, BOOKING_CANCELLED, etc.).
+ * Registra auditoría en `webhook_logs`, consulta el lead autoritativo en Hostfully y lo sincroniza en `public.reservations`.
  */
 export async function POST(request: NextRequest) {
   if (!isAuthorizedWebhook(request)) {
@@ -58,26 +80,31 @@ export async function POST(request: NextRequest) {
     agencyUid &&
     agencyUid !== process.env.HOSTFULLY_AGENCY_UID
   ) {
+    await logWebhookEvent(eventType, body, 'ignored', 'agency_mismatch')
     return NextResponse.json({ ok: true, ignored: true, reason: 'agency_mismatch' })
   }
 
   if (propertyUid && !HOSTFULLY_SCOPED_UIDS.includes(propertyUid)) {
+    await logWebhookEvent(eventType, body, 'ignored', 'property_out_of_scope')
     return NextResponse.json({ ok: true, ignored: true, reason: 'property_out_of_scope' })
   }
 
   if (!leadUid) {
+    await logWebhookEvent(eventType, body, 'ignored', 'missing_lead_uid')
     return NextResponse.json({ ok: true, ignored: true, reason: 'missing_lead_uid', eventType })
   }
 
   try {
     if (eventType.includes('DELETED')) {
       await markReservationCancelledInSupabase(leadUid)
+      await logWebhookEvent(eventType, body, 'success')
       return NextResponse.json({ ok: true, action: 'cancelled', leadUid, eventType })
     }
 
     const lead = await fetchHostfullyLeadByUid(leadUid)
     if (!lead) {
       await markReservationCancelledInSupabase(leadUid)
+      await logWebhookEvent(eventType, body, 'success', 'lead_not_found_or_out_of_scope')
       return NextResponse.json({
         ok: true,
         action: 'ignored_or_cancelled',
@@ -87,6 +114,7 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await syncHostfullyLeadsToSupabase([lead])
+    await logWebhookEvent(eventType, body, 'success')
     return NextResponse.json({
       ok: true,
       eventType,
@@ -96,6 +124,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Webhook sync error'
     console.error('[Hostfully Webhook] Error:', message)
+    await logWebhookEvent(eventType, body, 'error', message)
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
