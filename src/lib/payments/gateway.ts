@@ -14,15 +14,20 @@ class PendingPaymentGateway implements PaymentGateway {
   }
 
   isConfigured(): boolean {
-    // Pasarela de pago explícitamente pendiente en esta fase (R2)
-    return false
+    return (
+      this.provider === 'stripe' && Boolean(process.env.STRIPE_SECRET_KEY?.trim())
+    )
   }
 
   getStatus(): PaymentGatewayStatus {
+    const stripeReady = this.isConfigured()
+    const isLiveKey = Boolean(
+      process.env.STRIPE_SECRET_KEY?.trim().startsWith('sk_live_')
+    )
     return {
-      provider: this.provider === 'pending' ? 'pending' : 'pending',
-      configured: false,
-      mode: 'pending',
+      provider: stripeReady ? 'stripe' : 'pending',
+      configured: stripeReady,
+      mode: stripeReady && isLiveKey ? 'live' : 'pending',
     }
   }
 

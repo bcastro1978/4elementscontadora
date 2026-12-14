@@ -173,10 +173,10 @@ function CheckoutContent() {
     activeProperty.unitLabelKey
   )
 
-  const isReservationSubmitDisabled: boolean = true
+  const cancelledParam = searchParams.get('cancelled') === '1'
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (isReservationSubmitDisabled || isSubmitting || pricingLoading || !hostfullyData || !hostfullyData.canBook) {
+    if (isSubmitting || pricingLoading || !hostfullyData || !hostfullyData.canBook) {
       return
     }
 
@@ -200,12 +200,11 @@ function CheckoutContent() {
       const trimmedPhone = phone.trim()
       const trimmedReq = specialRequests.trim()
 
-      const res = await fetch('/api/bookings/create', {
+      const res = await fetch('/api/payments/stripe/create-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           propertyUid: activeProperty.hostfullyUid,
-          villaKey: activeProperty.groupKey,
           checkIn,
           checkOut,
           guests,
@@ -220,7 +219,7 @@ function CheckoutContent() {
       })
 
       const data = await res.json().catch(() => null)
-      if (!res.ok || !data || !data.success) {
+      if (!res.ok || !data?.url) {
         let msg: string
         if (res.status === 422) {
           if (locale === 'es') {
@@ -249,20 +248,18 @@ function CheckoutContent() {
           }
         } else {
           msg =
-            locale === 'es' && typeof data?.error === 'string'
+            typeof data?.error === 'string'
               ? data.error
               : bf.errSubmitFailed
         }
         throw new Error(msg)
       }
 
-      setConfirmedData(data as BookingCreateResponse)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      window.location.href = data.url
     } catch (err: unknown) {
       setErrorMessage(
         err instanceof Error ? err.message : bf.errSubmitFailed
       )
-    } finally {
       setIsSubmitting(false)
     }
   }
@@ -575,24 +572,56 @@ function CheckoutContent() {
                   </label>
                 </div>
 
-                {/* Pending Payment Notice (no card inputs) */}
-                <div className="p-4 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] space-y-1">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#1d3a32]">
-                    {ck.paymentPendingTitle}
+                {/* Stripe Secure Checkout Notice */}
+                <div className="p-4 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] space-y-1.5">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#1d3a32] flex items-center justify-between gap-2">
+                    <span>
+                      {locale === 'es'
+                        ? 'Pago Seguro con Stripe (PCI-DSS)'
+                        : locale === 'pt'
+                          ? 'Pagamento Seguro com Stripe (PCI-DSS)'
+                          : 'Secure Payment with Stripe (PCI-DSS)'}
+                    </span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#1d3a32] text-white">
+                      SSL · 3D Secure
+                    </span>
                   </div>
                   <p className="text-xs text-[#5d6b66] leading-relaxed">
-                    {ck.paymentPendingDesc}
+                    {locale === 'es'
+                      ? 'Serás redirigido al checkout cifrado de Stripe. Tus datos de tarjeta nunca pasan por nuestros servidores.'
+                      : locale === 'pt'
+                        ? 'Você será redirecionado ao checkout criptografado da Stripe. Os dados do cartão nunca passam pelos nossos servidores.'
+                        : 'You will be redirected to Stripe’s encrypted checkout. Your card details never touch our servers.'}
                   </p>
+                  {cancelledParam && (
+                    <p className="text-xs font-medium text-[#b45309] pt-1">
+                      {locale === 'es'
+                        ? 'El pago fue cancelado. Puedes intentarlo nuevamente cuando estés listo.'
+                        : locale === 'pt'
+                          ? 'O pagamento foi cancelado. Você pode tentar novamente quando estiver pronto.'
+                          : 'Payment was cancelled. You can try again whenever you are ready.'}
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <button
                     type="submit"
-                    disabled
-                    aria-disabled="true"
-                    className="bk-btn w-full opacity-50 cursor-not-allowed"
+                    disabled={
+                      isSubmitting ||
+                      pricingLoading ||
+                      !hostfullyData ||
+                      !hostfullyData.canBook
+                    }
+                    className={`bk-btn w-full ${isSubmitting ? 'busy' : ''}`}
                   >
-                    {bf.requestReservationBtn}{' '}
+                    {isSubmitting
+                      ? bf.submittingBtn
+                      : locale === 'es'
+                        ? 'Pagar con Stripe'
+                        : locale === 'pt'
+                          ? 'Pagar com Stripe'
+                          : 'Pay with Stripe'}{' '}
                     <span className="ar">→</span>
                   </button>
                 </div>

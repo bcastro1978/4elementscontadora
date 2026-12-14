@@ -514,6 +514,23 @@ export async function createHostfullyLead(
   }
 }
 
+/**
+ * Actualiza el estado de un lead existente en Hostfully v3.2 (ej. PENDING -> BOOKED tras pago confirmado).
+ */
+export async function updateHostfullyLeadStatus(
+  leadUid: string,
+  status: 'BOOKED' | 'CANCELLED' | 'PENDING'
+): Promise<boolean> {
+  if (!isHostfullyConfigured() || !leadUid) return false
+
+  await hfREST(`/v3.2/leads/${encodeURIComponent(leadUid)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+    signal: AbortSignal.timeout(15000),
+  })
+  return true
+}
+
 export interface HostfullyLeadRecord {
   uid: string
   propertyUid: string
