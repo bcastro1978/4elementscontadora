@@ -407,13 +407,7 @@ export function BookingStepTwo({
             disabled={isSubmitting}
             className={`bk-btn bk-w ${isSubmitting ? 'busy' : ''}`}
           >
-            {isSubmitting
-              ? bf.submittingBtn
-              : locale === 'es'
-                ? 'Pagar con Stripe'
-                : locale === 'pt'
-                  ? 'Pagar com Stripe'
-                  : 'Pay with Stripe'}{' '}
+            {isSubmitting ? bf.submittingBtn : bf.requestReservationBtn}{' '}
             <span className="ar">→</span>
           </button>
         </form>
