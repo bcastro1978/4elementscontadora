@@ -79,10 +79,10 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    const reservationId = intent.metadata?.reservationId || ''
-    if (!reservationId) {
+    const reservationId = intent.metadata?.reservationId || undefined
+    if (!reservationId && !intent.metadata?.propertyUid) {
       return NextResponse.json(
-        { error: 'PaymentIntent sin reservationId en metadata' },
+        { error: 'PaymentIntent sin datos de reserva en metadata' },
         { status: 400 }
       )
     }
@@ -90,6 +90,8 @@ export async function POST(request: NextRequest) {
     const result = await confirmStripeReservation({
       reservationId,
       hostfullyLeadUid: intent.metadata?.hostfullyLeadUid || '',
+      paymentIntentId: intent.id,
+      metadata: intent.metadata,
       eventType: 'success_page.payment_intent_verify',
       auditPayload: {
         paymentIntentId: intent.id,
@@ -97,7 +99,7 @@ export async function POST(request: NextRequest) {
       },
     })
 
-    return NextResponse.json({ ok: true, paid: true, reservationId, ...result })
+    return NextResponse.json({ ok: true, paid: true, ...result })
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'Error verificando pago en Stripe'

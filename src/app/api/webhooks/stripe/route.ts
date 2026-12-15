@@ -102,15 +102,15 @@ export async function POST(request: NextRequest) {
 
     if (event.type === 'payment_intent.succeeded') {
       const intent = event.data.object as Stripe.PaymentIntent
-      const reservationId = intent.metadata?.reservationId || ''
+      const reservationId = intent.metadata?.reservationId || undefined
       const hostfullyLeadUid = intent.metadata?.hostfullyLeadUid || ''
 
-      if (!reservationId) {
+      if (!reservationId && !intent.metadata?.propertyUid) {
         await logStripeWebhook(
           event.type,
           { eventId: event.id, paymentIntentId: intent.id },
           'ignored',
-          'missing_reservation_id'
+          'missing_reservation_metadata'
         )
         return NextResponse.json({ ok: true, ignored: true })
       }
@@ -118,6 +118,8 @@ export async function POST(request: NextRequest) {
       const result = await confirmStripeReservation({
         reservationId,
         hostfullyLeadUid,
+        paymentIntentId: intent.id,
+        metadata: intent.metadata,
         eventType: event.type,
         auditPayload: {
           eventId: event.id,
@@ -127,7 +129,7 @@ export async function POST(request: NextRequest) {
         },
       })
 
-      return NextResponse.json({ ok: true, reservationId, ...result })
+      return NextResponse.json({ ok: true, ...result })
     }
 
     if (event.type === 'checkout.session.expired') {

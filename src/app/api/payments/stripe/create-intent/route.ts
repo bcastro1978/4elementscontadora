@@ -2,16 +2,15 @@ import crypto from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { HOSTFULLY_SCOPED_UIDS, PROPERTIES_INVENTORY } from '@/lib/constants/properties'
 import { getTodayYYYYMMDD, isValidYYYYMMDD } from '@/lib/date-utils'
-import { createHostfullyLead, isHostfullyConfigured } from '@/lib/hostfully/client'
 import { calculateDetailedPricing } from '@/lib/hostfully/pricing-service'
 import { getStripeClient, isStripeConfigured } from '@/lib/stripe/client'
-import { createAdminClient } from '@/lib/supabase/server'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
- * Crea un PaymentIntent embebido de Stripe (solo tarjeta, 100% del total)
- * recalculando tarifas en el servidor contra Hostfully y registrando pre-reserva.
+ * Paso 1 (estilo AcoModo): Valida disponibilidad y recalcula el 100% del precio
+ * en el servidor contra Hostfully, y crea el PaymentIntent en Stripe.
+ * NO crea lead en Hostfully ni registro en Supabase hasta que el pago sea exitoso.
  */
 export async function POST(request: NextRequest) {
   if (!isStripeConfigured()) {
@@ -106,79 +105,6 @@ export async function POST(request: NextRequest) {
     const reservationCode = `4EL-RES-${randomDigits}`
     const propInfo = PROPERTIES_INVENTORY.find((p) => p.hostfullyUid === propertyUid)
     const propertyName = propInfo?.name || '4 Elements Contadora'
-
-    const sanitizedNotes = [
-      `[Ref: ${reservationCode}]`,
-      specialRequests ? `Special requests: ${specialRequests}` : null,
-      `Stripe Card PaymentIntent (100%) | Total $${pricing.totalPrice} ${pricing.currency}`,
-    ]
-      .filter(Boolean)
-      .join(' | ')
-
-    let hostfullyLeadUid: string | null = null
-    if (isHostfullyConfigured()) {
-      try {
-        const leadRes = await createHostfullyLead({
-          propertyUid,
-          checkInDate: checkIn,
-          checkOutDate: checkOut,
-          firstName,
-          lastName,
-          email,
-          phone: phone || undefined,
-          guestsCount: guestsRaw,
-          status: 'PENDING',
-          quoteOverrides: {
-            totalPrice: pricing.totalPrice,
-            currency: pricing.currency,
-          },
-          externalBookingId: reservationCode,
-          referrer: 'website_stripe',
-          notes: sanitizedNotes,
-        })
-        hostfullyLeadUid = leadRes.leadUid
-      } catch (err) {
-        console.warn(
-          `[Stripe Intent] Hostfully lead skipped for ${reservationCode}:`,
-          err instanceof Error ? err.message : 'unknown error'
-        )
-      }
-    }
-
-    const supabase = createAdminClient()
-    const { data: inserted, error: dbError } = await supabase
-      .from('reservations')
-      .insert({
-        hostfully_uid: propertyUid,
-        hostfully_lead_uid: hostfullyLeadUid,
-        guest_name: `${firstName} ${lastName}`.trim(),
-        guest_email: email,
-        guest_phone: phone || null,
-        check_in_date: checkIn,
-        check_out_date: checkOut,
-        guests_count: guestsRaw,
-        nights_count: pricing.nights,
-        base_price: pricing.basePrice,
-        cleaning_fee: pricing.cleaningFee,
-        taxes: pricing.taxes,
-        service_fee: pricing.serviceFee,
-        total_price: pricing.totalPrice,
-        currency: (pricing.currency || 'USD').slice(0, 3).toUpperCase(),
-        status: 'pendiente',
-        payment_status: 'pendiente',
-        payment_method: 'stripe',
-        special_requests: `[Ref: ${reservationCode}]${specialRequests ? ` ${specialRequests}` : ''}`,
-      })
-      .select('id')
-      .single()
-
-    if (dbError || !inserted?.id) {
-      throw new Error(
-        `No se pudo registrar la reserva en Supabase: ${dbError?.message || 'sin ID'}`
-      )
-    }
-
-    const reservationId = String(inserted.id)
     const unitAmountCents = Math.round(pricing.totalPrice * 100)
     const stripe = getStripeClient()
 
@@ -189,16 +115,27 @@ export async function POST(request: NextRequest) {
         receipt_email: email,
         description: `${propertyName} · ${pricing.nights} noches (${checkIn} → ${checkOut}) · Ref ${reservationCode}`,
         metadata: {
-          reservationId,
           reservationCode,
-          hostfullyLeadUid: hostfullyLeadUid || '',
           propertyUid,
           checkIn,
           checkOut,
+          guests: String(guestsRaw),
+          nights: String(pricing.nights),
+          firstName: firstName.slice(0, 120),
+          lastName: lastName.slice(0, 120),
+          email: email.slice(0, 200),
+          phone: phone.slice(0, 50),
+          specialRequests: specialRequests.slice(0, 400),
+          basePrice: String(pricing.basePrice),
+          cleaningFee: String(pricing.cleaningFee),
+          taxes: String(pricing.taxes),
+          serviceFee: String(pricing.serviceFee),
+          totalPrice: String(pricing.totalPrice),
+          currency: (pricing.currency || 'USD').slice(0, 3).toUpperCase(),
         },
       },
       {
-        idempotencyKey: `pi_${reservationId}_${crypto.randomUUID().slice(0, 8)}`,
+        idempotencyKey: `pi_${propertyUid}_${checkIn}_${checkOut}_${crypto.randomUUID().slice(0, 8)}`,
       }
     )
 
@@ -206,19 +143,10 @@ export async function POST(request: NextRequest) {
       throw new Error('Stripe no devolvió client_secret.')
     }
 
-    await supabase
-      .from('reservations')
-      .update({
-        payment_status: 'checkout_iniciado',
-        special_requests: `[Ref: ${reservationCode}] [StripePI: ${intent.id}]${specialRequests ? ` ${specialRequests}` : ''}`,
-      })
-      .eq('id', reservationId)
-
     return NextResponse.json({
       ok: true,
       clientSecret: intent.client_secret,
       paymentIntentId: intent.id,
-      reservationId,
       reservationCode,
       amount: pricing.totalPrice,
       currency: pricing.currency,
