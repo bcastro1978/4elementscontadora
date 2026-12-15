@@ -1,17 +1,46 @@
 'use client'
 
-import React, { Suspense } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { CheckCircle, ShieldCheck, ArrowLeft } from 'lucide-react'
+import { CheckCircle, ShieldCheck, ArrowLeft, Loader2 } from 'lucide-react'
 import { useLanguage } from '@/context/language-context'
 
 function CheckoutSuccessContent() {
   const searchParams = useSearchParams()
   const { locale } = useLanguage()
   const ref = searchParams.get('ref') || '4EL-RES'
-  const sessionId =
-    searchParams.get('session_id') || searchParams.get('payment_intent') || ''
+  const rawSessionId = searchParams.get('session_id') || ''
+  const rawPaymentIntent = searchParams.get('payment_intent') || ''
+  const sessionId = rawSessionId || rawPaymentIntent
+  const [confirmState, setConfirmState] = useState<'verifying' | 'confirmed' | 'idle'>(
+    sessionId ? 'verifying' : 'idle'
+  )
+
+  useEffect(() => {
+    if (!rawSessionId && !rawPaymentIntent) return
+    let active = true
+    fetch('/api/payments/stripe/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...(rawSessionId ? { sessionId: rawSessionId } : {}),
+        ...(rawPaymentIntent ? { paymentIntentId: rawPaymentIntent } : {}),
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return
+        setConfirmState(data?.paid ? 'confirmed' : 'idle')
+      })
+      .catch(() => {
+        if (!active) return
+        setConfirmState('idle')
+      })
+    return () => {
+      active = false
+    }
+  }, [rawSessionId, rawPaymentIntent])
 
   return (
     <main className="min-h-screen bg-[#f3ebdd] px-4 py-16 sm:py-24 flex items-center justify-center">
@@ -50,6 +79,27 @@ function CheckoutSuccessContent() {
               {locale === 'es' ? 'Referencia:' : 'Reference:'}
             </span>
             <span className="font-mono font-bold text-[#1d3a32]">{ref}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-[#5d6b66]">
+              {locale === 'es' ? 'Estado:' : 'Status:'}
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-green-700">
+              {confirmState === 'verifying' && (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              )}
+              {confirmState === 'verifying'
+                ? locale === 'es'
+                  ? 'Verificando pago...'
+                  : 'Verifying payment...'
+                : confirmState === 'confirmed'
+                  ? locale === 'es'
+                    ? 'Confirmada y pagada'
+                    : 'Confirmed & Paid'
+                  : locale === 'es'
+                    ? 'Pago procesado'
+                    : 'Payment processed'}
+            </span>
           </div>
           {sessionId && (
             <div className="flex justify-between gap-4">

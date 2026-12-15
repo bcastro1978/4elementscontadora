@@ -1,31 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type Stripe from 'stripe'
-import { updateHostfullyLeadStatus } from '@/lib/hostfully/client'
 import { getStripeClient, isStripeConfigured } from '@/lib/stripe/client'
+import {
+  confirmStripeReservation,
+  logStripeWebhookEvent as logStripeWebhook,
+} from '@/lib/stripe/confirm-reservation'
 import { createAdminClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
-
-async function logStripeWebhook(
-  eventType: string,
-  payload: Record<string, unknown>,
-  status: 'success' | 'ignored' | 'error',
-  errorMessage?: string
-) {
-  try {
-    const supabase = createAdminClient()
-    await supabase.from('webhook_logs').insert({
-      source: 'stripe',
-      event_type: eventType,
-      payload,
-      processing_status: status,
-      error_message: errorMessage || null,
-      processed_at: new Date().toISOString(),
-    })
-  } catch {
-    // No bloquear el procesamiento si webhook_logs no responde
-  }
-}
 
 /**
  * Webhook oficial de Stripe.
@@ -103,59 +85,19 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ ok: true, ignored: true })
       }
 
-      // Idempotencia: verificar si ya fue confirmada/pagada
-      const { data: current } = await supabase
-        .from('reservations')
-        .select('id, status, payment_status, hostfully_lead_uid')
-        .eq('id', reservationId)
-        .maybeSingle()
-
-      if (current?.payment_status === 'pagado' && current?.status === 'confirmada') {
-        await logStripeWebhook(
-          event.type,
-          { eventId: event.id, reservationId, sessionId: session.id },
-          'ignored',
-          'already_paid_idempotent'
-        )
-        return NextResponse.json({ ok: true, idempotent: true, reservationId })
-      }
-
-      const { error: updateErr } = await supabase
-        .from('reservations')
-        .update({
-          status: 'confirmada',
-          payment_status: 'pagado',
-          payment_method: 'stripe',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', reservationId)
-
-      if (updateErr) {
-        throw new Error(`Supabase update error: ${updateErr.message}`)
-      }
-
-      const leadUidToConfirm =
-        hostfullyLeadUid || current?.hostfully_lead_uid || ''
-      if (leadUidToConfirm) {
-        try {
-          await updateHostfullyLeadStatus(leadUidToConfirm, 'BOOKED')
-        } catch (hfErr) {
-          console.warn(
-            `[Stripe Webhook] Hostfully BOOKED update warning (${leadUidToConfirm}):`,
-            hfErr instanceof Error ? hfErr.message : 'unknown'
-          )
-        }
-      }
-
-      await logStripeWebhook(event.type, {
-        eventId: event.id,
+      const result = await confirmStripeReservation({
         reservationId,
-        sessionId: session.id,
-        amountTotal: session.amount_total,
-        currency: session.currency,
-      }, 'success')
+        hostfullyLeadUid,
+        eventType: event.type,
+        auditPayload: {
+          eventId: event.id,
+          sessionId: session.id,
+          amountTotal: session.amount_total,
+          currency: session.currency,
+        },
+      })
 
-      return NextResponse.json({ ok: true, confirmed: true, reservationId })
+      return NextResponse.json({ ok: true, reservationId, ...result })
     }
 
     if (event.type === 'payment_intent.succeeded') {
@@ -173,58 +115,19 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ ok: true, ignored: true })
       }
 
-      const { data: current } = await supabase
-        .from('reservations')
-        .select('id, status, payment_status, hostfully_lead_uid')
-        .eq('id', reservationId)
-        .maybeSingle()
-
-      if (current?.payment_status === 'pagado' && current?.status === 'confirmada') {
-        await logStripeWebhook(
-          event.type,
-          { eventId: event.id, reservationId, paymentIntentId: intent.id },
-          'ignored',
-          'already_paid_idempotent'
-        )
-        return NextResponse.json({ ok: true, idempotent: true, reservationId })
-      }
-
-      const { error: updateErr } = await supabase
-        .from('reservations')
-        .update({
-          status: 'confirmada',
-          payment_status: 'pagado',
-          payment_method: 'stripe',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', reservationId)
-
-      if (updateErr) {
-        throw new Error(`Supabase update error: ${updateErr.message}`)
-      }
-
-      const leadUidToConfirm =
-        hostfullyLeadUid || current?.hostfully_lead_uid || ''
-      if (leadUidToConfirm) {
-        try {
-          await updateHostfullyLeadStatus(leadUidToConfirm, 'BOOKED')
-        } catch (hfErr) {
-          console.warn(
-            `[Stripe Webhook] Hostfully BOOKED update warning (${leadUidToConfirm}):`,
-            hfErr instanceof Error ? hfErr.message : 'unknown'
-          )
-        }
-      }
-
-      await logStripeWebhook(event.type, {
-        eventId: event.id,
+      const result = await confirmStripeReservation({
         reservationId,
-        paymentIntentId: intent.id,
-        amount: intent.amount_received,
-        currency: intent.currency,
-      }, 'success')
+        hostfullyLeadUid,
+        eventType: event.type,
+        auditPayload: {
+          eventId: event.id,
+          paymentIntentId: intent.id,
+          amount: intent.amount_received,
+          currency: intent.currency,
+        },
+      })
 
-      return NextResponse.json({ ok: true, confirmed: true, reservationId })
+      return NextResponse.json({ ok: true, reservationId, ...result })
     }
 
     if (event.type === 'checkout.session.expired') {
