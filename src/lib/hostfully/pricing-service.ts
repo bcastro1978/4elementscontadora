@@ -331,10 +331,9 @@ export async function calculateDetailedPricing(params: {
       currency = entry.pricing.currency
     }
 
-    const nightMinStay = entry?.availability?.minimumStayLength || dbMinStay
-    if (nightMinStay > maxMinStay) {
-      maxMinStay = nightMinStay
-    }
+    // Ignorar minimumStayLength diario (sincronizado desde PriceLabs);
+    // usar únicamente la estancia mínima base de la propiedad (Hostfully/Supabase).
+    const nightMinStay = dbMinStay
 
     const ownUnavailable = !entry || Boolean(entry.availability?.unavailable)
     const isCheckInRestricted =
