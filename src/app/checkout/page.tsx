@@ -18,7 +18,6 @@ import {
   isValidYYYYMMDD,
 } from '@/lib/date-utils'
 import {
-  ArrivingByOption,
   BookingCreateResponse,
   PricingBreakdown,
   formatUSD,
@@ -100,7 +99,6 @@ function CheckoutContent() {
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [arrivingBy, setArrivingBy] = useState<ArrivingByOption>('not_sure')
   const [specialRequests, setSpecialRequests] = useState('')
 
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -212,7 +210,6 @@ function CheckoutContent() {
           lastName: last,
           email: mail,
           ...(trimmedPhone ? { phone: trimmedPhone } : {}),
-          arrivingBy,
           ...(trimmedReq ? { specialRequests: trimmedReq } : {}),
           locale,
         }),
@@ -531,33 +528,6 @@ function CheckoutContent() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                     />
-                  </label>
-
-                  <label className="bk-fl sm:col-span-2">
-                    <span>{bf.arrivingByLabel}</span>
-                    <select
-                      name="arrivingBy"
-                      value={arrivingBy}
-                      onChange={(e) =>
-                        setArrivingBy(e.target.value as ArrivingByOption)
-                      }
-                    >
-                      <option value="not_sure">
-                        {bf.arrivingOptions.not_sure}
-                      </option>
-                      <option value="ferry_express">
-                        {bf.arrivingOptions.ferry_express}
-                      </option>
-                      <option value="charter_flight">
-                        {bf.arrivingOptions.charter_flight}
-                      </option>
-                      <option value="helicopter">
-                        {bf.arrivingOptions.helicopter}
-                      </option>
-                      <option value="private_yacht">
-                        {bf.arrivingOptions.private_yacht}
-                      </option>
-                    </select>
                   </label>
 
                   <label className="bk-fl sm:col-span-2">

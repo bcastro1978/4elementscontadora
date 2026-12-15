@@ -4,7 +4,6 @@ import React, { useState } from 'react'
 import { useLanguage } from '@/context/language-context'
 import { formatDateForDisplay } from '@/lib/date-utils'
 import {
-  ArrivingByOption,
   AvailabilityOption,
   AvailabilityUnit,
   BookingCreateResponse,
@@ -96,10 +95,9 @@ export function BookingStepTwo({
       ? pricing.nominalBasePrice
       : pricing.basePrice
 
-  const isReservationSubmitDisabled: boolean = true
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (isReservationSubmitDisabled || isSubmitting) return
+    if (isSubmitting) return
 
     const first = form.firstName.trim()
     const last = form.lastName.trim()
@@ -138,12 +136,11 @@ export function BookingStepTwo({
       const trimmedPhone = form.phone.trim()
       const trimmedRequests = form.specialRequests.trim()
 
-      const res = await fetch('/api/bookings/create', {
+      const res = await fetch('/api/payments/stripe/create-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           propertyUid,
-          villaKey: selectedOption.key,
           checkIn,
           checkOut,
           guests,
@@ -151,7 +148,6 @@ export function BookingStepTwo({
           lastName: last,
           email: mail,
           ...(trimmedPhone ? { phone: trimmedPhone } : {}),
-          arrivingBy: form.arrivingBy,
           ...(trimmedRequests ? { specialRequests: trimmedRequests } : {}),
           ...(trimmedPromo ? { promoCode: trimmedPromo } : {}),
           locale,
@@ -159,7 +155,7 @@ export function BookingStepTwo({
       })
 
       const data = await res.json().catch(() => null)
-      if (!res.ok || !data || !data.success) {
+      if (!res.ok || !data?.url) {
         if (res.status === 422) {
           if (locale === 'es') {
             setSubmitError(
@@ -190,23 +186,22 @@ export function BookingStepTwo({
           } else {
             setSubmitError(bf.errUnavailableDates)
           }
+          setIsSubmitting(false)
           return
         }
 
         const apiMessage =
           data && typeof data.error === 'string' && data.error.trim()
-            ? locale === 'es'
-              ? data.error
-              : bf.errSubmitFailed
+            ? data.error
             : bf.errSubmitFailed
         setSubmitError(apiMessage)
+        setIsSubmitting(false)
         return
       }
 
-      onSuccess(data as BookingCreateResponse)
+      window.location.href = data.url
     } catch {
       setSubmitError(bf.errSubmitFailed)
-    } finally {
       setIsSubmitting(false)
     }
   }
@@ -390,34 +385,6 @@ export function BookingStepTwo({
           </label>
 
           <label className="bk-fl bk-w">
-            <span>{bf.arrivingByLabel}</span>
-            <select
-              name="arrivingBy"
-              value={form.arrivingBy}
-              onChange={(e) =>
-                onFormChange({
-                  ...form,
-                  arrivingBy: e.target.value as ArrivingByOption,
-                })
-              }
-            >
-              <option value="not_sure">{bf.arrivingOptions.not_sure}</option>
-              <option value="ferry_express">
-                {bf.arrivingOptions.ferry_express}
-              </option>
-              <option value="charter_flight">
-                {bf.arrivingOptions.charter_flight}
-              </option>
-              <option value="helicopter">
-                {bf.arrivingOptions.helicopter}
-              </option>
-              <option value="private_yacht">
-                {bf.arrivingOptions.private_yacht}
-              </option>
-            </select>
-          </label>
-
-          <label className="bk-fl bk-w">
             <span>{bf.specialRequestsLabel}</span>
             <textarea
               name="specialRequests"
@@ -437,11 +404,16 @@ export function BookingStepTwo({
 
           <button
             type="submit"
-            disabled
-            aria-disabled="true"
-            className="bk-btn bk-w opacity-50 cursor-not-allowed"
+            disabled={isSubmitting}
+            className={`bk-btn bk-w ${isSubmitting ? 'busy' : ''}`}
           >
-            {bf.requestReservationBtn}{' '}
+            {isSubmitting
+              ? bf.submittingBtn
+              : locale === 'es'
+                ? 'Pagar con Stripe'
+                : locale === 'pt'
+                  ? 'Pagar com Stripe'
+                  : 'Pay with Stripe'}{' '}
             <span className="ar">→</span>
           </button>
         </form>
