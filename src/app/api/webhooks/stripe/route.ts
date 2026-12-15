@@ -158,6 +158,75 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, confirmed: true, reservationId })
     }
 
+    if (event.type === 'payment_intent.succeeded') {
+      const intent = event.data.object as Stripe.PaymentIntent
+      const reservationId = intent.metadata?.reservationId || ''
+      const hostfullyLeadUid = intent.metadata?.hostfullyLeadUid || ''
+
+      if (!reservationId) {
+        await logStripeWebhook(
+          event.type,
+          { eventId: event.id, paymentIntentId: intent.id },
+          'ignored',
+          'missing_reservation_id'
+        )
+        return NextResponse.json({ ok: true, ignored: true })
+      }
+
+      const { data: current } = await supabase
+        .from('reservations')
+        .select('id, status, payment_status, hostfully_lead_uid')
+        .eq('id', reservationId)
+        .maybeSingle()
+
+      if (current?.payment_status === 'pagado' && current?.status === 'confirmada') {
+        await logStripeWebhook(
+          event.type,
+          { eventId: event.id, reservationId, paymentIntentId: intent.id },
+          'ignored',
+          'already_paid_idempotent'
+        )
+        return NextResponse.json({ ok: true, idempotent: true, reservationId })
+      }
+
+      const { error: updateErr } = await supabase
+        .from('reservations')
+        .update({
+          status: 'confirmada',
+          payment_status: 'pagado',
+          payment_method: 'stripe',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', reservationId)
+
+      if (updateErr) {
+        throw new Error(`Supabase update error: ${updateErr.message}`)
+      }
+
+      const leadUidToConfirm =
+        hostfullyLeadUid || current?.hostfully_lead_uid || ''
+      if (leadUidToConfirm) {
+        try {
+          await updateHostfullyLeadStatus(leadUidToConfirm, 'BOOKED')
+        } catch (hfErr) {
+          console.warn(
+            `[Stripe Webhook] Hostfully BOOKED update warning (${leadUidToConfirm}):`,
+            hfErr instanceof Error ? hfErr.message : 'unknown'
+          )
+        }
+      }
+
+      await logStripeWebhook(event.type, {
+        eventId: event.id,
+        reservationId,
+        paymentIntentId: intent.id,
+        amount: intent.amount_received,
+        currency: intent.currency,
+      }, 'success')
+
+      return NextResponse.json({ ok: true, confirmed: true, reservationId })
+    }
+
     if (event.type === 'checkout.session.expired') {
       const session = event.data.object as Stripe.Checkout.Session
       const reservationId =

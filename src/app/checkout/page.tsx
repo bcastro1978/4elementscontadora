@@ -1,9 +1,14 @@
 'use client'
 
-import React, { Suspense, useEffect, useMemo, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { CreditCard, Landmark, ShieldCheck, Wallet } from 'lucide-react'
 import { useLanguage } from '@/context/language-context'
+import {
+  StripeCardSection,
+  type StripeCardConfirmHandle,
+} from '@/components/booking/StripeCardSection'
 import {
   PROPERTIES_INVENTORY,
   PropertyInventoryItem,
@@ -102,6 +107,11 @@ function CheckoutContent() {
   const [specialRequests, setSpecialRequests] = useState('')
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [paymentTab, setPaymentTab] = useState<'card' | 'paypal' | 'bank_transfer'>('card')
+  const stripeHandleRef = useRef<StripeCardConfirmHandle | null>(null)
+  const handleStripeReady = useCallback((handle: StripeCardConfirmHandle | null) => {
+    stripeHandleRef.current = handle
+  }, [])
   const [confirmedData, setConfirmedData] =
     useState<BookingCreateResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -198,7 +208,54 @@ function CheckoutContent() {
       const trimmedPhone = phone.trim()
       const trimmedReq = specialRequests.trim()
 
-      const res = await fetch('/api/payments/stripe/create-session', {
+      if (paymentTab === 'bank_transfer') {
+        const res = await fetch('/api/bookings/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            propertyUid: activeProperty.hostfullyUid,
+            villaKey: activeProperty.groupKey,
+            checkIn,
+            checkOut,
+            guests,
+            firstName: first,
+            lastName: last,
+            email: mail,
+            ...(trimmedPhone ? { phone: trimmedPhone } : {}),
+            ...(trimmedReq ? { specialRequests: trimmedReq } : {}),
+            paymentMethod: 'bank_transfer',
+            locale,
+          }),
+        })
+        const data = await res.json().catch(() => null)
+        if (!res.ok || !data || !data.success) {
+          throw new Error(
+            typeof data?.error === 'string' ? data.error : bf.errSubmitFailed
+          )
+        }
+        setConfirmedData(data as BookingCreateResponse)
+        setIsSubmitting(false)
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+
+      if (paymentTab === 'paypal') {
+        throw new Error(
+          locale === 'es'
+            ? 'PayPal requiere configurar las credenciales de comercio. Por favor usa Tarjeta de Crédito o Transferencia Bancaria.'
+            : 'PayPal requires merchant credentials. Please use Credit Card or Bank Transfer.'
+        )
+      }
+
+      if (!stripeHandleRef.current) {
+        throw new Error(
+          locale === 'es'
+            ? 'El formulario de tarjeta aún se está cargando. Intenta de nuevo en un segundo.'
+            : 'Card form is still loading. Please try again in a second.'
+        )
+      }
+
+      const res = await fetch('/api/payments/stripe/create-intent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -216,7 +273,7 @@ function CheckoutContent() {
       })
 
       const data = await res.json().catch(() => null)
-      if (!res.ok || !data?.url) {
+      if (!res.ok || !data?.clientSecret) {
         let msg: string
         if (res.status === 422) {
           if (locale === 'es') {
@@ -252,7 +309,19 @@ function CheckoutContent() {
         throw new Error(msg)
       }
 
-      window.location.href = data.url
+      const confirmed = await stripeHandleRef.current.confirmCard({
+        clientSecret: data.clientSecret,
+        billingName: `${first} ${last}`.trim(),
+        billingEmail: mail,
+      })
+
+      if (confirmed.error) {
+        throw new Error(confirmed.error)
+      }
+
+      router.push(
+        `/checkout/success?ref=${encodeURIComponent(data.reservationCode || '')}&payment_intent=${encodeURIComponent(confirmed.paymentIntentId || data.paymentIntentId || '')}`
+      )
     } catch (err: unknown) {
       setErrorMessage(
         err instanceof Error ? err.message : bf.errSubmitFailed
@@ -542,29 +611,136 @@ function CheckoutContent() {
                   </label>
                 </div>
 
-                {/* Stripe Secure Checkout Notice */}
-                <div className="p-4 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] space-y-1.5">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#1d3a32] flex items-center justify-between gap-2">
-                    <span>
+                {/* Payment Methods (Credit Card · PayPal · Bank Transfer) — 100% Total */}
+                <div className="space-y-4 pt-2 border-t border-[#e8dcc7]">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[#1d3a32]">
                       {locale === 'es'
-                        ? 'Pago Seguro con Stripe (PCI-DSS)'
+                        ? 'Detalles de pago (100% del total)'
                         : locale === 'pt'
-                          ? 'Pagamento Seguro com Stripe (PCI-DSS)'
-                          : 'Secure Payment with Stripe (PCI-DSS)'}
-                    </span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#1d3a32] text-white">
-                      SSL · 3D Secure
+                          ? 'Detalhes do pagamento (100% do total)'
+                          : 'Payment details (100% total)'}
+                    </h3>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#1d3a32]/10 text-[#1d3a32]">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#3f8f8a]" />
+                      PCI-DSS · SSL
                     </span>
                   </div>
-                  <p className="text-xs text-[#5d6b66] leading-relaxed">
-                    {locale === 'es'
-                      ? 'Serás redirigido al checkout cifrado de Stripe. Tus datos de tarjeta nunca pasan por nuestros servidores.'
-                      : locale === 'pt'
-                        ? 'Você será redirecionado ao checkout criptografado da Stripe. Os dados do cartão nunca passam pelos nossos servidores.'
-                        : 'You will be redirected to Stripe’s encrypted checkout. Your card details never touch our servers.'}
-                  </p>
+
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentTab('card')
+                        setErrorMessage(null)
+                      }}
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-xs font-semibold transition-all cursor-pointer ${
+                        paymentTab === 'card'
+                          ? 'border-[#1d3a32] bg-[#1d3a32]/5 text-[#1d3a32] ring-1 ring-[#1d3a32]'
+                          : 'border-[#dfd3be] bg-white text-[#5d6b66] hover:border-[#1d3a32]/40'
+                      }`}
+                    >
+                      <CreditCard className="w-4 h-4 shrink-0" />
+                      <span>
+                        {locale === 'es'
+                          ? 'Tarjeta'
+                          : locale === 'pt'
+                            ? 'Cartão'
+                            : 'Credit card'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentTab('paypal')
+                        setErrorMessage(null)
+                      }}
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-xs font-semibold transition-all cursor-pointer ${
+                        paymentTab === 'paypal'
+                          ? 'border-[#1d3a32] bg-[#1d3a32]/5 text-[#1d3a32] ring-1 ring-[#1d3a32]'
+                          : 'border-[#dfd3be] bg-white text-[#5d6b66] hover:border-[#1d3a32]/40'
+                      }`}
+                    >
+                      <Wallet className="w-4 h-4 shrink-0" />
+                      <span>PayPal</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentTab('bank_transfer')
+                        setErrorMessage(null)
+                      }}
+                      className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-xs font-semibold transition-all cursor-pointer ${
+                        paymentTab === 'bank_transfer'
+                          ? 'border-[#1d3a32] bg-[#1d3a32]/5 text-[#1d3a32] ring-1 ring-[#1d3a32]'
+                          : 'border-[#dfd3be] bg-white text-[#5d6b66] hover:border-[#1d3a32]/40'
+                      }`}
+                    >
+                      <Landmark className="w-4 h-4 shrink-0" />
+                      <span>
+                        {locale === 'es'
+                          ? 'Transferencia'
+                          : locale === 'pt'
+                            ? 'Transferência'
+                            : 'Bank transfer'}
+                      </span>
+                    </button>
+                  </div>
+
+                  {paymentTab === 'card' && (
+                    <div className="p-4 rounded-2xl bg-[#fbf7f0] border border-[#e8dcc7] space-y-3">
+                      <StripeCardSection
+                        locale={locale}
+                        onReadyHandle={handleStripeReady}
+                      />
+                      <p className="text-[11px] text-[#5d6b66] leading-relaxed">
+                        {locale === 'es'
+                          ? 'Pago seguro procesado directamente por Stripe. Se realizará el cobro del 100% al confirmar.'
+                          : locale === 'pt'
+                            ? 'Pagamento seguro processado diretamente pela Stripe. Cobrança de 100% na confirmação.'
+                            : 'Secure payment processed directly by Stripe. 100% of the total is charged upon confirmation.'}
+                      </p>
+                    </div>
+                  )}
+
+                  {paymentTab === 'paypal' && (
+                    <div className="p-4 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] space-y-1.5">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[#1d3a32]">
+                        PayPal
+                      </div>
+                      <p className="text-xs text-[#5d6b66] leading-relaxed">
+                        {locale === 'es'
+                          ? 'PayPal está en configuración de credenciales comerciales. Puedes completar tu reserva de inmediato con Tarjeta de Crédito o Transferencia Bancaria.'
+                          : locale === 'pt'
+                            ? 'O PayPal está aguardando credenciais comerciais. Você pode concluir sua reserva agora com Cartão ou Transferência Bancária.'
+                            : 'PayPal merchant credentials are pending setup. Please complete your reservation using Credit Card or Bank Transfer.'}
+                      </p>
+                    </div>
+                  )}
+
+                  {paymentTab === 'bank_transfer' && (
+                    <div className="p-4 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] space-y-1.5">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[#1d3a32]">
+                        {locale === 'es'
+                          ? 'Transferencia Bancaria (100% del total)'
+                          : locale === 'pt'
+                            ? 'Transferência Bancária (100% do total)'
+                            : 'Bank Transfer (100% total)'}
+                      </div>
+                      <p className="text-xs text-[#5d6b66] leading-relaxed">
+                        {locale === 'es'
+                          ? 'Tu reserva quedará registrada como pendiente y nuestro Concierge te enviará las instrucciones bancarias oficiales junto con tu código de confirmación.'
+                          : locale === 'pt'
+                            ? 'Sua reserva ficará registrada como pendente e nosso Concierge enviará os dados bancários oficiais com seu código de confirmação.'
+                            : 'Your reservation will be registered as pending and our Concierge will send the official bank wire instructions along with your confirmation code.'}
+                      </p>
+                    </div>
+                  )}
+
                   {cancelledParam && (
-                    <p className="text-xs font-medium text-[#b45309] pt-1">
+                    <p className="text-xs font-medium text-[#b45309]">
                       {locale === 'es'
                         ? 'El pago fue cancelado. Puedes intentarlo nuevamente cuando estés listo.'
                         : locale === 'pt'
@@ -578,12 +754,15 @@ function CheckoutContent() {
                   <button
                     type="submit"
                     disabled={
+                      paymentTab === 'paypal' ||
                       isSubmitting ||
                       pricingLoading ||
                       !hostfullyData ||
                       !hostfullyData.canBook
                     }
-                    className={`bk-btn w-full ${isSubmitting ? 'busy' : ''}`}
+                    className={`bk-btn w-full ${isSubmitting ? 'busy' : ''} ${
+                      paymentTab === 'paypal' ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
                   >
                     {isSubmitting ? bf.submittingBtn : bf.requestReservationBtn}{' '}
                     <span className="ar">→</span>

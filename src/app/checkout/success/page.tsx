@@ -10,7 +10,8 @@ function CheckoutSuccessContent() {
   const searchParams = useSearchParams()
   const { locale } = useLanguage()
   const ref = searchParams.get('ref') || '4EL-RES'
-  const sessionId = searchParams.get('session_id') || ''
+  const sessionId =
+    searchParams.get('session_id') || searchParams.get('payment_intent') || ''
 
   return (
     <main className="min-h-screen bg-[#f3ebdd] px-4 py-16 sm:py-24 flex items-center justify-center">
@@ -52,7 +53,7 @@ function CheckoutSuccessContent() {
           </div>
           {sessionId && (
             <div className="flex justify-between gap-4">
-              <span className="text-[#5d6b66] shrink-0">Stripe Session:</span>
+              <span className="text-[#5d6b66] shrink-0">Stripe ID:</span>
               <span className="font-mono text-[11px] text-[#1d3a32] truncate">
                 {sessionId}
               </span>

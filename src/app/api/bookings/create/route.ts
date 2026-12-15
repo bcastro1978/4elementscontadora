@@ -68,7 +68,14 @@ export async function POST(request: NextRequest) {
           : ''
     ).trim()
 
-    const arrivingBy = rawArrivingBy || (isLegacyCaller ? 'not_sure' : '')
+    const arrivingBy = rawArrivingBy || 'not_sure'
+    const requestedPaymentMethod =
+      typeof body.paymentMethod === 'string' &&
+      ['bank_transfer', 'paypal', 'pasarela_pendiente'].includes(
+        body.paymentMethod.trim()
+      )
+        ? body.paymentMethod.trim()
+        : 'pasarela_pendiente'
 
     const specialRequests =
       typeof body.specialRequests === 'string'
@@ -243,8 +250,8 @@ export async function POST(request: NextRequest) {
             currency: pricing.currency,
             status: 'pendiente',
             payment_status: 'pendiente',
-            payment_method: 'pasarela_pendiente',
-            special_requests: `[Ref: ${reservationCode}] [Arriving by: ${arrivingBy}]${specialRequests ? ` ${specialRequests}` : ''}`,
+            payment_method: requestedPaymentMethod,
+            special_requests: `[Ref: ${reservationCode}]${specialRequests ? ` ${specialRequests}` : ''}`,
           })
           .select('id')
           .single()
@@ -287,7 +294,7 @@ export async function POST(request: NextRequest) {
         hostfullyLeadUid,
         status: 'pendiente' as const,
         paymentStatus: 'pendiente' as const,
-        paymentMethod: 'pasarela_pendiente' as const,
+        paymentMethod: requestedPaymentMethod,
         paymentGatewayConfigured: gatewayStatus.configured,
         pricing,
       },
