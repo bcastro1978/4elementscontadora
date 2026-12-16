@@ -167,8 +167,33 @@ export async function GET() {
       existing.source = 'synced'
       const hfChannel = prettyChannel(lead.channel || lead.source)
       if (hfChannel) existing.channel = hfChannel
-      if (lead.status === 'BOOKED' && existing.status === 'pending') {
-        existing.status = mapHostfullyStatus(lead.status, lead.checkOutLocalDate, today)
+
+      const hfMapped = mapHostfullyStatus(lead.status, lead.checkOutLocalDate, today)
+      if (hfMapped === 'cancelled' && existing.status !== 'cancelled') {
+        existing.status = 'cancelled'
+        if (supabaseOk) {
+          createAdminClient()
+            .from('reservations')
+            .update({
+              status: 'cancelada',
+              payment_status: 'cancelado',
+              updated_at: new Date().toISOString(),
+            })
+            .eq('hostfully_lead_uid', lead.uid)
+            .then(() => undefined, () => undefined)
+        }
+      } else if (lead.status === 'BOOKED' && existing.status === 'pending') {
+        existing.status = hfMapped
+        if (supabaseOk) {
+          createAdminClient()
+            .from('reservations')
+            .update({
+              status: 'confirmada',
+              updated_at: new Date().toISOString(),
+            })
+            .eq('hostfully_lead_uid', lead.uid)
+            .then(() => undefined, () => undefined)
+        }
       }
       if ((lead.totalAmount ?? 0) > 0 && existing.totalPrice <= 0) {
         existing.totalPrice = lead.totalAmount ?? 0

@@ -39,7 +39,12 @@ export function mapLeadToReservationRow(lead: HostfullyLeadRecord) {
   )
   const totalPrice = Number(lead.totalAmount) > 0 ? Number(lead.totalAmount) : 0
   const dbStatus = mapLeadStatusToDb(lead.status)
-  const paymentStatus = dbStatus === 'confirmada' ? 'confirmado_pms' : 'pendiente'
+  const paymentStatus =
+    dbStatus === 'confirmada'
+      ? 'confirmado_pms'
+      : dbStatus === 'cancelada'
+        ? 'cancelado'
+        : 'pendiente'
   const refPrefix = lead.externalBookingId ? `[Ref: ${lead.externalBookingId}] ` : ''
   const specialRequests = `${refPrefix}${lead.notes || ''}`.trim() || null
 
