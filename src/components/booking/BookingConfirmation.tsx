@@ -3,6 +3,7 @@
 import React from 'react'
 import { useLanguage } from '@/context/language-context'
 import { formatDateForDisplay } from '@/lib/date-utils'
+import { BankTransferInstructions } from './BankTransferInstructions'
 import {
   AvailabilityOption,
   AvailabilityUnit,
@@ -146,7 +147,17 @@ export function BookingConfirmation({
           </div>
         </dl>
 
-        <p className="bk-meta">{bf.pendingPaymentNotice}</p>
+        {confirmation.paymentMethod === 'bank_transfer' ? (
+          <BankTransferInstructions
+            locale={locale}
+            amount={pricing.totalPrice}
+            currency={pricing.currency}
+            reservationCode={confirmation.reservationCode}
+            guestEmail={guestForm.email.trim()}
+          />
+        ) : (
+          <p className="bk-meta">{bf.pendingPaymentNotice}</p>
+        )}
 
         <div className="bk-done-actions">
           <a
@@ -155,7 +166,14 @@ export function BookingConfirmation({
             rel="noopener noreferrer"
             className="bk-btn"
           >
-            {t.checkout.whatsappButler} <span className="ar">→</span>
+            {confirmation.paymentMethod === 'bank_transfer'
+              ? locale === 'es'
+                ? 'Enviar comprobante por WhatsApp'
+                : locale === 'pt'
+                  ? 'Enviar comprovante pelo WhatsApp'
+                  : 'Send transfer receipt via WhatsApp'
+              : t.checkout.whatsappButler}{' '}
+            <span className="ar">→</span>
           </a>
           <button
             type="button"

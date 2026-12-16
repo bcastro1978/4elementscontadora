@@ -9,6 +9,7 @@ import {
   StripeCardSection,
   type StripeCardConfirmHandle,
 } from '@/components/booking/StripeCardSection'
+import { BankTransferInstructions } from '@/components/booking/BankTransferInstructions'
 import {
   PROPERTIES_INVENTORY,
   PropertyInventoryItem,
@@ -444,9 +445,21 @@ function CheckoutContent() {
               </div>
             </div>
 
-            <p className="text-xs text-[#5d6b66] mb-6 leading-relaxed bg-[#fbf7f0] p-4 rounded-xl border border-[#e8dcc7]">
-              {bf.pendingPaymentNotice}
-            </p>
+            {confirmedData.paymentMethod === 'bank_transfer' && finalPricing ? (
+              <div className="mb-6">
+                <BankTransferInstructions
+                  locale={locale}
+                  amount={finalPricing.totalPrice}
+                  currency={finalPricing.currency}
+                  reservationCode={reservationCode}
+                  guestEmail={email.trim()}
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-[#5d6b66] mb-6 leading-relaxed bg-[#fbf7f0] p-4 rounded-xl border border-[#e8dcc7]">
+                {bf.pendingPaymentNotice}
+              </p>
+            )}
 
             <div className="flex flex-col sm:flex-row gap-3">
               <a
@@ -455,7 +468,15 @@ function CheckoutContent() {
                 rel="noopener noreferrer"
                 className="flex-1 rounded-full bg-[#0f3a35] px-6 py-3.5 text-center text-sm font-semibold text-white shadow-sm hover:bg-[#1d3a32] transition-all flex items-center justify-center gap-2"
               >
-                <span>{ck.whatsappButler}</span>
+                <span>
+                  {confirmedData.paymentMethod === 'bank_transfer'
+                    ? locale === 'es'
+                      ? 'Enviar comprobante por WhatsApp'
+                      : locale === 'pt'
+                        ? 'Enviar comprovante pelo WhatsApp'
+                        : 'Send transfer receipt via WhatsApp'
+                    : ck.whatsappButler}
+                </span>
               </a>
               <Link
                 href="/"

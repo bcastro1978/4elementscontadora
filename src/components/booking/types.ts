@@ -106,7 +106,7 @@ export interface BookingCreateResponse {
   hostfullyLeadUid: string | null
   status: 'pendiente'
   paymentStatus: 'pendiente'
-  paymentMethod: 'pasarela_pendiente'
+  paymentMethod: 'bank_transfer' | 'paypal' | 'pasarela_pendiente'
   paymentGatewayConfigured: boolean
   pricing?: PricingBreakdown
 }
