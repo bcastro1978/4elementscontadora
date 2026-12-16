@@ -13,7 +13,7 @@ interface BankTransferInstructionsProps {
 }
 
 const BANK_DETAILS_TEXT =
-  '4 Elements Resorts inc Banco General S.A. (Panama) Cuenta de Ahorros 04-33-00-003958-9 SWIFT BAGEPAPA Isla Contadora Calle Urraca, Saboga, Panama YAPPY @contadora4elements ZELLE 3057997495 o elyons@ebdpanama.com Venmo elyons@ebdpanama.com Zelle y Venmo a/n Emanuel Lyons Morgan'
+  '4 Elements Resorts inc Banco General S.A. (Panama) Cuenta de Ahorros 04-33-00-003958-9 SWIFT BAGEPAPA Isla Contadora Calle Urraca, Saboga, Panama YAPPY @contadora4elements'
 
 export function BankTransferInstructions({
   locale,
@@ -115,14 +115,6 @@ export function BankTransferInstructions({
               Isla Contadora Calle Urraca, Saboga, Panama
               <br />
               <strong>YAPPY:</strong> @contadora4elements
-              <br />
-              <strong>ZELLE:</strong> 3057997495 o elyons@ebdpanama.com
-              <br />
-              <strong>Venmo:</strong> elyons@ebdpanama.com
-              <br />
-              <span className="text-[11px] text-[#5d6b66]">
-                Zelle y Venmo a/n Emanuel Lyons Morgan
-              </span>
             </p>
           </div>
           <button
