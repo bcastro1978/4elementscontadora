@@ -131,6 +131,10 @@ export interface Translations {
       fire: string
       air: string
       earth: string
+      air_upper: string
+      air_lower: string
+      earth_upper: string
+      earth_lower: string
     }
     villaDescs: {
       compound: string
@@ -138,6 +142,10 @@ export interface Translations {
       fire: string
       air: string
       earth: string
+      air_upper: string
+      air_lower: string
+      earth_upper: string
+      earth_lower: string
     }
     unitTitles: {
       airUpper: string
@@ -395,7 +403,7 @@ export const translations: Record<Locale, Translations> = {
       cleaningFeeLabel: 'Tarifa de limpieza',
       lodgingTaxLabel: 'Impuesto de hospedaje (10%)',
       totalLabel: 'Total',
-      conciergeNote: 'Incluye bebida de bienvenida, asistencia de mayordomo 24 horas y traslado desde el aeropuerto o muelle de la isla.',
+      conciergeNote: 'Incluye bebida de bienvenida y traslado desde el aeropuerto o muelle de la isla.',
       firstNameLabel: 'NOMBRE *',
       firstNamePlaceholder: 'Tu nombre',
       lastNameLabel: 'APELLIDO *',
@@ -416,7 +424,7 @@ export const translations: Record<Locale, Translations> = {
       specialRequestsPlaceholder: 'Celebraciones, necesidades dietéticas, hora de llegada...',
       requestReservationBtn: 'SOLICITAR RESERVA',
       submittingBtn: 'ENVIANDO SOLICITUD...',
-      pendingPaymentNotice: 'Sin cobro en línea hoy. La pasarela de pago está pendiente — nuestro conserje confirmará tu reserva y coordinará el pago directamente contigo.',
+      pendingPaymentNotice: 'Pago seguro del 100% en línea mediante Tarjeta de Crédito (Stripe) o PayPal con confirmación inmediata, o reserva pendiente mediante Transferencia Bancaria.',
       errRequiredNames: 'Completa tu nombre y apellido obligatorios.',
       errInvalidEmail: 'Ingresa un correo electrónico válido.',
       errSubmitFailed: 'No se pudo enviar la solicitud de reserva. Intenta de nuevo.',
@@ -425,7 +433,7 @@ export const translations: Record<Locale, Translations> = {
       doneTitle: 'Hemos recibido tu solicitud',
       doneCodeLabel: 'Código de Reserva',
       donePaymentBadge: 'Pago Pendiente · Seguimiento de Conserje',
-      doneBody: 'Gracias, {name}. Enviamos el resumen a {email} para {villa}. Nuestro equipo de mayordomo 24 horas y conserje te contactará pronto para coordinar el pago y los traslados en la isla.',
+      doneBody: 'Gracias, {name}. Enviamos el resumen a {email} para {villa}. Nuestro equipo de conserje te contactará pronto para coordinar la confirmación y los traslados en la isla.',
       doneNewSearch: 'Nueva Búsqueda',
       doneVillaLabel: 'Villa',
       doneStatusLabel: 'Estado de pago',
@@ -435,6 +443,10 @@ export const translations: Record<Locale, Translations> = {
         fire: 'Fire Villa',
         air: 'Air Suites / Flats',
         earth: 'Earth Suites / Flats',
+        air_upper: 'Air — Flat Superior',
+        air_lower: 'Air — Flat Inferior',
+        earth_upper: 'Earth — Flat Superior',
+        earth_lower: 'Earth — Flat Inferior',
       },
       villaDescs: {
         compound: 'Alquiler exclusivo de las 2 Villas privadas y 4 Flats independientes frente al Pacífico.',
@@ -442,6 +454,10 @@ export const translations: Record<Locale, Translations> = {
         fire: 'Villa de arquitectura balinesa con dos terrazas privadas y vista frontal a los atardeceres.',
         air: 'Suites elevadas e íntimas rodeadas de brisa marina y jardines de meditación.',
         earth: 'Santuarios en tonos orgánicos y piedra volcánica con acceso directo al entorno botánico.',
+        air_upper: 'Flat superior elevado con brisa marina, cama king, sofá cama artesanal y terraza privada.',
+        air_lower: 'Flat inferior frente al jardín tropical y la piscina principal, con terraza privada.',
+        earth_upper: 'Flat superior en tonos orgánicos y piedra volcánica con cama king y sofá cama artesanal.',
+        earth_lower: 'Flat inferior con acceso directo a jardines de meditación y terraza privada cubierta.',
       },
       unitTitles: {
         airUpper: 'Air — Flat Superior',
@@ -456,8 +472,8 @@ export const translations: Record<Locale, Translations> = {
       backToProperty: 'Regresar a la propiedad',
       title: 'Solicitar reserva',
       detailsHeading: 'Tus datos de reserva',
-      paymentPendingTitle: 'Pago coordinado por Conserje',
-      paymentPendingDesc: 'La conexión a la pasarela de pago se encuentra pendiente. No realizaremos ningún cargo en línea hoy; nuestro equipo confirmará la reserva y coordinará el pago directamente contigo.',
+      paymentPendingTitle: 'Opciones de pago seguro',
+      paymentPendingDesc: 'Paga el 100% en línea con Tarjeta de Crédito (Stripe) o PayPal para confirmar al instante, o elige Transferencia Bancaria para enviar tu comprobante al Concierge.',
       minStayTitle: 'Aviso de estancia mínima o disponibilidad',
       loadingRates: 'Consultando tarifas oficiales...',
       ratesUnavailable: 'No pudimos obtener tarifas disponibles para estas fechas. Prueba otras fechas o contáctanos.',
@@ -542,7 +558,6 @@ export const translations: Record<Locale, Translations> = {
       unitTag: 'Unidad Privada',
       highlights: [
         'Vista al mar',
-        'Mayordomo 24h',
         'Audio Harman Kardon',
         'Café Lavazza & Té',
         'Servicio de cortesía',
@@ -768,7 +783,7 @@ export const translations: Record<Locale, Translations> = {
           category: 'Reservas',
           question: '¿Cuál es el horario de check-in y cómo funcionan las tarifas y pagos?',
           answer:
-            'El check-in está disponible desde las 3:00 PM. Las tarifas se consultan en vivo e incluyen los descuentos vigentes configurados en nuestro sistema (estadía prolongada, reserva anticipada o última hora), limpieza e impuesto turístico del 10%. Actualmente las reservas se registran como solicitud directa sin cargo automático en línea y nuestro concierge coordina la confirmación y el pago contigo.',
+            'El check-in está disponible desde las 3:00 PM. Las tarifas se consultan en vivo e incluyen los descuentos vigentes configurados en nuestro sistema (estadía prolongada, reserva anticipada o última hora), limpieza e impuesto turístico del 10%. Puedes pagar el 100% en línea con Tarjeta de Crédito (Stripe) o PayPal para confirmar tu reserva al instante, o seleccionar Transferencia Bancaria para coordinar el comprobante con nuestro Concierge.',
         },
         {
           category: 'Eventos & Impacto',
@@ -899,7 +914,7 @@ export const translations: Record<Locale, Translations> = {
       cleaningFeeLabel: 'Cleaning fee',
       lodgingTaxLabel: 'Lodging tax (10%)',
       totalLabel: 'Total',
-      conciergeNote: 'Includes welcome drink, 24-hour butler assistance and transfer from the island airport or dock.',
+      conciergeNote: 'Includes welcome drink and transfer from the island airport or dock.',
       firstNameLabel: 'FIRST NAME *',
       firstNamePlaceholder: 'First name',
       lastNameLabel: 'LAST NAME *',
@@ -920,7 +935,7 @@ export const translations: Record<Locale, Translations> = {
       specialRequestsPlaceholder: 'Celebrations, dietary needs, arrival time...',
       requestReservationBtn: 'REQUEST RESERVATION',
       submittingBtn: 'SENDING REQUEST...',
-      pendingPaymentNotice: 'No online card charge today. Payment gateway connection is pending — our concierge will confirm your booking and coordinate payment directly.',
+      pendingPaymentNotice: 'Secure 100% online payment via Credit Card (Stripe) or PayPal with instant confirmation, or pending booking via Bank Transfer.',
       errRequiredNames: 'Please enter both your first name and last name.',
       errInvalidEmail: 'Please enter a valid email address.',
       errSubmitFailed: 'Could not submit reservation request. Please try again.',
@@ -929,7 +944,7 @@ export const translations: Record<Locale, Translations> = {
       doneTitle: 'Your request has been received',
       doneCodeLabel: 'Reservation Code',
       donePaymentBadge: 'Payment Pending · Concierge Follow-up',
-      doneBody: 'Thank you, {name}. We sent your summary to {email} for {villa}. Our 24-hour butler and concierge team will reach out shortly to coordinate payment and island transfers.',
+      doneBody: 'Thank you, {name}. We sent your summary to {email} for {villa}. Our concierge team will reach out shortly to coordinate your stay and island transfers.',
       doneNewSearch: 'New Search',
       doneVillaLabel: 'Villa',
       doneStatusLabel: 'Payment status',
@@ -939,6 +954,10 @@ export const translations: Record<Locale, Translations> = {
         fire: 'Fire Villa',
         air: 'Air Suites / Flats',
         earth: 'Earth Suites / Flats',
+        air_upper: 'Air — Upper Flat',
+        air_lower: 'Air — Lower Flat',
+        earth_upper: 'Earth — Upper Flat',
+        earth_lower: 'Earth — Lower Flat',
       },
       villaDescs: {
         compound: 'Private buyout of all 2 Villas and 4 independent Flats overlooking the Pacific.',
@@ -946,6 +965,10 @@ export const translations: Record<Locale, Translations> = {
         fire: 'Balinese-modern villa with two private terraces and front-row sunset views.',
         air: 'Elevated and intimate suites cooled by Pacific breezes above meditation gardens.',
         earth: 'Organic-toned volcanic stone sanctuaries with direct access to tropical gardens.',
+        air_upper: 'Elevated upper flat cooled by Pacific breezes with king bed, teak daybed and private terrace.',
+        air_lower: 'Ground-level flat overlooking the main pool and tropical gardens with private terrace.',
+        earth_upper: 'Organic-toned upper flat with volcanic stone finishes, king bed and handcrafted daybed.',
+        earth_lower: 'Ground-level sanctuary with direct access to meditation gardens and covered terrace.',
       },
       unitTitles: {
         airUpper: 'Air — Upper Flat',
@@ -960,8 +983,8 @@ export const translations: Record<Locale, Translations> = {
       backToProperty: 'Back to property',
       title: 'Request reservation',
       detailsHeading: 'Your reservation details',
-      paymentPendingTitle: 'Payment coordinated by Concierge',
-      paymentPendingDesc: 'Online payment gateway connection is pending. No card charge is made today — our concierge will confirm your stay and coordinate payment directly with you.',
+      paymentPendingTitle: 'Secure payment options',
+      paymentPendingDesc: 'Pay 100% online via Credit Card (Stripe) or PayPal for instant confirmation, or choose Bank Transfer to send your receipt to our Concierge.',
       minStayTitle: 'Minimum stay or availability notice',
       loadingRates: 'Fetching live rates...',
       ratesUnavailable: 'Rates are currently unavailable for these dates. Please try different dates or contact us.',
@@ -1046,7 +1069,6 @@ export const translations: Record<Locale, Translations> = {
       unitTag: 'Private Unit',
       highlights: [
         'Ocean view',
-        '24h butler',
         'Harman Kardon audio',
         'Lavazza & tea bar',
         'Turndown service',
@@ -1272,7 +1294,7 @@ export const translations: Record<Locale, Translations> = {
           category: 'Booking',
           question: 'What is the check-in time and how do rates and payments work?',
           answer:
-            'Check-in starts from 3:00 PM. Rates are fetched live from our booking system and automatically apply eligible length-of-stay, early-bird, or last-minute discounts, plus cleaning fee and the 10% lodging tax. Bookings are currently submitted as direct requests with no automatic online charge—our concierge confirms availability and coordinates payment directly with you.',
+            'Check-in starts from 3:00 PM. Rates are fetched live from our booking system and automatically apply eligible length-of-stay, early-bird, or last-minute discounts, plus cleaning fee and the 10% lodging tax. You can pay 100% online via Credit Card (Stripe) or PayPal for instant confirmation, or choose Bank Transfer to submit your wire receipt with our Concierge.',
         },
         {
           category: 'Events & Impact',
@@ -1403,7 +1425,7 @@ export const translations: Record<Locale, Translations> = {
       cleaningFeeLabel: 'Taxa de limpeza',
       lodgingTaxLabel: 'Imposto de hospedagem (10%)',
       totalLabel: 'Total',
-      conciergeNote: 'Inclui bebida de boas-vindas, assistência de mordomo 24 horas e traslado do aeroporto ou cais da ilha.',
+      conciergeNote: 'Inclui bebida de boas-vindas e traslado do aeroporto ou cais da ilha.',
       firstNameLabel: 'NOME *',
       firstNamePlaceholder: 'Seu nome',
       lastNameLabel: 'SOBRENOME *',
@@ -1424,7 +1446,7 @@ export const translations: Record<Locale, Translations> = {
       specialRequestsPlaceholder: 'Celebrações, preferências alimentares, horário de chegada...',
       requestReservationBtn: 'SOLICITAR RESERVA',
       submittingBtn: 'ENVIANDO SOLICITAÇÃO...',
-      pendingPaymentNotice: 'Sem cobrança online hoje. A conexão com o gateway de pagamento está pendente — nosso concierge confirmará sua reserva e coordenará o pagamento diretamente com você.',
+      pendingPaymentNotice: 'Pagamento seguro de 100% on-line via Cartão de Crédito (Stripe) ou PayPal com confirmação imediata, ou reserva pendente via Transferência Bancária.',
       errRequiredNames: 'Preencha seu nome e sobrenome obrigatórios.',
       errInvalidEmail: 'Insira um e-mail válido.',
       errSubmitFailed: 'Não foi possível enviar a solicitação de reserva. Tente novamente.',
@@ -1433,7 +1455,7 @@ export const translations: Record<Locale, Translations> = {
       doneTitle: 'Sua solicitação foi recebida',
       doneCodeLabel: 'Código da Reserva',
       donePaymentBadge: 'Pagamento Pendente · Acompanhamento do Concierge',
-      doneBody: 'Obrigado, {name}. Enviamos o resumo para {email} referente à {villa}. Nossa equipe de mordomo 24 horas e concierge entrará em contato em breve para coordenar o pagamento e os traslados.',
+      doneBody: 'Obrigado, {name}. Enviamos o resumo para {email} referente à {villa}. Nossa equipe de concierge entrará em contato em breve para coordenar sua estadia e os traslados.',
       doneNewSearch: 'Nova Busca',
       doneVillaLabel: 'Villa',
       doneStatusLabel: 'Status do pagamento',
@@ -1443,6 +1465,10 @@ export const translations: Record<Locale, Translations> = {
         fire: 'Fire Villa',
         air: 'Air Suítes / Flats',
         earth: 'Earth Suítes / Flats',
+        air_upper: 'Air — Flat Superior',
+        air_lower: 'Air — Flat Inferior',
+        earth_upper: 'Earth — Flat Superior',
+        earth_lower: 'Earth — Flat Inferior',
       },
       villaDescs: {
         compound: 'Reserva exclusiva de todas as 2 Villas privadas e 4 Flats independentes frente ao Pacífico.',
@@ -1450,6 +1476,10 @@ export const translations: Record<Locale, Translations> = {
         fire: 'Villa de arquitetura balinesa com dois terraços privados e vista privilegiada do pôr do sol.',
         air: 'Suítes elevadas e intimistas com brisa marinha e vista para os jardins de meditação.',
         earth: 'Santuários em tons orgânicos e pedra vulcânica com acesso direto ao jardim tropical.',
+        air_upper: 'Flat superior elevado com brisa marinha, cama king, sofá-cama e terraço privativo.',
+        air_lower: 'Flat térreo com vista para a piscina principal e jardins tropicais.',
+        earth_upper: 'Flat superior em tons orgânicos e pedra vulcânica com cama king e sofá-cama.',
+        earth_lower: 'Flat térreo com acesso direto aos jardins de meditação e terraço coberto.',
       },
       unitTitles: {
         airUpper: 'Air — Flat Superior',
@@ -1464,8 +1494,8 @@ export const translations: Record<Locale, Translations> = {
       backToProperty: 'Voltar à propriedade',
       title: 'Solicitar reserva',
       detailsHeading: 'Seus dados de reserva',
-      paymentPendingTitle: 'Pagamento coordenado pelo Concierge',
-      paymentPendingDesc: 'A conexão com o gateway de pagamento está pendente. Nenhuma cobrança online é feita hoje; nossa equipe confirmará a estadia e coordenará o pagamento diretamente com você.',
+      paymentPendingTitle: 'Opções de pagamento seguro',
+      paymentPendingDesc: 'Pague 100% on-line com Cartão de Crédito (Stripe) ou PayPal para confirmar na hora, ou escolha Transferência Bancária para enviar o comprovante ao Concierge.',
       minStayTitle: 'Aviso de estadia mínima ou disponibilidade',
       loadingRates: 'Consultando tarifas oficiais...',
       ratesUnavailable: 'Não foi possível obter tarifas disponíveis para estas datas. Tente outras datas ou fale conosco.',
@@ -1550,7 +1580,6 @@ export const translations: Record<Locale, Translations> = {
       unitTag: 'Unidade Privada',
       highlights: [
         'Vista para o mar',
-        'Mordomo 24h',
         'Áudio Harman Kardon',
         'Café Lavazza & Chá',
         'Serviço noturno',
@@ -1776,7 +1805,7 @@ export const translations: Record<Locale, Translations> = {
           category: 'Reservas',
           question: 'Qual é o horário de check-in e como funcionam tarifas e pagamentos?',
           answer:
-            'O check-in é a partir das 3:00 PM. As tarifas são consultadas em tempo real e aplicam automaticamente descontos elegíveis (estadia prolongada, reserva antecipada ou última hora), taxa de limpeza e imposto turístico de 10%. Atualmente as reservas são registradas como solicitação direta sem cobrança automática on-line, e nosso concierge coordena a confirmação e o pagamento com você.',
+            'O check-in é a partir das 3:00 PM. As tarifas são consultadas em tempo real e aplicam automaticamente descontos elegíveis (estadia prolongada, reserva antecipada ou última hora), taxa de limpeza e imposto turístico de 10%. Você pode pagar 100% on-line com Cartão de Crédito (Stripe) ou PayPal para confirmar na hora, ou escolher Transferência Bancária para enviar o comprovante ao nosso Concierge.',
         },
         {
           category: 'Eventos & Impacto',

@@ -73,21 +73,7 @@ export function BookingStepTwo({
     ? selectedUnit.propertyUid
     : selectedOption.propertyUid
 
-  const resolveDisplayTitle = () => {
-    if (selectedOption.key === 'air' && selectedUnit) {
-      return selectedUnit.labelKey === 'upper'
-        ? bf.unitTitles.airUpper
-        : bf.unitTitles.airLower
-    }
-    if (selectedOption.key === 'earth' && selectedUnit) {
-      return selectedUnit.labelKey === 'upper'
-        ? bf.unitTitles.earthUpper
-        : bf.unitTitles.earthLower
-    }
-    return bf.villaNames[selectedOption.key]
-  }
-
-  const villaTitle = resolveDisplayTitle()
+  const villaTitle = bf.villaNames[selectedOption.key]
   const villaPhoto = resolveVillaImage(selectedOption.key, selectedUnit?.labelKey)
 
   const checkInText = formatDateForDisplay(checkIn, locale, {
@@ -107,9 +93,10 @@ export function BookingStepTwo({
       ? pricing.nominalBasePrice
       : pricing.basePrice
 
+  const isReservationSubmitDisabled: boolean = true
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (isSubmitting) return
+    if (isReservationSubmitDisabled || isSubmitting) return
 
     const first = form.firstName.trim()
     const last = form.lastName.trim()
@@ -182,12 +169,29 @@ export function BookingStepTwo({
       }
 
       if (paymentTab === 'paypal') {
-        setSubmitError(
-          locale === 'es'
-            ? 'PayPal requiere credenciales comerciales. Usa Tarjeta o Transferencia Bancaria.'
-            : 'PayPal requires merchant credentials. Please use Credit Card or Bank Transfer.'
-        )
-        setIsSubmitting(false)
+        const ppRes = await fetch('/api/payments/paypal/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            propertyUid,
+            checkIn,
+            checkOut,
+            guests,
+            firstName: first,
+            lastName: last,
+            email: mail,
+            ...(trimmedPhone ? { phone: trimmedPhone } : {}),
+            ...(trimmedRequests ? { specialRequests: trimmedRequests } : {}),
+            ...(trimmedPromo ? { promoCode: trimmedPromo } : {}),
+          }),
+        })
+        const ppData = (await ppRes.json().catch(() => null)) as
+          | { ok?: boolean; approveUrl?: string; error?: string }
+          | null
+        if (!ppRes.ok || !ppData?.approveUrl) {
+          throw new Error(ppData?.error || bf.errSubmitFailed)
+        }
+        window.location.assign(ppData.approveUrl)
         return
       }
 
@@ -565,8 +569,10 @@ export function BookingStepTwo({
             {paymentTab === 'paypal' && (
               <div className="p-3.5 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] text-xs text-[#5d6b66]">
                 {locale === 'es'
-                  ? 'PayPal está pendiente de credenciales comerciales. Puedes completar tu reserva con Tarjeta o Transferencia Bancaria.'
-                  : 'PayPal merchant credentials are pending. Please use Credit Card or Bank Transfer.'}
+                  ? 'Serás redirigido de forma segura a PayPal para completar el pago del 100% y confirmar tu reserva al instante.'
+                  : locale === 'pt'
+                    ? 'Você será redirecionado com segurança ao PayPal para pagar 100% e confirmar sua reserva na hora.'
+                    : 'You will be securely redirected to PayPal to complete the 100% payment and confirm your reservation instantly.'}
               </div>
             )}
 
@@ -587,12 +593,11 @@ export function BookingStepTwo({
 
           <button
             type="submit"
-            disabled={paymentTab === 'paypal' || isSubmitting}
-            className={`bk-btn bk-w ${isSubmitting ? 'busy' : ''} ${
-              paymentTab === 'paypal' ? 'opacity-50 cursor-not-allowed' : ''
-            }`}
+            disabled
+            aria-disabled="true"
+            className="bk-btn bk-w opacity-50 cursor-not-allowed"
           >
-            {isSubmitting ? bf.submittingBtn : bf.requestReservationBtn}{' '}
+            {bf.requestReservationBtn}{' '}
             <span className="ar">→</span>
           </button>
         </form>

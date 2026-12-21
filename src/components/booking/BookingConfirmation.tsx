@@ -40,19 +40,7 @@ export function BookingConfirmation({
 
   const pricing = confirmation.pricing || selectedUnit?.pricing || selectedOption.pricing
 
-  const villaTitle = (() => {
-    if (selectedOption.key === 'air' && selectedUnit) {
-      return selectedUnit.labelKey === 'upper'
-        ? bf.unitTitles.airUpper
-        : bf.unitTitles.airLower
-    }
-    if (selectedOption.key === 'earth' && selectedUnit) {
-      return selectedUnit.labelKey === 'upper'
-        ? bf.unitTitles.earthUpper
-        : bf.unitTitles.earthLower
-    }
-    return bf.villaNames[selectedOption.key]
-  })()
+  const villaTitle = bf.villaNames[selectedOption.key]
 
   const fullName = `${guestForm.firstName.trim()} ${guestForm.lastName.trim()}`.trim()
   const bodyCopy = bf.doneBody

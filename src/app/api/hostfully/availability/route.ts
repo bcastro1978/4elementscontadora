@@ -25,8 +25,10 @@ const VALID_FILTERS = new Set<string>([
   'compound',
   'water',
   'fire',
-  'air',
-  'earth',
+  'air_upper',
+  'air_lower',
+  'earth_upper',
+  'earth_lower',
 ])
 
 export async function POST(request: NextRequest) {
@@ -123,70 +125,7 @@ export async function POST(request: NextRequest) {
 
     const options = await Promise.all(
       groupsToEvaluate.map(async (group) => {
-        if (group.key === 'air' || group.key === 'earth') {
-          const flats = group.uids.map(
-            (uid) =>
-              PROPERTIES_INVENTORY.find((p) => p.hostfullyUid === uid)!
-          )
-
-          const flatPricings: PricingBreakdown[] = await Promise.all(
-            flats.map((flat) =>
-              calculateDetailedPricing({
-                propertyUid: flat.hostfullyUid,
-                checkIn,
-                checkOut,
-                guests,
-                calendarsMap,
-              })
-            )
-          )
-
-          const units = flats.map((flat, idx) => {
-            const p = flatPricings[idx]
-            return {
-              propertyUid: flat.hostfullyUid,
-              labelKey: flat.unitLabelKey!,
-              maxPax: p.maxPax,
-              available: p.available,
-              canBook: p.canBook,
-              ...(p.unavailableReason ? { reason: p.unavailableReason } : {}),
-              pricing: p,
-            }
-          })
-
-          // Solo incluir en availableUnitUids las unidades disponibles que además soportan los huéspedes solicitados
-          const availableUnitUids = units
-            .filter((u) => u.available && guests <= u.maxPax)
-            .map((u) => u.propertyUid)
-
-          const selectedUnit =
-            units.find((u) => u.canBook) ??
-            units.find((u) => u.available && guests <= u.maxPax) ??
-            units.find((u) => guests <= u.maxPax) ??
-            units[0]
-
-          const groupMaxPax = Math.max(...units.map((u) => u.maxPax))
-          const anyCanBook = units.some((u) => u.canBook)
-          const anyFitsAndAvailable = availableUnitUids.length > 0
-
-          return {
-            key: group.key,
-            propertyUid: selectedUnit.propertyUid,
-            availableUnitUids,
-            units,
-            maxPax: groupMaxPax,
-            available: anyFitsAndAvailable,
-            canBook: anyCanBook,
-            ...(selectedUnit.pricing.unavailableReason && !anyCanBook
-              ? { unavailableReason: selectedUnit.pricing.unavailableReason }
-              : {}),
-            minStay: selectedUnit.pricing.minStay,
-            pricing: selectedUnit.pricing,
-            source: selectedUnit.pricing.source,
-          }
-        }
-
-        // Single-UID options: compound, water, fire
+        // Single-UID options: all 7 individual properties
         const uid = group.uids[0]
         const pricing = await calculateDetailedPricing({
           propertyUid: uid,

@@ -10,23 +10,32 @@ function CheckoutSuccessContent() {
   const searchParams = useSearchParams()
   const { locale } = useLanguage()
   const ref = searchParams.get('ref') || '4EL-RES'
+  const provider = searchParams.get('provider') || 'stripe'
   const rawSessionId = searchParams.get('session_id') || ''
   const rawPaymentIntent = searchParams.get('payment_intent') || ''
-  const sessionId = rawSessionId || rawPaymentIntent
+  const paypalToken = provider === 'paypal' ? searchParams.get('token') || '' : ''
+  const sessionId = rawSessionId || rawPaymentIntent || paypalToken
   const [confirmState, setConfirmState] = useState<'verifying' | 'confirmed' | 'idle'>(
     sessionId ? 'verifying' : 'idle'
   )
 
   useEffect(() => {
-    if (!rawSessionId && !rawPaymentIntent) return
+    if (!rawSessionId && !rawPaymentIntent && !paypalToken) return
     let active = true
-    fetch('/api/payments/stripe/confirm', {
+    const endpoint = paypalToken
+      ? '/api/payments/paypal/capture'
+      : '/api/payments/stripe/confirm'
+    const payload = paypalToken
+      ? { orderId: paypalToken }
+      : {
+          ...(rawSessionId ? { sessionId: rawSessionId } : {}),
+          ...(rawPaymentIntent ? { paymentIntentId: rawPaymentIntent } : {}),
+        }
+
+    fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...(rawSessionId ? { sessionId: rawSessionId } : {}),
-        ...(rawPaymentIntent ? { paymentIntentId: rawPaymentIntent } : {}),
-      }),
+      body: JSON.stringify(payload),
     })
       .then((res) => res.json())
       .then((data) => {
@@ -40,7 +49,7 @@ function CheckoutSuccessContent() {
     return () => {
       active = false
     }
-  }, [rawSessionId, rawPaymentIntent])
+  }, [rawSessionId, rawPaymentIntent, paypalToken])
 
   return (
     <main className="min-h-screen bg-[#f3ebdd] px-4 py-16 sm:py-24 flex items-center justify-center">
@@ -65,11 +74,17 @@ function CheckoutSuccessContent() {
                 : 'Thank you for your reservation!'}
           </h1>
           <p className="text-sm text-[#5d6b66] leading-relaxed">
-            {locale === 'es'
-              ? 'Tu pago fue procesado de forma segura por Stripe. Nuestro sistema confirma tu estancia automáticamente al validar la notificación oficial.'
-              : locale === 'pt'
-                ? 'Seu pagamento foi processado com segurança pela Stripe. Nosso sistema confirma sua estadia automaticamente ao validar a notificação oficial.'
-                : 'Your payment was securely processed by Stripe. Our system confirms your stay automatically upon validating the official payment notification.'}
+            {provider === 'paypal'
+              ? locale === 'es'
+                ? 'Tu pago fue procesado de forma segura por PayPal. Nuestro sistema confirma tu estancia automáticamente al validar la transacción.'
+                : locale === 'pt'
+                  ? 'Seu pagamento foi processado com segurança pelo PayPal. Nosso sistema confirma sua estadia automaticamente ao validar a transação.'
+                  : 'Your payment was securely processed by PayPal. Our system confirms your stay automatically upon validating the transaction.'
+              : locale === 'es'
+                ? 'Tu pago fue procesado de forma segura por Stripe. Nuestro sistema confirma tu estancia automáticamente al validar la notificación oficial.'
+                : locale === 'pt'
+                  ? 'Seu pagamento foi processado com segurança pela Stripe. Nosso sistema confirma sua estadia automaticamente ao validar a notificação oficial.'
+                  : 'Your payment was securely processed by Stripe. Our system confirms your stay automatically upon validating the official payment notification.'}
           </p>
         </div>
 
@@ -103,7 +118,9 @@ function CheckoutSuccessContent() {
           </div>
           {sessionId && (
             <div className="flex justify-between gap-4">
-              <span className="text-[#5d6b66] shrink-0">Stripe ID:</span>
+              <span className="text-[#5d6b66] shrink-0">
+                {provider === 'paypal' ? 'PayPal Order ID:' : 'Stripe ID:'}
+              </span>
               <span className="font-mono text-[11px] text-[#1d3a32] truncate">
                 {sessionId}
               </span>

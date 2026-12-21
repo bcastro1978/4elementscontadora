@@ -1,4 +1,11 @@
-export type VillaGroupKey = 'compound' | 'water' | 'fire' | 'air' | 'earth'
+export type VillaGroupKey =
+  | 'compound'
+  | 'water'
+  | 'fire'
+  | 'air_upper'
+  | 'air_lower'
+  | 'earth_upper'
+  | 'earth_lower'
 export type UnitLabelKey = 'upper' | 'lower'
 export type PropertyCategoryType = 'master' | 'villa' | 'flat'
 
@@ -97,7 +104,7 @@ export const PROPERTIES_INVENTORY: PropertyInventoryItem[] = [
     hostfullyUid: 'c078846a-eef9-49a4-b560-0f9c8a6ea8d3',
     type: 'flat',
     element: 'air',
-    groupKey: 'air',
+    groupKey: 'air_upper',
     unitLabelKey: 'upper',
     bedrooms: 1,
     maxPax: 3,
@@ -117,7 +124,7 @@ export const PROPERTIES_INVENTORY: PropertyInventoryItem[] = [
     hostfullyUid: 'b8018404-b3e5-4076-8800-68b421f0ed22',
     type: 'flat',
     element: 'air',
-    groupKey: 'air',
+    groupKey: 'air_lower',
     unitLabelKey: 'lower',
     bedrooms: 1,
     maxPax: 2,
@@ -137,7 +144,7 @@ export const PROPERTIES_INVENTORY: PropertyInventoryItem[] = [
     hostfullyUid: '1d952167-8801-4f7c-b526-94a5d51b5269',
     type: 'flat',
     element: 'earth',
-    groupKey: 'earth',
+    groupKey: 'earth_upper',
     unitLabelKey: 'upper',
     bedrooms: 1,
     maxPax: 3,
@@ -157,7 +164,7 @@ export const PROPERTIES_INVENTORY: PropertyInventoryItem[] = [
     hostfullyUid: '8c3dd3f4-dc41-4965-ab29-fee621765665',
     type: 'flat',
     element: 'earth',
-    groupKey: 'earth',
+    groupKey: 'earth_lower',
     unitLabelKey: 'lower',
     bedrooms: 1,
     maxPax: 2,
@@ -199,20 +206,24 @@ export const VILLA_GROUPS: VillaGroupDefinition[] = [
     maxPax: 7,
   },
   {
-    key: 'air',
-    uids: [
-      'c078846a-eef9-49a4-b560-0f9c8a6ea8d3',
-      'b8018404-b3e5-4076-8800-68b421f0ed22',
-    ],
+    key: 'air_upper',
+    uids: ['c078846a-eef9-49a4-b560-0f9c8a6ea8d3'],
     maxPax: 3,
   },
   {
-    key: 'earth',
-    uids: [
-      '1d952167-8801-4f7c-b526-94a5d51b5269',
-      '8c3dd3f4-dc41-4965-ab29-fee621765665',
-    ],
+    key: 'air_lower',
+    uids: ['b8018404-b3e5-4076-8800-68b421f0ed22'],
+    maxPax: 2,
+  },
+  {
+    key: 'earth_upper',
+    uids: ['1d952167-8801-4f7c-b526-94a5d51b5269'],
     maxPax: 3,
+  },
+  {
+    key: 'earth_lower',
+    uids: ['8c3dd3f4-dc41-4965-ab29-fee621765665'],
+    maxPax: 2,
   },
 ]
 

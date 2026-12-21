@@ -29,7 +29,7 @@ const FULL_FEATURES = [
   'Full indoor/outdoor living and dining rooms, plus full-size kitchen with stove and microwave',
   'Extra-large UHD flat-screen TVs, Cable TV & Harman Kardon Studio Sound System',
   'In-villa safe, mini-bar, in-room Lavazza coffee machines & tea bar',
-  '24-hour butler assistance, welcome drink & amenities, turndown service, complimentary Wi-Fi & 3:00 PM check-in',
+  'Welcome drink & amenities, turndown service, complimentary Wi-Fi & 3:00 PM check-in',
 ]
 
 const FULL_CAP = [
@@ -45,7 +45,7 @@ const FLAT_FEATURES = [
   'Grey Italian tiled bathrooms with separate rain shower and wand, toilet, hand-carved stone sinks, blow dryer, and teak trays with organic spa soaps, shampoos, conditioners & lotions',
   'Mini-bar, microwave oven, in-room Lavazza coffee machines & tea bar',
   'Extra-large UHD flat-screen TVs, Cable TV, Harman Kardon Studio Sound System & in-villa safe',
-  '24-hour butler assistance, welcome drink & amenities, turndown service, complimentary Wi-Fi & 3:00 PM check-in',
+  'Welcome drink & amenities, turndown service, complimentary Wi-Fi & 3:00 PM check-in',
 ]
 
 const FLAT_CAP = [
@@ -113,26 +113,58 @@ const VILLAS = [
     capacity: FULL_CAP,
   },
   {
-    key: 'air',
-    name: 'Air',
-    size: '1,000 sq ft',
+    key: 'air_upper',
+    slug: 'air-upper-flat',
+    itemKey: 'air',
+    name: 'Air Upper',
+    size: '500 sq ft',
     guests: 3,
-    beds: '2 private flats',
+    beds: '1 bedroom',
     cover: AIR_GAL[0],
     gallery: AIR_GAL,
-    desc: 'A two-story 1,000 sq ft villa divided into two separate ~500 sq ft flats per floor (Air Upper & Air Lower), each with its own king-size bedroom, seating area, and oversized covered private terrace overlooking the main pool, meditation gardens, and Pacific Ocean.',
+    desc: 'Elevated upper flat (~500 sq ft) with king-size bed, handcrafted teak sofa/daybed, and oversized covered private terrace overlooking the main pool and Pacific Ocean.',
     features: FLAT_FEATURES,
     capacity: FLAT_CAP,
   },
   {
-    key: 'earth',
-    name: 'Earth',
-    size: '1,000 sq ft',
+    key: 'air_lower',
+    slug: 'air-lower-flat',
+    itemKey: 'air',
+    name: 'Air Lower',
+    size: '500 sq ft',
+    guests: 2,
+    beds: '1 bedroom',
+    cover: AIR_GAL[1] || AIR_GAL[0],
+    gallery: AIR_GAL,
+    desc: 'Ground-level flat (~500 sq ft) with king-size bed, private seating area, and covered terrace overlooking the main pool, meditation gardens, and Pacific Ocean.',
+    features: FLAT_FEATURES,
+    capacity: FLAT_CAP,
+  },
+  {
+    key: 'earth_upper',
+    slug: 'earth-upper-flat',
+    itemKey: 'earth',
+    name: 'Earth Upper',
+    size: '500 sq ft',
     guests: 3,
-    beds: '2 private flats',
+    beds: '1 bedroom',
     cover: EARTH_GAL[0],
     gallery: EARTH_GAL,
-    desc: 'A two-story 1,000 sq ft villa divided into two separate ~500 sq ft flats per floor (Earth Upper & Earth Lower), each with its own king-size bedroom, seating area, and oversized covered private terrace overlooking the main pool, meditation gardens, and Pacific Ocean.',
+    desc: 'Elevated upper flat (~500 sq ft) in organic volcanic stone tones with king-size bed, handcrafted teak daybed, and covered terrace overlooking the Pacific Ocean.',
+    features: FLAT_FEATURES,
+    capacity: FLAT_CAP,
+  },
+  {
+    key: 'earth_lower',
+    slug: 'earth-lower-flat',
+    itemKey: 'earth',
+    name: 'Earth Lower',
+    size: '500 sq ft',
+    guests: 2,
+    beds: '1 bedroom',
+    cover: EARTH_GAL[1] || EARTH_GAL[0],
+    gallery: EARTH_GAL,
+    desc: 'Ground-level sanctuary (~500 sq ft) with king-size bed, organic volcanic stone finishes, and direct access to meditation gardens and covered terrace.',
     features: FLAT_FEATURES,
     capacity: FLAT_CAP,
   },
@@ -191,7 +223,7 @@ export default function HomePage() {
       if (!v) continue
       v.defaultMuted = true
       v.muted = true
-      v.play().catch(() => {})
+      v.play().catch(() => { })
     }
   }, [])
 
@@ -234,7 +266,7 @@ export default function HomePage() {
           Math.min(
             Math.max(
               (window.innerHeight * 0.9 - r.top) /
-                (window.innerHeight * 0.45 + r.height * 0.3),
+              (window.innerHeight * 0.45 + r.height * 0.3),
               0
             ),
             1
@@ -718,28 +750,47 @@ export default function HomePage() {
             <div className="vinfo" id="vinfo">
               <div className="anim">
                 {(() => {
-                  const activeVillaKey = VILLAS[curVilla].key as
+                  const currentVilla = VILLAS[curVilla] as (typeof VILLAS)[number] & {
+                    slug?: string
+                    itemKey?: 'air' | 'earth'
+                  }
+                  const activeVillaKey = currentVilla.key as
                     | 'water'
                     | 'fire'
-                    | 'air'
-                    | 'earth'
+                    | 'air_upper'
+                    | 'air_lower'
+                    | 'earth_upper'
+                    | 'earth_lower'
                     | 'compound'
+                  const itemKey = currentVilla.itemKey
                   const masterUnit = SCOPED_UNITS_RICH[0]
                   const localizedVilla =
                     activeVillaKey === 'compound'
                       ? {
-                          bedsLabel: t.villas.roomsLabel,
-                          desc: masterUnit.description[locale],
-                          features: masterUnit.features[locale],
-                          capacity: [],
+                        bedsLabel: t.villas.roomsLabel,
+                        desc: masterUnit.description[locale],
+                        features: masterUnit.features[locale],
+                        capacity: [],
+                      }
+                      : activeVillaKey === 'water' || activeVillaKey === 'fire'
+                        ? t.villas.items[activeVillaKey]
+                        : {
+                          bedsLabel:
+                            locale === 'es'
+                              ? 'habitación'
+                              : locale === 'pt'
+                                ? 'quarto'
+                                : 'bedroom',
+                          desc: t.bookingFlow.villaDescs[activeVillaKey],
+                          features: t.villas.items[itemKey || 'air'].features,
+                          capacity: t.villas.items[itemKey || 'air'].capacity,
                         }
-                      : t.villas.items[activeVillaKey]
                   const bedsCount =
                     activeVillaKey === 'compound'
                       ? String(masterUnit.bedrooms)
                       : activeVillaKey === 'water' || activeVillaKey === 'fire'
                         ? '2+1'
-                        : '2'
+                        : '1'
                   return (
                     <>
                       <span className="kick">
@@ -838,7 +889,7 @@ export default function HomePage() {
                   </button>
                   <Link
                     className="btn ghost"
-                    href={`/propiedades/${VILLAS[curVilla].key}`}
+                    href={`/propiedades/${(VILLAS[curVilla] as { slug?: string; key: string }).slug || VILLAS[curVilla].key}`}
                   >
                     {locale === 'en' ? 'View full details' : 'Ver ficha completa'}{' '}
                     <span className="ic">↗</span>
@@ -990,9 +1041,24 @@ export default function HomePage() {
           <div className="mapwide zoom">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={U + '2020/07/Google-Map@2x-1024x499.png'}
-              alt="Map"
+              className="map-bg"
+              src="/properties/contadora-map.png"
+              alt="4 Elements Contadora Island Map"
             />
+            <a
+              className="map-pin"
+              href={ISLAND_MEDIA.mapsUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+              aria-label="4 Elements Contadora Island — Google Maps"
+              title="4 Elements · Isla Contadora"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/properties/00_LOGOS_Y_MARCA_4_ELEMENTS/logo_white.svg"
+                alt="4 Elements Logo"
+              />
+            </a>
             <a
               className="btn"
               href={ISLAND_MEDIA.mapsUrl}
@@ -1043,18 +1109,6 @@ export default function HomePage() {
             <div className="ev zoom">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={U + '2020/05/sarani_wedding4-1280x853.jpg'}
-                alt="Weddings"
-              />
-              <div className="c">
-                <h3>{t.events.cards[0]?.title || 'Weddings'}</h3>
-                <p>{t.events.cards[0]?.desc}</p>
-              </div>
-            </div>
-
-            <div className="ev zoom d1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
                 src={U + '2020/05/sarani_wedding2_vertical-512x768.jpg'}
                 alt="Business meetings"
               />
@@ -1064,7 +1118,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="ev zoom d2">
+            <div className="ev zoom d1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={U + '2020/05/sarani_wedding1-1280x853.jpg'}
@@ -1178,31 +1232,6 @@ export default function HomePage() {
               left: `${gFill.left}%`,
             }}
           />
-        </div>
-      </section>
-
-      {/* Social Awareness / Giving Back */}
-      <section className="give">
-        <div className="wrap">
-          <div className="box up">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                U +
-                '2020/07/ben-white-PAiVzSmYy-c-unsplash-576x768.jpg'
-              }
-              alt="Orphan Starfish Foundation"
-            />
-            <div className="c">
-              <span className="kick">{t.givingBack.kicker}</span>
-              <h2 style={{ margin: '16px 0 20px' }}>
-                {t.givingBack.titlePre}{' '}
-                <em style={{ color: '#fff' }}>{t.givingBack.titleEm}</em>
-              </h2>
-              <p>{t.givingBack.p1}</p>
-              <p style={{ marginTop: '14px' }}>{t.givingBack.p2}</p>
-            </div>
-          </div>
         </div>
       </section>
 

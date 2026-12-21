@@ -163,29 +163,18 @@ function CheckoutContent() {
     }
   }, [activeProperty.hostfullyUid, checkIn, checkOut, guests])
 
-  const propertyTitle = (() => {
-    if (activeProperty.groupKey === 'air') {
-      return activeProperty.unitLabelKey === 'lower'
-        ? bf.unitTitles.airLower
-        : bf.unitTitles.airUpper
-    }
-    if (activeProperty.groupKey === 'earth') {
-      return activeProperty.unitLabelKey === 'lower'
-        ? bf.unitTitles.earthLower
-        : bf.unitTitles.earthUpper
-    }
-    return bf.villaNames[activeProperty.groupKey]
-  })()
+  const propertyTitle = bf.villaNames[activeProperty.groupKey]
 
   const propertyThumb = resolveVillaImage(
     activeProperty.groupKey,
     activeProperty.unitLabelKey
   )
 
+  const isReservationSubmitDisabled: boolean = true
   const cancelledParam = searchParams.get('cancelled') === '1'
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (isSubmitting || pricingLoading || !hostfullyData || !hostfullyData.canBook) {
+    if (isReservationSubmitDisabled || isSubmitting || pricingLoading || !hostfullyData || !hostfullyData.canBook) {
       return
     }
 
@@ -241,11 +230,29 @@ function CheckoutContent() {
       }
 
       if (paymentTab === 'paypal') {
-        throw new Error(
-          locale === 'es'
-            ? 'PayPal requiere configurar las credenciales de comercio. Por favor usa Tarjeta de Crédito o Transferencia Bancaria.'
-            : 'PayPal requires merchant credentials. Please use Credit Card or Bank Transfer.'
-        )
+        const ppRes = await fetch('/api/payments/paypal/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            propertyUid: activeProperty.hostfullyUid,
+            checkIn,
+            checkOut,
+            guests,
+            firstName: first,
+            lastName: last,
+            email: mail,
+            ...(trimmedPhone ? { phone: trimmedPhone } : {}),
+            ...(trimmedReq ? { specialRequests: trimmedReq } : {}),
+          }),
+        })
+        const ppData = (await ppRes.json().catch(() => null)) as
+          | { ok?: boolean; approveUrl?: string; error?: string }
+          | null
+        if (!ppRes.ok || !ppData?.approveUrl) {
+          throw new Error(ppData?.error || bf.errSubmitFailed)
+        }
+        window.location.assign(ppData.approveUrl)
+        return
       }
 
       if (!stripeHandleRef.current) {
@@ -729,14 +736,14 @@ function CheckoutContent() {
                   {paymentTab === 'paypal' && (
                     <div className="p-4 rounded-2xl bg-[#f3ebdd] border border-[#e8dcc7] space-y-1.5">
                       <div className="text-xs font-bold uppercase tracking-wider text-[#1d3a32]">
-                        PayPal
+                        PayPal (100%)
                       </div>
                       <p className="text-xs text-[#5d6b66] leading-relaxed">
                         {locale === 'es'
-                          ? 'PayPal está en configuración de credenciales comerciales. Puedes completar tu reserva de inmediato con Tarjeta de Crédito o Transferencia Bancaria.'
+                          ? 'Al pulsar Realizar Reserva serás redirigido de forma segura a PayPal para autorizar el pago del 100% y confirmar tu estancia al instante.'
                           : locale === 'pt'
-                            ? 'O PayPal está aguardando credenciais comerciais. Você pode concluir sua reserva agora com Cartão ou Transferência Bancária.'
-                            : 'PayPal merchant credentials are pending setup. Please complete your reservation using Credit Card or Bank Transfer.'}
+                            ? 'Ao clicar em Realizar Reserva, você será redirecionado com segurança ao PayPal para pagar 100% e confirmar sua estadia na hora.'
+                            : 'Upon clicking Request Reservation, you will be securely redirected to PayPal to complete the 100% payment and confirm your stay immediately.'}
                       </p>
                     </div>
                   )}
@@ -774,18 +781,11 @@ function CheckoutContent() {
                 <div>
                   <button
                     type="submit"
-                    disabled={
-                      paymentTab === 'paypal' ||
-                      isSubmitting ||
-                      pricingLoading ||
-                      !hostfullyData ||
-                      !hostfullyData.canBook
-                    }
-                    className={`bk-btn w-full ${isSubmitting ? 'busy' : ''} ${
-                      paymentTab === 'paypal' ? 'opacity-50 cursor-not-allowed' : ''
-                    }`}
+                    disabled
+                    aria-disabled="true"
+                    className="bk-btn w-full opacity-50 cursor-not-allowed"
                   >
-                    {isSubmitting ? bf.submittingBtn : bf.requestReservationBtn}{' '}
+                    {bf.requestReservationBtn}{' '}
                     <span className="ar">→</span>
                   </button>
                 </div>

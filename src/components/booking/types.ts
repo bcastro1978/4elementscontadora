@@ -135,25 +135,25 @@ export const BOOKING_VILLA_META: Record<VillaGroupKey, BookingVillaVisualMeta> =
     image: '/properties/03_VILLA_FIRE/01_villa3-1024x656.jpg',
     bedrooms: 2,
   },
-  air: {
-    key: 'air',
+  air_upper: {
+    key: 'air_upper',
     image: '/properties/04_FLATS_AIR/01_earth2-thumb-1024x698.jpg',
     bedrooms: 1,
-    isSuitesGroup: true,
-    unitImages: {
-      upper: '/properties/04_FLATS_AIR/01_earth2-thumb-1024x698.jpg',
-      lower: '/properties/04_FLATS_AIR/02_3C0A0546-1280x867.jpg',
-    },
   },
-  earth: {
-    key: 'earth',
+  air_lower: {
+    key: 'air_lower',
+    image: '/properties/04_FLATS_AIR/02_3C0A0546-1280x867.jpg',
+    bedrooms: 1,
+  },
+  earth_upper: {
+    key: 'earth_upper',
     image: '/properties/05_FLATS_EARTH/01_earth1-thumb-1024x698.jpg',
     bedrooms: 1,
-    isSuitesGroup: true,
-    unitImages: {
-      upper: '/properties/05_FLATS_EARTH/01_earth1-thumb-1024x698.jpg',
-      lower: '/properties/05_FLATS_EARTH/02_3C0A0409-1280x853.jpg',
-    },
+  },
+  earth_lower: {
+    key: 'earth_lower',
+    image: '/properties/05_FLATS_EARTH/02_3C0A0409-1280x853.jpg',
+    bedrooms: 1,
   },
 }
 
